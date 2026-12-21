@@ -166,7 +166,7 @@ if(ph==='cold'&&B.deals>=10&&R()<.06){S.ph='ads';ms('Launched Meta ads','Switche
 if(ph==='ads'&&B.deals>=25&&S.cash>=6000&&R()<.05){S.ph='agency';S.team=1;ms('Launched his own agency','Launched his own agency and hired a first contractor.')}
 if(ph==='agency'&&S.team<8&&S.cash>S.team*6000&&R()<.03){S.team++;ev.push('Hired team member #'+S.team+'.')}
 if(ph==='agency'&&S.cash>=1e5&&R()<.03){S.ph='multi';S.c2=300;ms('Started a second company','Started a second company, a new AI product.')}
-[['First sales meeting',me&&B.meets===me],['First client',B.deals>=1],['First $300',B.rev>=300],['First $1,000',B.rev>=1e3],['First 100-call day',m.calls>=100],['First 10 clients',B.deals>=10],['First $10,000',B.rev>=1e4],['First $50,000',B.rev>=5e4],['First $100,000',B.rev>=1e5],['First $250,000',B.rev>=25e4],['First $600,000',B.rev>=6e5],['First $1,000,000',B.rev>=1e6]].forEach(a=>a[1]&&ms(a[0]));
+[['First sales meeting',me&&B.meets===me],['First client',B.deals>=1],['First $300',B.rev>=300],['First $1,000',B.rev>=1e3],['First 10 clients',B.deals>=10],['First $10,000',B.rev>=1e4],['First $50,000',B.rev>=5e4],['First $100,000',B.rev>=1e5],['First $250,000',B.rev>=25e4],['First $600,000',B.rev>=6e5],['First $1,000,000',B.rev>=1e6]].forEach(a=>a[1]&&ms(a[0]));
 const mr=S.sim.slice(-29).reduce((p,r)=>p+r.m.rev,rev);[['First appointment booked',ap&&B.appts===ap],['First $1,000 month',mr>=1e3],['First $5,000 month',mr>=5e3],['First $10,000 month',mr>=1e4],['First juz memorized',S.qn>=20],['Five juz memorized',S.qn>=100]].forEach(a=>a[1]&&ms(a[0]));
 if(B.rev>=15000&&S.cash>8000&&R()<.02&&!S.ms.find(x=>x.k==='Family vacation')){sp(4000);ms('Family vacation','Took the family on a vacation.')}
 if(S.cash>=60000&&R()<.03&&!S.ms.find(x=>x.k==='Bought a BMW')){sp(45000);ms('Bought a BMW','Bought a BMW and surprised his family.')}
@@ -200,49 +200,187 @@ const out=late?[['12:00 AM','Late calling session (US is still in business hours
 for(const t of T){const s=Math.max(t.s,c);if(s>23.6)continue;t.dur=Math.min(t.dur,23.9-s);gap(s);out.push([fmt(s),t.tx]);c=s+t.dur}const sl=Math.min(23.95,Math.max(sleep,c+.2));gap(sl);out.push([fmt(sl),'Sleep']);return out}
 setInterval(()=>{const c=$('#clk');if(c)c.textContent=peek!=null?fmt(peek):new Date().toLocaleTimeString()},1000);/* V2.3: everyday life layer. Display only: saved days, scores and work blocks are not changed. */
 const BOOKS=['Atomic Habits','The Subtle Art of Not Giving a F*ck','Rich Dad Poor Dad','Ikigai','The Psychology of Money'];
-/* [activity, min minutes, max minutes, from hour, to hour] */
-const LIFE=[
-['Taking a bath',15,25,6,10],['Taking a bath',15,25,16,21],['On the toilet',5,15,6,23],['Brushing teeth and freshening up',10,15,6,9],
-['Making breakfast',15,30,6.5,10],['Eating breakfast',15,25,7,10.5],['Making food in the kitchen',25,50,10,19],['Having tea and a snack',10,25,10,18],
-['Helping his mom',20,60,8,21],['Helping his mom clean the house',25,50,8,18],['Running an errand for the family',20,40,9,19],
-['Talking with family',20,45,12,23],['Chilling',15,40,9,23],['Lying down, doing nothing for a bit',10,25,12,23],['Taking a 5 minute rest',5,5,8,23],
-['Taking a nap',20,60,13,16.5],['Out with friends',40,90,15,21],['Playing shuttle with friends',40,75,16,19.5],['In the river',30,60,11,18],
-['Playing football with friends',40,75,16,19],['Cycling around town',20,45,7,18.5],['Walking to the shop',10,25,8,20],['Exercising',20,45,6,19],
-['Planning out his day',10,20,6,10],['Reviewing how the day went',10,20,20,23.9],['Learning new Quran',20,40,6,22],['Revising Quran',20,40,6,23],
-['Reading the Quran',15,30,6,23],['Studying school work',30,75,8,22],['Reading {book}',20,45,8,23.9],['Listening to a podcast',20,45,7,23.9],
-['Learning AI automations',30,75,8,23.9],['Building a practice automation',30,75,9,23.9],['Practising his cold call script',15,30,10,23],
-['Listening back to his cold calls',15,30,10,23.9],['Coming up with video ideas',15,30,8,23],['Filming videos',20,45,8,18],['Editing a video',30,75,9,23.9],
-['Writing captions and posting content',15,30,10,23]];
-/* Approximate Kerala prayer times; adjust the hours here if you like */
-const PRAY=[[5.5,'Fajr'],[12.75,'Dhuhr'],[16.0,'Asr'],[18.35,'Maghrib'],[19.6,'Isha']];
+/* name|min|max|from|to  (minutes, hours of the day) */
+const rows=s=>s.trim().split('\n').map(x=>{const a=x.split('|');return[a[0],+a[1],+a[2],+a[3],+a[4]]});
+const LIFE=rows(`Chilling|4|12|6|23
+Chilling on the sofa|5|15|8|23
+Peeing|2|3|6|23
+Taking a shit|6|12|6|23
+Walking around the house|3|8|6|23
+Drinking water|1|3|6|23
+Washing his face|2|4|6|22
+Brushing his teeth|3|5|21.5|23
+Looking out the window|2|6|7|19
+Sitting outside on the step|4|10|7|19
+Daydreaming about his goals|3|8|7|23
+Stretching|4|10|6|22
+Doing hanging exercises to stretch out|5|10|6|19
+Doing push-ups|3|8|7|21
+Skipping rope|5|12|6|19
+Going for a run|15|30|6|8.5
+Running around outside|5|15|15|19
+Cycling around town|15|35|7|18.5
+Walking to the shop|8|18|8|20
+Eating a snack|5|10|9|21
+Making tea|5|10|6.5|18
+Making breakfast|12|20|6.5|9.5
+Eating breakfast|10|20|7|10
+Cooking food in the kitchen|20|40|10|19
+Washing the dishes|5|12|8|22
+Helping his mom clean the house|15|35|8|18
+Hanging clothes out to dry|5|10|8|17
+Tidying his room|5|15|8|22
+Feeding the cat outside|2|5|7|19
+Watering the plants|5|10|7|18
+Running an errand for the family|15|30|9|19
+Talking with his mom|5|15|7|22.5
+Playing with the little kids|8|20|15|20
+Taking a bath|18|28|6|9
+Taking a bath|18|28|16|19
+Taking a 5 minute rest|5|5|8|23
+Taking a nap|20|45|13|16
+Hanging out with friends|30|60|15|21
+Playing shuttle with friends|35|60|16|19
+Playing football with friends|35|60|16|18.5
+In the river|30|55|11|18
+Sitting in the shed|8|20|10|18
+Revising Quran|20|40|6|23
+Learning new Quran|20|35|6|22
+Reading the Quran|15|30|6|23
+Studying school work|25|50|8|22
+Reading {book}|15|35|8|23
+Listening to a podcast|10|30|7|23
+Watching how automations work on his laptop|10|25|8|23
+Doing research on his laptop|10|25|8|23
+Building a practice automation|25|50|9|23
+Practising his cold call script|8|15|10|22
+Writing down video ideas|5|12|8|23
+Filming a video|15|30|8|18
+Editing a video|25|50|9|23
+Planning out his day|5|10|6|10
+Writing in his journal|5|10|20|23`);
+const MODE={sick:rows(`Resting in bed|15|40|0|24
+Sipping warm water|3|6|0|24
+Peeing|2|3|0|24
+Blowing his nose|1|3|0|24
+Sleeping off the fever|30|60|11|18`),travel:rows(`On the road|20|45|0|24
+Looking out the window|5|15|0|24
+Chatting with family|10|25|0|24
+Eating a snack|5|10|0|24
+Peeing|2|3|0|24
+Dozing off|10|30|0|24`)};
+/* Prayer times worked out for north Kerala (India time). Minutes in ADJ shift them to match your mosque. */
+const ADJ={Fajr:0,Dhuhr:0,Asr:0,Maghrib:0,Isha:0};
+function prayers(d){const t=new Date((S.t0||Date.now())+(S.t0?(d-S.simStart)*D:0)),n=Math.round((t-new Date(t.getFullYear(),0,0))/D),r=Math.PI/180,
+dec=-23.44*Math.cos(r*360/365*(n+10))*r,B=r*360*(n-81)/364,eq=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B),
+noon=12+(82.5-75.92)/15-eq/60,lat=10.91*r,H=a=>Math.acos((Math.sin(a)-Math.sin(lat)*Math.sin(dec))/(Math.cos(lat)*Math.cos(dec)))/r/15;
+return[['Fajr',noon-H(-18*r)],['Dhuhr',noon+2/60],['Asr',noon+H(Math.atan(1/(1+Math.tan(Math.abs(lat-dec)))))],['Maghrib',noon+H(-.833*r)+2/60],['Isha',noon+H(-18*r)]].map(x=>[x[0],x[1]+ADJ[x[0]]/60])}
 const FREE=new Set(['Goes to the river with friends','Plays football with friends','Hangs out with a cousin','Walks to the market','Has tea with neighbors','Visits a relative','Takes a nap','Helps his mother around the house','Cooks with his mother','Fixes something at home','Cycles around town','Calls an old friend','Sits by the river to think','Watches a match with friends','Runs errands for the family','Prospect research','Writes new call scripts','Learns a new automation workflow','Studies voice-agent prompts','Watches a sales call breakdown','Builds a demo for a prospect','Maps out the week','Reviews numbers and costs','Sketches new offer ideas','Reads about a better sales strategy','Studies ad creatives','Reviews campaign data','Plans a new funnel test','Reads a book','Listens to a lecture','Reviews notes','Journals','Rests with tea','Light reading','Short walk','Slow day, rests']);
 function seeded(a){return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* how long a planned task really takes, in minutes (null = until the next one) */
+function span(tx,m,R2){let x;
+if(FREE.has(tx))return 12+R2()*18;
+if(/^Wakes/.test(tx))return 3;if(tx==='Morning routine')return 15;if(/^Lunch/.test(tx))return 30;if(/^Dinner/.test(tx))return 30;
+if(/^Quran revision/.test(tx))return Math.min(90,18+m.quranRev*5);if(/^Memorizing/.test(tx))return 45;if(/^Workout/.test(tx))return m.workout;
+if(/^Recording/.test(tx))return 40*(m.videos||1);if(x=/^Studying \(/.test(tx))return Math.min(180,m.study*30);if(/^Reading \(/.test(tx))return Math.min(90,m.read*5);
+if(/^Follow/.test(tx))return Math.min(60,m.follow*2);if(/^Builds the call/.test(tx))return 40;if(/^Checking Meta/.test(tx))return 45;return null}
 function life(r){
-const R2=seeded((S.seed|0)+r.d*7919),out=[],M1=1/60,asleep=x=>/^Sleep/.test(x);
-const src=r.sch.map(s=>[pt(s[0]),s[1]]);let last='';
-src.forEach((x,i)=>{const s=x[0],tx=x[1],e=i+1<src.length?src[i+1][0]:24;out.push([s,tx]);
-if(asleep(tx)||r.md==='sick'||r.md==='travel'||r.md==='exam')return;
-let hold=FREE.has(tx)?20+R2()*25:/^Lunch|^Dinner/.test(tx)?45:tx==='Morning routine'?25:null;
-if(hold===null)return;
-let c=s+hold*M1;
-while(e-c>=8*M1){
-let p=LIFE.filter(a=>c>=a[3]&&c<a[4]&&a[0]!==last);if(!p.length)p=[['Chilling',15,30]];
-const a=p[Math.floor(R2()*p.length)];last=a[0];
+const R2=seeded((S.seed|0)+r.d*7919),out=[],asleep=x=>/^Sleep|^Back to sleep/.test(x),pool=MODE[r.md]||LIFE;let last='';
+const src=r.sch.map(s=>[pt(s[0]),s[1]]);
+const fill=(c,e)=>{while(e-c>=2/60){
+let p=pool.filter(a=>c>=a[3]&&c<a[4]&&a[0]!==last&&a[1]/60<=e-c+.1);if(!p.length)p=[['Chilling',2,10]];
+const a=R2()<.12?['Chilling',3,9]:p[Math.floor(R2()*p.length)];last=a[0];
 out.push([c,a[0].replace('{book}',BOOKS[Math.floor(R2()*BOOKS.length)])]);
-c+=(a[1]+R2()*(a[2]-a[1]))*M1}});
-PRAY.forEach(([p,name])=>{const end=p+.25;let before=null;
+c+=(a[1]+R2()*(a[2]-a[1]))/60}};
+src.forEach((x,i)=>{const[s,tx]=x,e=i+1<src.length?src[i+1][0]:24;out.push([s,tx]);
+if(asleep(tx))return;const len=span(tx,r.m,R2);if(len!==null&&s+len/60<e)fill(s+len/60,e)});
+prayers(r.d).forEach(([name,p])=>{const end=p+(8+R2()*5)/60;let before=null;
 for(const x of out)if(x[0]<=p)before=x;
-const inside=out.filter(x=>x[0]>p&&x[0]<end);
-const resume=inside.length?inside[inside.length-1]:before;
-const sleeping=!before||asleep(before[1]);
-if(sleeping&&name!=='Fajr')return;
+const sleeping=!before||asleep(before[1]);if(sleeping&&name!=='Fajr')return;
+const inside=out.filter(x=>x[0]>p&&x[0]<end),cur=inside.length?inside[inside.length-1]:before;
 inside.forEach(x=>out.splice(out.indexOf(x),1));
-out.push([p,'Praying '+name]);
-out.push([end,sleeping?'Back to sleep':resume[1]]);
-out.sort((a,b)=>a[0]-b[0]);
-if(inside.length){let j=out.findIndex(x=>x[0]===end);for(j++;j<out.length&&out[j][0]<out[j-1][0]+.25&&out[j-1][0]+.25<24;j++)out[j][0]=out[j-1][0]+.25}});
-return out.map(x=>[fmt(x[0]+1e-6),x[1]])}
+let next=24;for(const x of out)if(x[0]>=end){next=x[0];break}
+out.push([p,'Praying '+name+(name==='Dhuhr'?' (Luhur)':'')]);
+if(sleeping)out.push([end,'Back to sleep']);
+else if(isCall(cur[1])||/^Focused|^Studying \(|^Workout|Quran/.test(cur[1])||inside.length&&!pool.some(a=>a[0]===cur[1]))out.push([end,cur[1]]);
+else fill(end,Math.min(next,24));
+out.sort((a,b)=>a[0]-b[0])});
+return out.sort((a,b)=>a[0]-b[0]).map(x=>[fmt(x[0]+1e-6),x[1]])}
 const home0=views.home;
 views.home=function(){const c=S.sim[S.sim.length-1];if(!c||!liveR(c))return home0();const keep=c.sch;c.sch=life(c);try{home0()}finally{c.sch=keep}};
+/* Routine rules: calls only in the evening, bed at 10:30 PM, late nights only 75+ days after the first client. */
+const isCall=t=>/^(Cold calling|Outbound calls|Sales meetings|Light outreach|Shorter calling|Late calling|\d+ calls)/.test(t);
+function lateNight(d){const i=d-S.simStart,r=S.sim[i],f=S.sim.find(x=>x.B.deals>=1);return!!(r&&f&&r.md==='normal'&&d>=f.d+75&&seeded((S.seed|0)^(d*31337))()<.1)}
+function fix(r){if(r.v>=23)return;
+let e=r.sch.map(x=>[pt(x[0]),x[1]]).filter(x=>!/^Sleep|^Late calling/.test(x[1]));
+const calls=e.filter(x=>isCall(x[1])),late=lateNight(r.d),after=lateNight(r.d-1);let rest=e.filter(x=>!isCall(x[1])),day=17.25,read=null;
+rest=rest.filter(x=>{if(/^Reading|^Reads/.test(x[1])){read=x[1];return false}if(x[0]>=(calls.length?18.9:22)){if(FREE.has(x[1]))return false;x[0]=day;day+=.3}return true});
+if(after){let w=9.5;rest.forEach(x=>{if(x[0]<w){x[0]=w;w+=.25}});rest.push([0,'Focused client work, staying up late'],[2+seeded(r.d)(),'Sleep'])}
+calls.forEach((x,i)=>rest.push([18.9+i*3.1/calls.length,x[1]]));
+if(late)rest.push([22,'Focused client work, staying up late']);else{if(read)rest.push([22,read]);rest.push([22.5,'Sleep'])}
+r.sch=rest.sort((a,b)=>a[0]-b[0]).map(x=>[fmt(x[0]+1e-6),x[1]]);
+if(r.et){const p=r.ev.map((t,i)=>[t,/★|client|meeting|prospect|rejection|referral|Lucky|deal/i.test(t)?22.05+i*.02:r.et[i]]).sort((a,b)=>a[1]-b[1]);r.ev=p.map(x=>x[0]);r.et=p.map(x=>x[1])}
+r.v=23}
+const render0=render;render=function(){S.ms=S.ms.filter(x=>x.k!=='First 100-call day');S.sim.forEach(r=>{const i=r.ev.findIndex(e=>/100-call day/.test(e));if(i>=0){r.ev.splice(i,1);if(r.et)r.et.splice(i,1)}});S.sim.forEach(fix);render0()};
+/* Stick-figure scenes: each plays a short intro, then holds still. */
+/* Jointed stick figure. Points: head, neck, hip, elbow+hand (far), elbow+hand (near), knee+foot (far), knee+foot (near) */
+const P=s=>s.split(' ').map(x=>x.split(',').map(Number));
+const STAND=P('160,35 160,48 160,79 153,63 151,78 167,63 170,78 156,97 153,115 164,97 168,115');
+const move=(base,ch)=>{const p=base.map(a=>a.slice());for(const k in ch)p[k]=ch[k].split(',').map(Number);return p};
+const shift=(p,dx,flip)=>p.map(([x,y])=>[flip?320+dx-x:x+dx,y]);
+const limb=(a,b,c,cls)=>'<path class="'+(cls||'')+'" d="M'+a+'L'+b+'L'+c+'"/>';
+function body(p){const[h,n,hip,e1,h1,e2,h2,k1,f1,k2,f2]=p,toe=(f,k)=>[f[0]+(f[0]<k[0]-12?-2:7),f[1]+(Math.abs(f[0]-k[0])>14?4:0)];
+return limb(n,e1,h1,'far')+limb(hip,k1,f1,'far')+limb(f1,toe(f1,k1),toe(f1,k1),'far')+'<path class="torso" d="M'+n+'L'+hip+'"/>'+limb(hip,k2,f2)+limb(f2,toe(f2,k2),toe(f2,k2))+limb(n,e2,h2)+'<circle class="head" cx="'+h[0]+'" cy="'+h[1]+'" r="10"/>'}
+const ln=(d,c)=>'<path d="'+d+'" class="'+(c||'prop')+'"/>',ci=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" class="'+(c||'prop')+'"/>',tx=(x,y,t,c)=>'<text x="'+x+'" y="'+y+'" class="'+(c||'')+'">'+t+'</text>';
+const SIT=P('142,47 142,59 140,90 148,74 164,80 152,73 170,78 164,90 166,115 170,89 174,115'),chair=ln('M128 62V115M128 93H154M154 93V115');
+const sitS=(prop,a,b,extra)=>({f:[move(SIT,a),move(SIT,b)],n:5,ms:700,prop:chair+prop,extra});
+const SL=P('104,82 116,86 160,90 130,96 146,94 132,82 150,86 186,88 214,92 188,84 220,88');
+const WA=P('162,35 160,48 159,79 173,62 183,73 148,62 141,75 148,97 132,113 171,96 180,115'),WB=move(WA,{3:'148,62',4:'141,75',5:'173,62',6:'183,73',7:'171,96',8:'180,115',9:'148,97',10:'132,113'});
+const RA=P('174,35 169,47 155,77 188,58 196,44 148,58 136,70 138,98 114,100 176,90 176,115'),RB=move(RA,{3:'148,58',4:'136,70',5:'188,58',6:'196,44',7:'176,90',8:'176,115',9:'138,98',10:'114,100'});
+const two=(a,b,prop,n)=>({f:[shift(a,-42),shift(b,-42)],g:[shift(b,42,1),shift(a,42,1)],prop,n:n||4,ms:600});
+const water='M10 96q12-7 24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0';
+const SC=[
+[/^Sleep|Back to sleep|Asleep|nap|Dozing|Resting in bed|fever/i,{f:[SL,move(SL,{3:'130,93',5:'132,79'})],n:2,ms:1800,prop:ln('M86 116V70M86 100H240V116M94 92q10-6 24 0'),over:ln('M134 80Q170 70 232 90V99H134Z','blanket'),extra:tx(120,60,'z','z1')+tx(136,46,'Z','z2')+tx(156,30,'Z','z3')}],
+[/shit/i,sitS(ln('M118 62H128V96H152L148 115H134'),{},{0:'146,49',1:'144,60'},tx(196,52,'…','pop'))],
+[/^Peeing|bath/i,{f:[move(STAND,{4:'146,62',6:'174,62'}),move(STAND,{3:'146,52',4:'154,38',5:'174,52',6:'166,38'})],n:5,ms:500,prop:ln('M112 24V116M112 30H206'),over:ln('M118 62H204V104Q190 98 182 104T160 104T138 104T118 104Z','curtain'),extra:tx(140,22,'ˈ ˈ ˈ ˈ','drop')}],
+[/^Praying/,{once:1,ms:1600,prop:ln('M96 117H236','mat'),f:[STAND,
+P('202,66 190,67 160,78 183,84 176,96 187,85 181,97 157,97 154,115 163,97 167,115'),
+P('206,107 194,102 160,90 196,112 208,114 188,113 202,115 176,114 148,114 180,115 152,115'),
+P('165,59 164,71 160,101 166,87 178,101 171,87 184,102 182,113 152,114 186,114 156,115')]}],
+[/shuttle/i,two(move(STAND,{5:'178,46',6:'192,28',9:'176,96'}),move(STAND,{5:'180,58',6:'198,62',7:'148,98'}),ln('M160 116V70M152 70H168'),5)],
+[/football/i,{f:[move(STAND,{9:'152,96',10:'138,108'}),move(STAND,{3:'174,60',4:'186,70',9:'176,92',10:'198,100'})],n:4,ms:550,prop:ln('M262 116V70H296V116'),extra:ci(196,108,7,'kick')}],
+[/river/i,{f:[move(STAND,{3:'142,66',4:'124,70',5:'178,66',6:'196,70'}),move(STAND,{3:'146,40',4:'132,28',5:'178,70',6:'194,82'})],n:4,ms:800,over:ln(water+'V124H10Z','water')}],
+[/cycl/i,{f:[P('188,44 180,54 150,74 188,70 204,74 190,70 206,74 178,78 168,100 170,94 154,108'),P('188,44 180,54 150,74 188,70 204,74 190,70 206,74 170,94 154,108 178,78 168,100')],n:6,ms:380,prop:ci(122,96,20)+ci(212,96,20)+ln('M122 96L150 80H196L212 96M150 80L164 98L196 80L204 72M164 98H122'),go:1}],
+[/run|skipping/i,{f:[RA,RB],n:7,ms:330,go:1}],
+[/walk|errand|road|shop/i,{f:[WA,STAND,WB,STAND],n:3,ms:330,go:1}],
+[/hanging|stretch/i,{f:[P('160,50 160,60 160,92 150,42 146,22 170,42 174,22 156,103 148,112 164,103 156,113'),P('166,50 164,60 170,90 152,42 146,22 172,42 174,22 176,100 174,112 184,99 184,111')],n:4,ms:800,prop:ln('M118 20H202M122 20V116M198 20V116')}],
+[/push-up|workout|exercis/i,{f:[P('214,66 203,72 160,86 204,92 204,114 210,92 212,114 134,98 108,112 138,100 112,114'),P('218,90 206,95 162,101 188,98 204,114 194,100 212,114 135,107 108,112 139,108 112,114')],n:5,ms:600}],
+[/cold call|calls|call an|meeting|call$|Follow/i,{f:[move(STAND,{5:'178,58',6:'168,38',3:'146,62',4:'134,66'}),move(STAND,{5:'178,58',6:'168,38',3:'140,58',4:'132,44',9:'168,97'})],n:4,ms:800,prop:ln('M166 32l6 14','phone'),extra:tx(186,38,')))','z1')}],
+[/laptop|automation|research|Editing|Meta|prospect|demo|numbers|script|offer|campaign|funnel|creatives|client work|prompts|breakdown|call list/i,sitS(ln('M162 84H228M222 84V115M172 82H198L208 60'),{4:'165,80',6:'176,79'},{4:'168,76',6:'172,82'})],
+[/Quran|Read|Study|Studying|notes|journal|Memoriz|Planning|ideas|Maps|Writ|lecture|Review/i,sitS('',{4:'164,72',6:'178,70'},{0:'146,49',4:'164,72',6:'172,66'},ln('M160 62L171 68L182 62V74L171 80L160 74ZM171 68V80','book'))],
+[/eat|lunch|dinner|breakfast|snack|tea\b|Drinking water|Sipping/i,sitS(ln('M160 82H224M190 82V115M180 76h14l-2 6h-10z'),{6:'184,78'},{5:'160,74',6:'152,52'})],
+[/cook|making/i,{f:[move(STAND,{5:'176,66',6:'192,70'}),move(STAND,{5:'178,62',6:'198,72'})],n:6,ms:450,prop:ln('M186 82H244V116H186ZM192 74H220V82H192Z'),extra:tx(196,62,'~ ~','z1')}],
+[/clean|dishes|clothes|tidy|plants|mom\b|cat\b/i,{f:[move(STAND,{0:'170,38',1:'167,50',3:'174,66',4:'186,74',5:'180,62',6:'196,70'}),move(STAND,{0:'174,42',1:'170,53',3:'170,72',4:'174,86',5:'182,72',6:'186,84'})],n:5,ms:550,extra:ln('M188 70L214 114M204 115H228','tap')}],
+[/film|record/i,{f:[move(STAND,{5:'178,62',6:'190,52'}),move(STAND,{3:'140,58',4:'130,46',5:'180,56',6:'190,40'})],n:4,ms:800,prop:ln('M228 58h22v16h-22zM239 74L224 116M239 74L254 116'),extra:ci(232,66,3,'pop')}],
+[/friends|family|cousin|kids|Talking|Chatting|relative|neighbor|match/i,two(move(STAND,{5:'176,60',6:'184,46'}),move(STAND,{5:'178,68',6:'190,62'}),'',4)],
+[/./,{f:[P('128,66 134,76 152,104 150,86 162,100 154,82 170,94 176,86 196,115 182,90 210,115'),P('130,63 136,74 152,104 150,86 162,100 150,64 134,54 176,86 196,115 182,90 210,115')],n:2,ms:1500,prop:ln('M112 115V66M112 108H176V116')}]];
+function draw(s,t){const fr=f=>{const k=s.once?f.length-1:f.length*s.n,u=Math.min(t/s.ms,k),i=Math.floor(u),q=u-i,w=q*q*(3-2*q),a=f[i%f.length],b=f[Math.min(i+1,k)%f.length];return a.map((p,j)=>[+(p[0]+(b[j][0]-p[0])*w).toFixed(1),+(p[1]+(b[j][1]-p[1])*w).toFixed(1)])};
+return body(fr(s.f))+(s.g?body(fr(s.g)):'')}
+const length=s=>(s.once?s.f.length-1:s.f.length*s.n)*s.ms;
+function scene(a){const s=SC.find(x=>x[0].test(a))[1],t=document.createElement('div');
+t.innerHTML='<svg id="scene" viewBox="0 0 320 124" role="img" aria-label="'+E(a)+'"><g class="'+(s.go?'go':'')+'"><ellipse cx="160" cy="118" rx="62" ry="4" class="shadow"/>'+(s.prop||'')+'<g class="fig"></g>'+(s.over||'')+(s.extra||'')+'</g></svg>';
+const el=t.firstChild,fig=el.querySelector('.fig'),still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;let t0=null;
+fig.innerHTML=draw(s,still?length(s):0);
+const step=now=>{if(t0===null)t0=now;fig.innerHTML=draw(s,now-t0);if(now-t0<length(s))requestAnimationFrame(step)};if(!still&&window.requestAnimationFrame)requestAnimationFrame(step);return el}
+const css=document.createElement('style');
+css.textContent='#scene{display:block;width:100%;max-width:380px;height:auto;margin:6px 0;fill:none;stroke:var(--o);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;animation:in .7s ease-out both}#scene.out{animation:out .4s forwards}#scene text{fill:var(--o);stroke:none;font:18px sans-serif}#scene .torso{stroke-width:8}#scene .head{fill:var(--o);stroke:none}#scene .far{opacity:.55}#scene .prop{stroke-width:2.5;opacity:.5}#scene .mat{stroke-width:4;opacity:.35}#scene .book,#scene .phone,#scene .tap{stroke-width:3}#scene .shadow{fill:var(--o);stroke:none;opacity:.12}#scene .blanket,#scene .curtain{fill:#2c2a27;stroke-width:2}#scene .water{fill:rgba(70,130,180,.55);stroke:#6aa9d8;stroke-width:2}@keyframes in{from{opacity:0;transform:translateX(-30px)}}@keyframes out{to{opacity:0;transform:translateX(30px)}}#scene .z1,#scene .z2,#scene .z3{animation:up 2s 2 both}#scene .z2{animation-delay:.3s}#scene .z3{animation-delay:.6s}@keyframes up{0%{opacity:0;transform:translateY(8px)}60%{opacity:1}}#scene .tap{animation:tap .6s 6}@keyframes tap{50%{transform:translateX(-7px)}}#scene .pop{animation:tap 1s 3}#scene .drop{animation:drop .6s 7}@keyframes drop{to{transform:translateY(18px);opacity:0}}#scene .go{animation:go 3s linear}@keyframes go{from{transform:translateX(-100px)}}#scene .kick{animation:kick 2.2s 2 ease-out}@keyframes kick{40%{transform:translate(0,0)}70%{transform:translate(62px,-12px)}}@media(prefers-reduced-motion:reduce){#scene,#scene *{animation:none!important}}';
+document.head.appendChild(css);
+let box=null,shown=null;
+const nowDoing=()=>{const c=S.sim[S.sim.length-1];if(!c||!liveR(c))return null;let a='Asleep';for(const s of life(c))if(pt(s[0])<=hr())a=s[1];return a};
+const render1=render;
+render=function(){render1();const big=$('#app .big.o'),a=nowDoing();if(S.view!=='home'||!big||!a)return;
+if(a!==shown||!box){shown=a;box=scene(a)}
+big.before(box)};
+setInterval(()=>{const a=nowDoing();if(S.view!=='home'||!a||a===shown||document.activeElement.matches('input,select,textarea'))return;if(box)box.classList.add('out');setTimeout(render,400)},3000);
 tick();render();
 </script></body></html>
