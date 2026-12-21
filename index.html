@@ -46,6 +46,9 @@ const LOW=['insta','yt'];
 let S;
 function def(){const r=(Math.random()*4294967296)|0;return{r,seed:r,simStart:276,realStart:276,paused:false,inten:1,w:{biz:35,dev:20,fit:15,edu:10,con:10,time:10},core:{biz:1,dev:1,fit:1,edu:0,con:0},sim:[],real:{},mode:'normal',left:0,pend:0,boost:0,B:{calls:0,convs:0,appts:0,meets:0,deals:0,rev:0,exp:0},ms:[],view:'home',sel:null}}
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}if(!S||!S.sim)S=def();
+/* Built-in backup (day 276): used once, unless this device already has the same history at least as far along. */
+const BK={"r": -1083628266, "seed": 1827361596, "simStart": 276, "realStart": 276, "paused": false, "inten": 1, "w": {"biz": 35, "dev": 20, "fit": 15, "edu": 10, "con": 10, "time": 10}, "core": {"biz": 1, "dev": 1, "fit": 1, "edu": 0, "con": 0}, "sim": [{"d": 276, "md": "family", "m": {"calls": 57, "convs": 3, "appts": 1, "quranNew": 0, "meets": 1, "clients": 0, "rev": 0, "ads": 0, "follow": 10, "hours": 4.5, "videos": 1, "quranRev": 7, "read": 6, "workout": 28, "study": 1.3, "insta": 0.3, "yt": 0.6}, "ev": ["Family commitment took the day", "Meeting held; no deal yet.", "★ Milestone: First sales meeting", "★ Milestone: First appointment booked"], "et": [6.3, 22.07, 22.09, 22.11], "why": ["Event roll 0.055 < 0.085 → Family for 1 day(s).", "Phase cold · market 1.03 · skill 0.50 · day factor 0.57. Skill only grows with real meetings; luck and market drift decide the rest."], "sch": [["7:32 AM", "Wakes up"], ["7:35 AM", "Morning routine"], ["9:00 AM", "Quran revision (7 pages)"], ["9:51 AM", "Helps at a family event"], ["10:48 AM", "Studying (1.3h today)"], ["11:27 AM", "Helps at a family event"], ["12:37 PM", "Lunch"], ["1:19 PM", "Family errands"], ["2:19 PM", "Recording content (1 video)"], ["3:01 PM", "Workout (28 min)"], ["3:29 PM", "Follow-ups"], ["3:53 PM", "Builds the call list and prepares scripts"], ["5:02 PM", "Dinner"], ["5:15 PM", "Helps at a family event"], ["5:50 PM", "Family errands"], ["6:54 PM", "Cold calling US businesses (57 calls today)"], ["8:27 PM", "Sales meetings (1)"], ["10:00 PM", "Reading (6 pages)"], ["10:30 PM", "Sleep"]], "B": {"calls": 57, "convs": 3, "appts": 1, "meets": 1, "deals": 0, "rev": 0, "exp": 6}, "st": "Cold calling, sales meetings", "ph": "cold", "cash": -6, "mrr": 0, "team": 0, "v": 23}], "real": {}, "mode": "family", "left": 0, "pend": 0, "boost": 0, "B": {"calls": 57, "convs": 3, "appts": 1, "meets": 1, "deals": 0, "rev": 0, "exp": 6}, "ms": [{"k": "First sales meeting", "d": 276}, {"k": "First appointment booked", "d": 276}], "view": "home", "sel": null, "t0": 1797791400000, "ph": "cold", "mk": 1.0255947718583047, "mrr": 0, "cash": -6, "team": 0, "c2": 0, "sm": 1, "sl": 0, "qn": 0, "lb": 1797853041607};
+try{if(!localStorage.getItem('izan_bk32')){if(!(S.seed===BK.seed&&S.sim.length>=BK.sim.length))S=BK;localStorage.setItem(K,JSON.stringify(S));localStorage.setItem('izan_bk32','1')}}catch(e){S=BK}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const n=x=>+x||0,I=Math.round,r1=x=>Math.round(x*10)/10;
@@ -211,20 +214,24 @@ Drinking water|1|3|6|23
 Washing his face|2|4|6|22
 Brushing his teeth|3|5|21.5|23
 Looking out the window|2|6|7|19
-Sitting outside on the step|4|10|7|19
+Sitting outside on the step|4|10|7|10.5
+Sitting outside on the step|4|10|16.5|19
 Daydreaming about his goals|3|8|7|23
 Stretching|4|10|6|22
-Doing hanging exercises to stretch out|5|10|6|19
+Doing hanging exercises to stretch out|5|10|6|10
+Doing hanging exercises to stretch out|5|10|16.5|18.5
 Doing push-ups|3|8|7|21
-Skipping rope|5|12|6|19
+Skipping rope|5|12|6|9.5
+Skipping rope|5|12|16.5|18.5
 Going for a run|15|30|6|8.5
-Running around outside|5|15|15|19
-Cycling around town|15|35|7|18.5
-Walking to the shop|8|18|8|20
+Running around outside|5|15|16.5|18
+Cycling around town|15|35|7|10
+Cycling around town|15|35|16.5|18
+Walking to the shop|8|18|8|11
+Walking to the shop|8|18|16.5|20
 Eating a snack|5|10|9|21
 Making tea|5|10|6.5|18
 Making breakfast|12|20|6.5|9.5
-Eating breakfast|10|20|7|10
 Cooking food in the kitchen|20|40|10|19
 Washing the dishes|5|12|8|22
 Helping his mom clean the house|15|35|8|18
@@ -240,10 +247,11 @@ Taking a bath|18|28|16|19
 Taking a 5 minute rest|5|5|8|23
 Taking a nap|20|45|13|16
 Hanging out with friends|30|60|15|21
-Playing shuttle with friends|35|60|16|19
-Playing football with friends|35|60|16|18.5
-In the river|30|55|11|18
-Sitting in the shed|8|20|10|18
+Playing shuttle with friends|35|60|16.5|18
+Playing football with friends|35|60|16.5|17.75
+In the river|30|55|7|11
+In the river|30|45|16.75|17.5
+Sitting in the shed|8|20|16|18
 Revising Quran|20|40|6|23
 Learning new Quran|20|35|6|22
 Reading the Quran|15|30|6|23
@@ -280,10 +288,25 @@ function seeded(a){return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t
 /* how long a planned task really takes, in minutes (null = until the next one) */
 function span(tx,m,R2){let x;
 if(FREE.has(tx))return 12+R2()*18;
-if(/^Wakes/.test(tx))return 3;if(tx==='Morning routine')return 15;if(/^Lunch/.test(tx))return 30;if(/^Dinner/.test(tx))return 30;
+if(/^Wakes/.test(tx))return 3;if(tx==='Morning routine')return 15;if(/^Lunch/.test(tx))return 30;if(/breakfast/i.test(tx))return 20;if(/evening tea/.test(tx))return 20;if(/^Dinner/.test(tx))return 30;
 if(/^Quran revision/.test(tx))return Math.min(90,18+m.quranRev*5);if(/^Memorizing/.test(tx))return 45;if(/^Workout/.test(tx))return m.workout;
 if(/^Recording/.test(tx))return 40*(m.videos||1);if(x=/^Studying \(/.test(tx))return Math.min(180,m.study*30);if(/^Reading \(/.test(tx))return Math.min(90,m.read*5);
 if(/^Follow/.test(tx))return Math.min(60,m.follow*2);if(/^Builds the call/.test(tx))return 40;if(/^Checking Meta/.test(tx))return 45;return null}
+/* no river or outdoor play in the midday heat or after dark */
+function heat(t,x){const river=/river/i.test(x),out=/football|shuttle|Cycl|Walks to|Running around/i.test(x);
+if(river&&!(t>=7&&t<11.5||t>=16.5&&t<18))return t<16.5?'Resting at home, out of the heat':'Chilling at home';
+if(out&&t>=11&&t<16)return'Resting at home, out of the heat';return x}
+/* Kerala meal times: breakfast 8:15, lunch from 1 PM, evening tea, dinner 8:45 PM */
+function retime(r){if(r.v>=32)return;
+let e=r.sch.map(x=>[pt(x[0]),x[1]]);
+e.forEach(x=>{if(/^Lunch/.test(x[1])&&x[0]<13)x[0]=13;if(/^Dinner/.test(x[1])&&x[0]<19.5)x[1]='Having evening tea and snacks'});
+e.sort((a,b)=>a[0]-b[0]);
+const meal=(t,len,name)=>{let cur=null;for(const x of e)if(x[0]<=t)cur=x;if(!cur||/^Sleep/.test(cur[1]))return;
+const inside=e.filter(x=>x[0]>t&&x[0]<t+len),back=inside.length?inside[inside.length-1]:cur;e=e.filter(x=>!inside.includes(x));
+e.push([t,name]);if(!/^Wakes|^Morning routine/.test(back[1]))e.push([t+len,back[1]]);else inside.forEach(x=>e.push([t+len,x[1]]));e.sort((a,b)=>a[0]-b[0])};
+if(!e.some(x=>/breakfast/i.test(x[1])))meal(8.25,1/3,'Eating breakfast');
+if(!e.some(x=>/^Dinner/.test(x[1])))meal(20.75,.5,'Dinner with the family');
+r.sch=e.map(x=>[fmt(x[0]+1e-6),x[1]]);r.v=32}
 function life(r){
 const R2=seeded((S.seed|0)+r.d*7919),out=[],asleep=x=>/^Sleep|^Back to sleep/.test(x),pool=MODE[r.md]||LIFE;let last='';
 const src=r.sch.map(s=>[pt(s[0]),s[1]]);
@@ -305,7 +328,7 @@ if(sleeping)out.push([end,'Back to sleep']);
 else if(isCall(cur[1])||/^Focused|^Studying \(|^Workout|Quran/.test(cur[1])||inside.length&&!pool.some(a=>a[0]===cur[1]))out.push([end,cur[1]]);
 else fill(end,Math.min(next,24));
 out.sort((a,b)=>a[0]-b[0])});
-const R3=seeded((S.seed|0)^(r.d*911));return out.sort((a,b)=>a[0]-b[0]).map(x=>[fmt(x[0]+1e-6),x[1]==='In the river'?['Swimming alone in the river','At the river with the old man, washing clothes and playing','Jumping into the river with friends'][Math.floor(R3()*3)]:x[1]])}
+const R3=seeded((S.seed|0)^(r.d*911));return out.sort((a,b)=>a[0]-b[0]).map(x=>[x[0],heat(x[0],x[1])]).map(x=>[fmt(x[0]+1e-6),x[1]==='In the river'?['Swimming alone in the river','At the river with the old man, washing clothes and playing','Jumping into the river with friends'][Math.floor(R3()*3)]:x[1]])}
 const home0=views.home;
 views.home=function(){const c=S.sim[S.sim.length-1];if(!c||!liveR(c))return home0();const keep=c.sch;c.sch=life(c);try{home0()}finally{c.sch=keep}};
 /* Routine rules: calls only in the evening, bed at 10:30 PM, late nights only 75+ days after the first client. */
@@ -321,7 +344,7 @@ if(late)rest.push([22,'Focused client work, staying up late']);else{if(read)rest
 r.sch=rest.sort((a,b)=>a[0]-b[0]).map(x=>[fmt(x[0]+1e-6),x[1]]);
 if(r.et){const p=r.ev.map((t,i)=>[t,/★|client|meeting|prospect|rejection|referral|Lucky|deal/i.test(t)?22.05+i*.02:r.et[i]]).sort((a,b)=>a[1]-b[1]);r.ev=p.map(x=>x[0]);r.et=p.map(x=>x[1])}
 r.v=23}
-const render0=render;render=function(){S.ms=S.ms.filter(x=>x.k!=='First 100-call day');S.sim.forEach(r=>{const i=r.ev.findIndex(e=>/100-call day/.test(e));if(i>=0){r.ev.splice(i,1);if(r.et)r.et.splice(i,1)}});S.sim.forEach(fix);render0()};
+const render0=render;render=function(){S.ms=S.ms.filter(x=>x.k!=='First 100-call day');S.sim.forEach(r=>{const i=r.ev.findIndex(e=>/100-call day/.test(e));if(i>=0){r.ev.splice(i,1);if(r.et)r.et.splice(i,1)}});S.sim.forEach(fix);S.sim.forEach(retime);render0()};
 /* Stick-figure scenes: each plays a short intro, then holds still. */
 /* Jointed stick figure. Points: head, neck, hip, elbow+hand (far), elbow+hand (near), knee+foot (far), knee+foot (near) */
 const P=s=>s.split(' ').map(x=>x.split(',').map(Number));
