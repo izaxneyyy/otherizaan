@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>The Other Izan V2.1</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>The Other Izan V3.7.5</title>
 <meta name="claude:search" content="The Other Izan is a private parallel-life simulation dashboard. A seeded local engine simulates a fictional, imperfect alternate version of the user while the user logs their real days. Runs by the real clock and catches up while closed. Compare scores, timelines, business progress and projections. Similar to a habit tracker crossed with a life simulator.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -33,7 +33,7 @@ label{display:block;font-size:12px;color:var(--m);margin:8px 0 3px}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;border-bottom:1px solid var(--b);text-align:left}th{color:var(--m);font-weight:500}
 ul{padding-left:18px;margin:6px 0}small{color:var(--m)}
 </style></head><body>
-<header><h1>The Other Izan</h1><div class="sub">Two parallel timelines. One life being lived. One life being simulated. <span class="m">(The other Izan is fiction generated locally, nothing here really happened.) <b>V2.1 · real-time</b></span></div></header>
+<header><h1>The Other Izan</h1><div class="sub">Two parallel timelines. One life being lived. One life being simulated. <span class="m">(The other Izan is fiction generated locally, nothing here really happened.) <b>V3.7.5 · real-time</b></span></div></header>
 <nav><button data-v="home">Home</button><button data-v="real">Real Izan</button><button data-v="cmp">Compare</button><button data-v="tl">Timeline</button><button data-v="fut">Futures</button><button data-v="set">Settings</button></nav>
 <main id="app"></main>
 <script>
@@ -48,7 +48,7 @@ function def(){const r=(Math.random()*4294967296)|0;return{r,seed:r,simStart:276
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}if(!S||!S.sim)S=def();
 /* Built-in backup (day 276): used once, unless this device already has the same history at least as far along. */
 const BK={"r": 2131914981, "seed": 1827361596, "simStart": 276, "realStart": 276, "paused": false, "inten": 1, "w": {"biz": 35, "dev": 20, "fit": 15, "edu": 10, "con": 10, "time": 10}, "core": {"biz": 1, "dev": 1, "fit": 1, "edu": 0, "con": 0}, "sim": [{"d": 276, "md": "family", "m": {"calls": 57, "convs": 3, "appts": 1, "quranNew": 0, "meets": 1, "clients": 0, "rev": 0, "ads": 0, "follow": 10, "hours": 4.5, "videos": 1, "quranRev": 7, "read": 6, "workout": 28, "study": 1.3, "insta": 0.3, "yt": 0.6}, "ev": ["Family commitment took the day", "Workout done: Upper body + core, 28 min (Push-ups 3 × 10, Pull-ups 3 × 4, Dips 3 × 6, Plank 3 × 30 sec, Leg raises 3 × 10)", "Meeting held; no deal yet.", "★ Milestone: First sales meeting", "★ Milestone: First appointment booked"], "et": [6.3, 15.483333333333334, 22.07, 22.09, 22.11], "why": ["Event roll 0.055 < 0.085 → Family for 1 day(s).", "Phase cold · market 1.03 · skill 0.50 · day factor 0.57. Skill only grows with real meetings; luck and market drift decide the rest."], "sch": [["7:32 AM", "Wakes up"], ["7:35 AM", "Morning routine"], ["8:15 AM", "Eating breakfast"], ["9:00 AM", "Quran revision (7 pages)"], ["9:51 AM", "Helps at a family event"], ["10:48 AM", "Studying (1.3h today)"], ["11:27 AM", "Helps at a family event"], ["1:00 PM", "Lunch"], ["1:19 PM", "Family errands"], ["2:19 PM", "Recording content (1 video)"], ["3:01 PM", "Workout (28 min)"], ["3:29 PM", "Follow-ups"], ["3:53 PM", "Builds the call list and prepares scripts"], ["5:02 PM", "Having evening tea and snacks"], ["5:15 PM", "Helps at a family event"], ["5:50 PM", "Family errands"], ["6:54 PM", "Cold calling US businesses (57 calls today)"], ["8:27 PM", "Sales meetings (1)"], ["8:45 PM", "Dinner with the family"], ["9:15 PM", "Sales meetings (1)"], ["10:00 PM", "Reading (6 pages)"], ["10:30 PM", "Sleep"]], "B": {"calls": 57, "convs": 3, "appts": 1, "meets": 1, "deals": 0, "rev": 0, "exp": 6}, "st": "Cold calling, sales meetings", "ph": "cold", "cash": -6, "mrr": 0, "team": 0, "v": 32, "wo": {"name": "Upper body + core", "dur": 28, "ex": [["Push-ups", "3 × 10"], ["Pull-ups", "3 × 4"], ["Dips", "3 × 6"], ["Plank", "3 × 30 sec"], ["Leg raises", "3 × 10"]]}, "wl": 1}, {"d": 277, "md": "normal", "m": {"calls": 122, "convs": 9, "appts": 0, "quranNew": 3, "meets": 0, "clients": 0, "rev": 0, "ads": 0, "follow": 26, "hours": 9.8, "videos": 0, "quranRev": 18, "read": 10, "workout": 47, "study": 3.5, "insta": 0.3, "yt": 0.6}, "ev": ["Workout done: Legs + core, 47 min (Squats 3 × 15, Lunges 3 × 10, Plank 3 × 30 sec, Leg raises 3 × 10)"], "et": [8.05], "why": ["Phase cold · market 1.05 · skill 0.52 · day factor 1.22. Skill only grows with real meetings; luck and market drift decide the rest."], "sch": [["6:46 AM", "Wakes up"], ["6:49 AM", "Morning routine"], ["7:16 AM", "Workout (47 min)"], ["8:03 AM", "Taking a shower"], ["8:18 AM", "Eating breakfast"], ["8:35 AM", "Maps out the week"], ["8:40 AM", "Quran revision (18 pages)"], ["10:57 AM", "Memorizing new Quran (3 pages)"], ["11:45 AM", "Follow-ups"], ["1:00 PM", "Lunch"], ["2:05 PM", "Studying (3.5h today)"], ["3:51 PM", "Builds the call list and prepares scripts"], ["4:39 PM", "Takes a nap"], ["5:36 PM", "Having evening tea and snacks"], ["6:54 PM", "Cold calling US businesses (122 calls today)"], ["8:45 PM", "Dinner with the family"], ["9:15 PM", "Cold calling US businesses (122 calls today)"], ["10:00 PM", "Reading (10 pages)"], ["10:30 PM", "Sleep"]], "B": {"calls": 179, "convs": 12, "appts": 1, "meets": 1, "deals": 0, "rev": 0, "exp": 11}, "st": "Cold calling, sales meetings", "ph": "cold", "cash": -11, "mrr": 0, "team": 0, "v": 32, "wo": {"name": "Legs + core", "dur": 47, "ex": [["Squats", "3 × 15"], ["Lunges", "3 × 10"], ["Plank", "3 × 30 sec"], ["Leg raises", "3 × 10"]]}, "w34": 1, "wl": 1, "th": {"4:39 PM|Takes a nap": "Oh. Everything’s quiet. I’ll think about it later.", "4:58 PM|Jumping into the river with friends": "Ah. The sound is calming. Just float a bit."}}], "real": {}, "mode": "normal", "left": 0, "pend": 0, "boost": 0, "B": {"calls": 179, "convs": 12, "appts": 1, "meets": 1, "deals": 0, "rev": 0, "exp": 11}, "ms": [{"k": "First sales meeting", "d": 276}, {"k": "First appointment booked", "d": 276}], "view": "home", "sel": 277, "t0": 1797791400000, "ph": "cold", "mk": 1.0526074010692537, "mrr": 0, "cash": -11, "team": 0, "c2": 0, "sm": 1, "sl": 0, "qn": 3, "lb": 1797939433309};
-try{if(!localStorage.getItem('izan_bk37')){if(!(S.seed===BK.seed&&S.sim.length>=BK.sim.length))S=BK;localStorage.setItem(K,JSON.stringify(S));localStorage.setItem('izan_bk37','1')}}catch(e){S=BK}
+try{if(!localStorage.getItem('izan_bk375')){if(!(S.seed===BK.seed&&S.sim.length>=BK.sim.length))S=BK;localStorage.setItem(K,JSON.stringify(S));localStorage.setItem('izan_bk375','1')}}catch(e){S=BK}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const n=x=>+x||0,I=Math.round,r1=x=>Math.round(x*10)/10;
@@ -154,7 +154,7 @@ if(S.left>0)S.left--;else{S.mode='normal';const x=R(),T=[['sick',.012,'Fell ill 
 S.mk=Math.min(1.5,Math.max(.5,S.mk+(R()-.5)*.08));S.sm=S.sm||1;S.sl=S.sl||0;if(S.sl>0)S.sl--;else{S.sm=1;const x=R();if(x<.012){S.sm=1.9;S.sl=7+I(R()*8);ev.push('Hot streak: prospects are responding unusually well.')}else if(x<.04){S.sm=.5;S.sl=10+I(R()*15);ev.push('Cold stretch: nobody is picking up or replying.')}}const lk=R()<.02?2.5+R()*3:1;if(lk>1)ev.push('Lucky break: a prospect moved much faster than normal.');const md=S.mode,ph=S.ph;let f=M[md].f*(md==='normal'?(R()<.08?1.6+R()*.5:.65+R()*.6):.8+R()*.4)*S.inten*(S.boost>0?1.15:1);if(S.boost>0)S.boost--;
 const sk=Math.min(3,.5+B.meets*.02+S.team*.1),sick=md==='sick'||md==='exam';why.push('Phase '+ph+' · market '+S.mk.toFixed(2)+' · skill '+sk.toFixed(2)+' · day factor '+f.toFixed(2)+'. Skill only grows with real meetings; luck and market drift decide the rest.');
 if(md==='normal'&&R()<.06){S.pend++;ev.push('Unexpected warm referral. A new appointment appeared.')}if(md==='normal'&&R()<.03){S.boost=3;ev.push('Found a sharper opening line; next 3 days run ~15% better.')}
-const wd=S.t0?new Date(S.t0+(d-S.simStart)*D).getDay():(d-S.simStart+3)%7,wk=wd%6===0?.3:1;const m={calls:md==='sick'?0:I((ph==='cold'?100:ph==='ads'?20:10)*f*wk)};let ads=0,lead=0;if(ph!=='cold'){ads=md==='sick'?0:I(Math.min(Math.max(S.cash*(ph==='ads'?.04:.06),25),ph==='ads'?600:3000)*(.7+R()*.6));lead=I(ads/(25/S.mk)*(.5+R()))}
+const wd=S.t0?new Date(S.t0+(d-S.simStart)*D).getDay():(d-S.simStart+3)%7,wk=wd%6===0?.3:1;const m={calls:md==='sick'?0:ph==='cold'?coldCalls(f,wk,md):I((ph==='ads'?20:10)*f*wk)};let ads=0,lead=0;if(ph!=='cold'){ads=md==='sick'?0:I(Math.min(Math.max(S.cash*(ph==='ads'?.04:.06),25),ph==='ads'?600:3000)*(.7+R()*.6));lead=I(ads/(25/S.mk)*(.5+R()))}
 m.convs=I(m.calls*(.05+R()*.03)*S.mk*S.sm)+lead;let ap=0;for(let i=0;i<m.convs;i++)if(R()<Math.min(.4,.2*sk))ap++;m.appts=ap;S.pend+=ap;
 let me=0,cl=0,rev=0;const k=sick||wk<1?0:Math.min(S.pend,ph==='cold'?3:6);
 for(let i=0;i<k;i++){S.pend--;if(R()<.8){me++;if(R()<Math.min(.4,.05*sk*S.mk*S.sm*lk*(ph==='cold'?1:1.5))){cl++;const v=100*I((2+R()*4)*(ph==='cold'?1:2.5));rev+=v;let t='Closed a new client for $'+v+' setup';if(R()<.7){const r=100*I(1+R()*3);S.mrr+=r;t+=' + $'+r+'/mo retainer'}ev.push(t+'.')}else ev.push('Meeting held; no deal yet.')}else ev.push('A prospect cancelled their meeting.')}
@@ -482,7 +482,7 @@ tcss.textContent='.izan{position:relative;max-width:380px;cursor:pointer;margin-
 document.head.appendChild(tcss);
 let openT=false;
 const render2=render;
-render=function(){S.sim.forEach(r=>{fix(r);retime(r);transform36(r);addWorkout(r)});render2();
+render=function(){S.sim.forEach(r=>{fix(r);retime(r);transform36(r);transform375(r);addWorkout(r)});render2();
 const c=S.sim[S.sim.length-1],big=$('#app .big.o');if(S.view!=='home'||!c||!liveR(c)||!big||!box){save();return}
 const w=document.createElement('div');w.className='izan'+(openT?' open':'');w.tabIndex=0;w.setAttribute('role','button');w.setAttribute('aria-label','Show what he is thinking');
 w.innerHTML='<div class="thought" aria-live="polite">'+E(think(c,hr()))+'</div><span class="hint">💭</span>';box.before(w);w.appendChild(box);
@@ -539,7 +539,7 @@ MORE.splice(MORE.length-1,0,[('Sitting in class.|The teacher’s still on the sa
 /* ===== V3.6: his mind (bookmark) ===== */
 function plans(c,h){const L=life(c).map(x=>[pt(x[0]),x[1]]),cur=L.filter(x=>x[0]<=h).pop(),ahead=L.filter(x=>x[0]>h),a=cur?cur[1]:'',R=seeded((S.seed|0)^(c.d*977)^Math.round(h*4)),busy=/calls|meeting|Studying|Quran|Workout|class|Memoriz|Recording|Editing/i.test(a)&&!/^Cold calling|^Sales/.test(a),out=[],m=c.m,P=prayers(c.d),f=x=>{const H=Math.floor(x),mm=Math.round((x-H)*60);return(H%12||12)+':'+String(mm).padStart(2,'0')+(H<12?' AM':' PM')},hope=()=>R()<.35?' If possible.':'';
 const next=re=>ahead.find(x=>re.test(x[1]));
-if(next(/^Cold calling/))out.push((busy?'I’m busy right now. ':'')+'Cold calls after this, aiming for '+Math.round(m.calls)+'.');
+if(next(/^Cold calling/))out.push((busy?'I’m busy right now. ':'')+'Cold calls after this: about '+Math.round(m.calls)+' in '+Math.ceil(m.calls/45)+' session'+(m.calls>45?'s':'')+'.');
 if(next(/^Quran revision|^Memorizing/))out.push('Need to get through '+Math.max(1,Math.round(m.quranRev))+' pages of revision today.'+(R()<.4?' Maybe a few extra if I have time.':''));
 if(next(/^Studying/)||/^Studying/.test(a))out.push(c.sc?'An hour of study before school, no skipping.':'At least an hour of study today, more if I can focus.'+hope());
 if(next(/^Workout/))out.push((c.wo&&c.wo.name?c.wo.name:'A workout')+' later, if my energy holds.');
@@ -552,13 +552,14 @@ if(c.fast&&h<P[3][1])out.push('Fasting today. Iftar at '+f(P[3][1])+'.');
 if(!out.length)out.push('Nothing planned. Just take the evening as it comes.');
 return out.slice(0,5)}
 const mcss=document.createElement('style');
-mcss.textContent='.bm{position:sticky;top:0;z-index:20;display:flex;flex-direction:column;align-items:center;pointer-events:none}.bm button{pointer-events:auto;background:linear-gradient(#d8b76e,#a98a47);color:#1a1a1a;border:0;border-radius:0 0 18px 18px;padding:5px 18px 7px;font-weight:600;cursor:pointer;box-shadow:0 3px 8px #0008;position:relative}.bm button:before{content:"";position:absolute;left:8px;right:8px;top:0;height:3px;border-radius:2px;background:#fff6;}.bm .sc{pointer-events:auto;width:min(92vw,420px);max-height:0;overflow:hidden;opacity:0;background:#1d1c1a;border:1px solid var(--o);border-top:0;border-radius:0 0 20px 20px;transition:max-height .5s ease,opacity .4s,padding .4s;padding:0 16px;box-shadow:0 8px 20px #000a}.bm.open .sc{max-height:70vh;opacity:1;padding:12px 16px 16px;overflow:auto}.sc h4{margin:8px 0 4px;color:var(--o);font-weight:600}.sc p{margin:4px 0;font-style:italic}.sc ul{margin:4px 0;padding-left:18px}.sc li{margin:3px 0}';
-document.head.appendChild(mcss);let bmOpen=false;
+mcss.textContent='.bm{position:sticky;top:0;z-index:20;display:flex;flex-direction:column;align-items:center;pointer-events:none}.bm button{pointer-events:auto;background:linear-gradient(#d8b76e,#a98a47);color:#1a1a1a;border:0;border-radius:0 0 18px 18px;padding:5px 18px 7px;font-weight:600;cursor:pointer;box-shadow:0 3px 8px #0008;position:relative}.bm button:before{content:"";position:absolute;left:8px;right:8px;top:0;height:3px;border-radius:2px;background:#fff6;}.bm .sc{pointer-events:auto;width:min(92vw,420px);max-height:0;overflow:hidden;opacity:0;background:#1d1c1a;border:1px solid var(--o);border-top:0;border-radius:0 0 20px 20px;transition:max-height .5s ease,opacity .4s,padding .4s;padding:0 16px;box-shadow:0 8px 20px #000a}.bm.o1 .sc.m,.bm.o2 .sc.d{max-height:70vh;opacity:1;padding:12px 16px 16px;overflow:auto}.bm .tabs{display:flex;gap:8px;order:0}.bm .sc{order:1}.bm .tabs button{border-radius:0 0 16px 16px}.sc h4{margin:8px 0 4px;color:var(--o);font-weight:600}.sc p{margin:4px 0;font-style:italic}.sc ul{margin:4px 0;padding-left:18px}.sc li{margin:3px 0}';
+document.head.appendChild(mcss);let bmTab=0;
 const render3=render;
 render=function(){render3();const c=S.sim[S.sim.length-1];if(S.view!=='home'||!c||!liveR(c))return;const h=hr();
-const b=document.createElement('div');b.className='bm'+(bmOpen?' open':'');
-b.innerHTML='<div class="sc"><h4>Right now</h4><p>'+E(think(c,h))+'</p><h4>On his mind for later</h4><ul>'+plans(c,h).map(x=>'<li>'+E(x)+'</li>').join('')+'</ul><small>These are intentions, not promises.</small></div><button aria-expanded="'+bmOpen+'">💭 His mind</button>';
-b.querySelector('button').onclick=()=>{bmOpen=b.classList.toggle('open')};($('#app .g>.card')||$('#app')).prepend(b)};
+const b=document.createElement('div');b.className='bm'+(bmTab?' o'+bmTab:'');const dn=dayNote(c,h);
+b.innerHTML='<div class="tabs"><button class="t1">💭 His mind</button>'+(dn?'<button class="t2">📝 Today</button>':'')+'</div><div class="sc m"><h4>Right now</h4><p>'+E(think(c,h))+'</p><h4>On his mind for later</h4><ul>'+plans(c,h).map(x=>'<li>'+E(x)+'</li>').join('')+'</ul><small>These are intentions, not promises.</small></div>'+(dn?'<div class="sc d">'+dn+'</div>':'');
+[1,2].forEach(k=>{const t=b.querySelector('.t'+k);if(t)t.onclick=()=>{bmTab=bmTab===k?0:k;b.className='bm'+(bmTab?' o'+bmTab:'')}});
+($('#app .g>.card')||$('#app')).prepend(b)};
 
 /* ===== V3.6: log your day by just talking ===== */
 const NW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90},TENS='twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety',UNITS='one|two|three|four|five|six|seven|eight|nine';
@@ -643,5 +644,38 @@ const logc=card.nextElementSibling,d=latest(),e=S.real[d];
 if(logc&&/Real Izan/.test(logc.textContent)){logc.classList.add('logc');
 logc.innerHTML='<h3>Log your day · Day '+d+'</h3>'+(e?'<span class="tag">'+e.status+'</span><span class="tag">Score '+realSc(e).t+'</span>':'')+'<textarea id="lt" rows="3" placeholder="Talk about your day: calls, Quran, study, workout, anything…" oninput="previewLog()">'+E(e?e.j:'')+'</textarea><p id="lp">'+chips(e&&e.j?parseDay(e.j):{m:e?e.m:{},assumed:[]})+'</p><div class="lrow"><label><input type="checkbox" id="pr" style="width:auto" '+(e&&e.pr?'checked':'')+'> Private: relapse (optional)</label><span><button class="s" onclick="go(\'cmp\','+d+')">Compare</button> <button class="p" onclick="saveText('+d+')">Save the day</button></span></div>'}}
 const render5=render;render=function(){render5();layout37()};
+/* ===== V3.7.5: realistic cold-call volume + end-of-day note ===== */
+/* App limit: about 45 calls per session, then a 30 minute wait. A normal day is 1-2 sessions. */
+function coldCalls(f,wk,md){if(md==='sick')return 0;const R=seeded((S.seed|0)^(S.sim.length*104729)),rec=S.sim.slice(-12);let streak=0;for(let i=rec.length-1;i>=0&&rec[i].m.calls>=70;i--)streak++;
+const improving=(S.sm||1)>=1.15||S.B.deals>0;let max=2+(streak>=5?1:0)+(S.B.deals>0?1:0),sess=Math.max(1,Math.min(max,Math.round(f*1.8)));if(wk<1)sess=1;
+let calls=0;if(f<.7)calls=Math.round(20+R()*20);else for(let k=0;k<sess;k++)calls+=Math.round(28+R()*17);
+/* only a consistent, improving, obsessed Izan adds a 2 AM session on top */
+if(wk===1&&f>=1&&(streak>=10||improving&&streak>=6)&&R()<.1){const x=Math.round(28+R()*17);calls+=x;(S.two||(S.two={}))[S.simStart+S.sim.length]=x}
+return calls}
+function transform375(r){if(r.v375||r.d<=277||r.v36!==1)return;r.v375=1;if(!(r.m.calls>0)||r.md==='sick')return;
+const two=(S.two||{})[r.d]|0,eve=r.m.calls-two,n=Math.max(1,Math.ceil(eve/45));let e=r.sch.map(x=>[pt(x[0]),x[1]]);
+const gone=e.filter(x=>/^Cold calling|^Outbound|^Late calling|^Shorter calling|^Light outreach|\d+ calls/.test(x[1])&&!/^Sales/.test(x[1]));
+if(!gone.length&&!two)return;const t0=gone.length?Math.min(...gone.map(x=>x[0])):18.9;e=e.filter(x=>!gone.includes(x));
+if(gone.length)for(let k=0;k<n;k++){const c=Math.round(eve/n),s=t0+k*70/60;e.push([s,'Cold calling session '+(k+1)+' of '+n+' ('+c+' calls)']);if(k<n-1)e.push([s+40/60,'Break between sessions: notes and follow-ups'])}
+if(two){e.push([2,'Cold calling at 2 AM: an extra session ('+two+' calls)'],[2.75,'Back to sleep']);const et=r.et||(r.et=r.ev.map(()=>6)),all=r.ev.map((x,i)=>[x,et[i]]).concat([['Woke at 2 AM for an extra calling session',2]]).sort((a,b)=>a[1]-b[1]);r.ev=all.map(x=>x[0]);r.et=all.map(x=>x[1])}
+r.sch=e.sort((a,b)=>a[0]-b[0]).map(x=>[fmt(x[0]+1e-6),x[1]])}
+/* the productive things only, no chilling, family or swimming */
+function highlights(r,h){const m=r.m,L=[],pl=(n,w)=>n+' '+w+(n===1?'':'s'),done=life(r).filter(x=>pt(x[0])<=h).map(x=>x[1]);
+if(m.calls)L.push('Made '+m.calls+' cold calls in '+pl(Math.ceil((m.calls-((S.two||{})[r.d]|0))/45)+((S.two||{})[r.d]?1:0),'session')+', '+m.convs+' conversations');
+if(m.appts)L.push('Booked '+pl(m.appts,'appointment'));if(m.meets)L.push('Held '+pl(m.meets,'sales meeting'));if(m.clients)L.push('Closed '+pl(m.clients,'client')+(m.rev?' for $'+m.rev:''));
+if(m.follow)L.push('Followed up with '+m.follow+' people');
+if(m.videos)L.push('Made '+pl(m.videos,'short video')+' for content');
+const subj=[...new Set(done.filter(x=>/^Studying (for|school)/.test(x)).map(x=>x.replace(/^Studying (for school: |for the January exam: )?/,'')))].filter(x=>x&&!/^Studying/.test(x));
+if(m.study>=.5)L.push('Studied '+(subj.length?subj.join(', ')+' ':'')+'('+m.study+'h)');
+if(m.quranRev)L.push('Revised '+pl(m.quranRev,'page')+' of Quran'+(m.quranNew?' and learned '+m.quranNew+' new':''));
+if(m.read){const b=done.find(x=>/^Reading [A-Z]/.test(x));L.push('Read '+pl(m.read,'page')+(b?' of '+b.replace(/^Reading /,'').replace(/ \(.*/,''):''))}
+const wo=r.wo&&!r.wo.rest&&done.some(x=>/^Workout/.test(x));if(wo)L.push('Workout: '+r.wo.name+', '+r.wo.dur+' min');
+const lr=[[/automation/i,'Learned how AI automations work'],[/podcast/i,'Listened to a podcast'],[/breakdown/i,'Studied a sales call breakdown'],[/Practising his cold call script|script/i,'Sharpened his call script'],[/Editing a video/i,'Edited a video'],[/Filming|Recording content/i,'Filmed content'],[/Building a practice/i,'Built a practice automation'],[/research/i,'Researched prospects']];
+lr.forEach(([re,t])=>{if(done.some(x=>re.test(x)))L.push(t)});
+S.ms.filter(x=>x.d===r.d).forEach(x=>L.push('★ '+x.k));return L}
+function dayNote(c,h){const wake=((c.sch.find(x=>/^Wakes/.test(x[1])))||['7:00 AM'])[0],sl=c.sch.find(x=>/^Sleep/.test(x[1])),w=pt(wake),s=sl?pt(sl[0]):22.5;let r=null,hh=24;
+if(h<w){const i=S.sim.indexOf(c);r=S.sim[i-1];hh=24}else if(h>=s){r=c;hh=24}
+if(!r)return null;const L=highlights(r,hh);if(!L.length)return null;
+return'<h4>Today, Day '+r.d+'</h4><ul>'+L.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul><small>Only the productive parts, not the family time or chilling.</small>'}
 tick();render();
 </script></body></html>
