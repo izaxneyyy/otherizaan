@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>The Other Izan V3.7.5</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>The Other Izan V4</title>
 <meta name="claude:search" content="The Other Izan is a private parallel-life simulation dashboard. A seeded local engine simulates a fictional, imperfect alternate version of the user while the user logs their real days. Runs by the real clock and catches up while closed. Compare scores, timelines, business progress and projections. Similar to a habit tracker crossed with a life simulator.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -33,7 +33,7 @@ label{display:block;font-size:12px;color:var(--m);margin:8px 0 3px}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;border-bottom:1px solid var(--b);text-align:left}th{color:var(--m);font-weight:500}
 ul{padding-left:18px;margin:6px 0}small{color:var(--m)}
 </style></head><body>
-<header><h1>The Other Izan</h1><div class="sub">Two parallel timelines. One life being lived. One life being simulated. <span class="m">(The other Izan is fiction generated locally, nothing here really happened.) <b>V3.7.5 · real-time</b></span></div></header>
+<header><h1>The Other Izan</h1><div class="sub">Two parallel timelines. One life being lived. One life being simulated. <span class="m">(The other Izan is fiction generated locally, nothing here really happened.) <b>V4 · real-time</b></span></div></header>
 <nav><button data-v="home">Home</button><button data-v="real">Real Izan</button><button data-v="cmp">Compare</button><button data-v="tl">Timeline</button><button data-v="fut">Futures</button><button data-v="set">Settings</button></nav>
 <main id="app"></main>
 <script>
@@ -678,4 +678,116 @@ if(h<w){const i=S.sim.indexOf(c);r=S.sim[i-1];hh=24}else if(h>=s){r=c;hh=24}
 if(!r)return null;const L=highlights(r,hh);if(!L.length)return null;
 return'<h4>Today, Day '+r.d+'</h4><ul>'+L.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul><small>Only the productive parts, not the family time or chilling.</small>'}
 tick();render();
-</script></body></html>
+</script><script id="izan-v4">
+
+(()=>{
+const LIB='https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm';
+let engine=null,loading=false,busy=false,queue=Promise.resolve();
+const q=s=>document.querySelector(s);
+const css=document.createElement('style');
+css.textContent='#aib{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50}#aip{position:fixed;right:0;top:0;bottom:0;width:min(440px,100%);background:var(--c);border-left:1px solid var(--b);z-index:60;overflow:auto;padding:18px;display:none}#aip.on{display:block}#aip h3{margin:18px 0 6px;font-size:14px}#aiout,#aichat{white-space:pre-wrap}#aichat p{border-bottom:1px solid var(--b);padding-bottom:8px}';
+document.head.appendChild(css);
+document.body.insertAdjacentHTML('beforeend','<button class="p" id="aib">Ask AI</button><aside id="aip" aria-label="AI coach"><button class="s" id="aix">Close</button><h3>AI model</h3><button class="p" id="aiload">Load Qwen</button> <small id="aist">About 1 GB the first time, then saved in this browser.</small><h3>Your last 7 logged days</h3><div id="aitab"></div><div id="aiout"></div><h3>Log today by talking</h3><textarea id="ailog" rows="4" placeholder="Did 45 calls, 12 picked up, revised 4 pages..."></textarea><p><button class="s" id="aiparse">Read my day</button></p><div id="aifields"></div><h3>Ask about your data</h3><div id="aichat"></div><input id="aiq" placeholder="How am I doing on calls?"><p><button class="s" id="aisend">Send</button></p></aside>');
+
+const KEYS=['calls','convs','appts','meets','clients','quranRev','quranNew','read','workout','study','insta','yt','waste'];
+const label=k=>(F.flatMap(g=>g[1]).find(f=>f[0]===k)||[k,k])[1];
+const days=()=>Object.keys(S.real).map(Number).sort((a,b)=>a-b);
+const sum=(list,k)=>Math.round(list.reduce((p,m)=>p+(+m[k]||0),0)*10)/10;
+function stats(){
+ const d=days(),cur=d.slice(-7),prev=d.slice(-14,-7);
+ const mine=cur.map(x=>S.real[x].m),old=prev.map(x=>S.real[x].m);
+ const him=cur.map(x=>S.sim[x-S.simStart]).filter(r=>r&&!liveR(r)).map(r=>r.m);
+ const rows=KEYS.map(k=>({k,me:sum(mine,k),before:prev.length?sum(old,k):null,him:sum(him,k)})).filter(r=>r.me||r.him||r.before);
+ const c=sum(mine,'calls'),v=sum(mine,'convs'),a=sum(mine,'appts')+sum(mine,'meets');
+ return{days:cur.length,himDays:him.length,rows,convRate:c?Math.round(v/c*100):null,bookRate:v?Math.round(a/v*100):null};
+}
+function facts(){
+ const s=stats(),last=days().slice(-3).map(d=>'Day '+d+' ('+S.real[d].status+'): '+(S.real[d].j||'no journal'));
+ return 'Today is Day '+latest()+'. Totals over '+s.days+' logged days; "him" covers '+s.himDays+' finished days.\n'+s.rows.map(r=>label(r.k)+': me '+r.me+', him '+r.him+(r.before==null?'':', my previous week '+r.before)).join('\n')+'\nCall to conversation: '+(s.convRate??'n/a')+'%. Conversation to booking or meeting: '+(s.bookRate??'n/a')+'%.\nJournals:\n'+last.join('\n');
+}
+function quick(){
+ const s=stats(),get=k=>s.rows.find(r=>r.k===k)||{me:0,him:0},out=[];
+ if(!s.days)return 'No logs yet. Drop today’s numbers and we cook.';
+ const c=get('calls'),qr=get('quranRev');
+ if(c.me)out.push(c.me+' calls, '+(s.convRate??0)+'% turned into convos. '+(s.convRate<10?'The opener needs a glow-up.':'Openers are lowkey working.'));
+ if(c.him>c.me)out.push('He’s '+Math.round(c.him-c.me)+' calls ahead. Not a diss, just the gap.');
+ out.push(qr.me?qr.me+' Quran pages revised. W, keep it steady.':'No revision logged yet. Even one page counts.');
+ const scroll=get('insta').me+get('yt').me;if(scroll>7)out.push(scroll+'h on Insta and YouTube. That’s the easiest time to win back.');
+ return out.join('\n');
+}
+function table(){
+ const s=stats();
+ q('#aitab').innerHTML=s.rows.length?'<table><tr><th></th><th class="r">You</th><th class="o">Him</th><th>Week before</th></tr>'+s.rows.map(r=>'<tr><td>'+E(label(r.k))+'</td><td>'+r.me+'</td><td>'+r.him+'</td><td>'+(r.before??'–')+'</td></tr>').join('')+'</table><small>Calculated by code, not the AI.</small>':'';
+ q('#aiout').textContent=quick();
+}
+const SYS='You are the coach inside Izan’s habit dashboard. Talk like a sharp Gen Z friend who is also a useful assistant: short, warm, honest, one clear next step. Use only the numbers given; never calculate or invent numbers. Rest and bad days are fine, never shame.';
+function ask(system,user,opt){
+ const run=async()=>{const r=await engine.chat.completions.create({messages:[{role:'system',content:system},{role:'user',content:user+' /no_think'}],max_tokens:220,temperature:.7,...opt});return r.choices[0].message.content.replace(/<think>[\s\S]*?<\/think>/g,'').trim()};
+ const p=queue.then(run);queue=p.catch(()=>{});return p;
+}
+async function load(){
+ if(engine||loading)return;loading=true;const st=q('#aist');
+ try{
+  if(!navigator.gpu)throw new Error('This browser has no WebGPU. Open it in the latest Chrome.');
+  const w=await import(LIB),ids=w.prebuiltAppConfig.model_list.map(m=>m.model_id);
+  const id=ids.find(i=>/^Qwen3-1\.7B.*q4/i.test(i))||ids.find(i=>/^Qwen2\.5-1\.5B-Instruct-q4/i.test(i))||ids.find(i=>/^Qwen.*1\.5B/i.test(i));
+  if(!id)throw new Error('No suitable Qwen model found.');
+  engine=await w.CreateWebLLMEngine(id,{initProgressCallback:p=>st.textContent=p.text});
+  st.textContent='Ready: '+id;q('#aiload').disabled=true;try{localStorage.setItem('izan_ai','1')}catch(e){}
+  q('#aiout').textContent=await ask(SYS,facts()+'\n\nGive me my check-in in under 70 words.');
+ }catch(e){st.textContent='AI did not load: '+e.message+' The stats still work.'}
+ loading=false;
+}
+
+/* his thoughts: fresh for each activity and hour, tied to his day */
+const think0=think,pending=new Set();
+think=function(c,h){
+ const L=life(c).filter(x=>pt(x[0])<=h).pop(),act=L?L[1]:'Asleep',key=Math.floor(h)+'|'+act;
+ c.ai=c.ai||{};if(c.ai[key])return c.ai[key];
+ if(engine&&peek==null&&!pending.has(key)){
+  pending.add(key);
+  const before=Object.values(c.ai).slice(-4).join(' | '),done=c.ev.filter((e,i)=>c.et&&c.et[i]<=h).join('; ');
+  ask('You write the private thought of a focused, imperfect young man, a parallel version of Izan. First person, natural, under 25 words. Output only the thought.',
+   'Time: '+fmt(h)+'. Doing: '+act+'. Happened today: '+(done||'nothing notable')+'. Do not repeat or rephrase these: '+(before||'none'),{max_tokens:60,temperature:.95})
+  .then(t=>{t=t.replace(/^["“]|["”]$/g,'');if(t){c.ai[key]=t;save();if(S.view==='home'&&!document.activeElement.matches('input,select,textarea'))render()}})
+  .catch(()=>{}).finally(()=>pending.delete(key));
+ }
+ return think0(c,h);
+};
+
+async function parse(){
+ const text=q('#ailog').value.trim(),box=q('#aifields');if(!text)return;
+ if(!engine){box.textContent='Load Qwen first.';return}
+ box.textContent='Reading...';
+ try{
+  const out=await ask('Extract numbers from a daily log. Reply with one JSON object only. Keys: calls, convs (conversations or picked up), appts, meets, clients, quranRev (pages revised), quranNew (pages newly learned), read (book pages), workout (minutes), walk (minutes), study (hours), insta (hours), yt (hours). Leave out anything not stated.',text,{temperature:0,max_tokens:200});
+  const j=JSON.parse(out.match(/\{[\s\S]*\}/)[0]);
+  const keys=['calls','convs','appts','meets','clients','quranRev','quranNew','read','workout','walk','study','insta','yt'];
+  box.innerHTML='<div class="fg">'+keys.map(k=>'<div><label>'+E(label(k))+'</label><input type="number" min="0" step="any" data-k="'+k+'" value="'+(Number.isFinite(+j[k])&&j[k]!==null?+j[k]:'')+'"></div>').join('')+'</div><small>Check these first. The AI can misread. Filled boxes replace today’s values.</small><p><button class="p" id="aisave">Save to Day '+latest()+'</button></p>';
+  q('#aisave').onclick=()=>{
+   const d=latest(),e=S.real[d]||{status:'active',m:{},j:'',pr:0};
+   box.querySelectorAll('input').forEach(i=>{if(i.value!=='')e.m[i.dataset.k]=+i.value});
+   if(!e.j.includes(text))e.j=(e.j?e.j+'\n':'')+text;
+   S.real[d]=e;save();render();table();box.textContent='Saved to Day '+d+'.';q('#ailog').value='';
+  };
+ }catch(e){box.textContent='Could not read that. Try shorter sentences, or use the Real Izan tab.'}
+}
+async function chat(){
+ const t=q('#aiq').value.trim();if(!t||busy)return;
+ const c=q('#aichat'),p=document.createElement('p');c.appendChild(p);
+ if(!engine){p.textContent='Load Qwen first.';return}
+ busy=true;q('#aiq').value='';p.textContent='You: '+t+'\nThinking...';
+ try{p.textContent='You: '+t+'\n\n'+await ask(SYS,facts()+'\n\nQuestion: '+t)}catch(e){p.textContent='That failed. Try again.'}
+ busy=false;
+}
+q('#aib').onclick=()=>{q('#aip').classList.add('on');table()};
+q('#aix').onclick=()=>q('#aip').classList.remove('on');
+q('#aiload').onclick=load;q('#aiparse').onclick=parse;q('#aisend').onclick=chat;
+q('#aiq').onkeydown=e=>{if(e.key==='Enter')chat()};
+
+/* backup: whole state (both timelines) plus the weekly analysis */
+const dl0=dl;dl=function(){S.analytics=stats();dl0()};
+try{if(localStorage.getItem('izan_ai'))load()}catch(e){}
+})();
+</script>
+</body></html>
