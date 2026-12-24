@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Other Izan · V9.1 Ultimate</title>
+<title>The Other Izan · V9.2 Production Fix</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='30' fill='%23f3e9d2'/%3E%3Ccircle cx='39' cy='42' r='6' fill='%232a1a0e'/%3E%3Ccircle cx='61' cy='42' r='6' fill='%232a1a0e'/%3E%3Crect x='28' y='68' width='44' height='26' rx='12' fill='%23d97742'/%3E%3C/svg%3E">
 <style>
 /* ============ V9: ultimate parallel life, a living 3D figure, almost no text. ============ */
 :root{color-scheme:dark;--bg:#17100b;--card:#241a12;--line:#3d2c1e;--ink:#f7ecd9;--mut:#bfa488;
---terra:#d97742;--terra2:#b85c2e;--maroon:#9c4038;--mustard:#e3a82b;--cream:#f3e9d2;--red:#e0655a}
+--terra:#d97742;--amber:#e3a82b;--terra2:#b85c2e;--maroon:#9c4038;--mustard:#e3a82b;--cream:#f3e9d2;--red:#e0655a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);
  font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif}
@@ -122,7 +122,7 @@ textarea{min-height:110px;resize:vertical}
  color:var(--mut);font-size:10px;font-weight:650;letter-spacing:.04em;transition:all .25s}
 .dock button svg{width:21px;height:21px;fill:currentColor}
 .dock button.on{background:rgba(217,119,66,.2);color:#f0a56e}
-@media(max-width:560px){.dock button{padding:7px 11px}}
+@media(max-width:560px){.dock button{padding:7px 9px}}
 
 /* ---------- log ---------- */
 .mic-wrap{text-align:center;padding:8px 0 4px}
@@ -202,6 +202,23 @@ textarea{min-height:110px;resize:vertical}
 .world-spin{width:34px;height:34px;margin:18px auto 0;border-radius:50%;
  border:3px solid rgba(255,226,190,.25);border-top-color:var(--mustard);animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+#debug-overlay{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top));z-index:80;max-width:min(520px,92vw);max-height:72dvh;overflow:auto;background:rgba(18,10,5,.92);border:1px solid rgba(255,214,170,.35);border-radius:16px;padding:14px 16px;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#ffe9c9;white-space:pre-wrap;word-break:break-word}
+.life-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.life-metric{text-align:left;background:#1d140d;border:1px solid var(--line);border-radius:18px;padding:14px;cursor:pointer}
+.life-metric .v{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.life-metric .k{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;font-weight:650;margin-top:2px}
+.pipe{display:flex;gap:6px;align-items:flex-end;height:120px;margin:10px 0}
+.pipe div{flex:1;background:linear-gradient(180deg,var(--terra),var(--maroon));border-radius:10px 10px 4px 4px;min-height:8px;position:relative}
+.pipe span{position:absolute;left:50%;transform:translateX(-50%);bottom:-22px;font-size:10px;color:var(--mut);white-space:nowrap}
+.alloc{display:flex;height:26px;border-radius:99px;overflow:hidden;margin:10px 0}
+.alloc i{display:block;height:100%}
+.timeline-row{display:flex;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.timeline-row .when{flex:0 0 86px;color:var(--mut);font-size:12px;font-weight:650}
+@media(max-width:560px){.caption{white-space:normal;text-align:center;width:92vw}.thought{font-size:13.5px;padding:9px 14px}.day-num{font-size:38px}.ring svg{width:54px;height:54px}.ring .val{margin-top:-40px;font-size:16px}.ring .who{margin-top:13px}#wake-chip{bottom:calc(226px + env(safe-area-inset-bottom))}}
+.panel-scroll{min-height:0;padding-top:calc(64px + env(safe-area-inset-top))}
+.caption{max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+.toast{bottom:calc(176px + env(safe-area-inset-bottom))}
+@media(max-width:560px){#wake-chip{max-width:calc(100vw - 124px)}#mind-tab{padding-left:14px;padding-right:14px;font-size:10px}.today-top{padding-top:calc(66px + env(safe-area-inset-top))}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -215,7 +232,12 @@ textarea{min-height:110px;resize:vertical}
   <div id="world-fallback"><div class="world-card"><div class="orb"></div>
     <h3 id="world-fallback-title">His world needs WebGL</h3>
     <p id="world-fallback-msg">Open your Netlify link in Chrome to see him living in 3D. His day, scores and thoughts below are still real.</p>
+    <div class="row" style="justify-content:center;margin-top:18px">
+      <button class="btn accent" id="world-retry">Retry his world</button>
+      <button class="btn ghost" id="world-debug-btn">Show debug</button>
+    </div>
     </div></div>
+  <div id="debug-overlay" style="display:none"></div>
   <div class="today-top">
     <div class="day-num"><span id="day-num">Day 279</span><small>focused days only</small></div>
     <div class="rings">
@@ -283,6 +305,14 @@ textarea{min-height:110px;resize:vertical}
   <div class="card"><h3>By category</h3><div id="cats"></div></div>
 </section>
 
+<!-- ================= LIFE ================= -->
+<section class="screen" id="screen-life">
+  <div class="eyebrow">Life</div><h2>His world, counted.</h2>
+  <p class="note" style="margin:-8px 0 14px">Every number comes from recorded events — tap any number to see the events behind it. Contacts are simulated; the funnel counts are his real era totals.</p>
+  <div id="life-root"></div>
+  <div class="card"><h3>Real vs Other — today</h3><div id="life-compare"></div></div>
+</section>
+
 <!-- ================= ASK ================= -->
 <section class="screen" id="screen-ask">
   <div class="eyebrow">Ask</div><h2>Ask about him.</h2>
@@ -319,6 +349,7 @@ textarea{min-height:110px;resize:vertical}
     <div class="row" style="margin-top:14px">
       <button class="btn accent" id="ai-wake">Wake his mind — Qwen AI (~1 GB, once)</button>
       <button class="btn ghost" id="ai-off" style="display:none">Put him to sleep</button>
+      <button class="btn ghost" id="ai-cancel" style="display:none">Cancel wake</button>
       <span class="pill"><span class="dot" id="ai-dot-3"></span><span id="ai-status-3">Off</span></span>
     </div>
     <p class="note" id="ai-note" style="margin-top:10px"></p>
@@ -343,7 +374,7 @@ textarea{min-height:110px;resize:vertical}
     </div>
     <div class="row" style="margin-top:26px"><button class="btn danger small" id="reset-btn">Reset everything</button></div>
   </div>
-  <p class="note" style="text-align:center;margin-top:24px">The Other Izan · V9.1 · Ultimate Parallel Life</p>
+  <p class="note" style="text-align:center;margin-top:24px">The Other Izan · V9.2 · Production Fix — if you see V9.2 here, the new build loaded</p>
 </section>
 </div>
 
@@ -351,6 +382,7 @@ textarea{min-height:110px;resize:vertical}
   <button data-screen="today" class="on"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 16c-3.3 0-6 1.6-6 3.6V23h12v-1.4C18 19.6 15.3 18 12 18z"/></svg>Today</button>
   <button data-screen="log"><svg viewBox="0 0 24 24"><path d="M12 14a3.5 3.5 0 0 0 3.5-3.5v-4a3.5 3.5 0 1 0-7 0v4A3.5 3.5 0 0 0 12 14zm6-3.5a6 6 0 0 1-11.3 2.7H5A7.5 7.5 0 0 0 11 20.55V23h2v-2.45A7.5 7.5 0 0 0 19 13.2h-1.7A6 6 0 0 1 18 10.5M5.6 10.5H4a8 8 0 0 0 16 0h-1.6a6.4 6.4 0 0 1-12.8 0z"/></svg>Log</button>
   <button data-screen="compare"><svg viewBox="0 0 24 24"><path d="M4 20V10h3.4v10H4zm6.3 0V4h3.4v16h-3.4zm6.3 0v-7H20v7h-3.4z"/></svg>Compare</button>
+  <button data-screen="life"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.4 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg>Life</button>
   <button data-screen="ask"><svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 5.9 2 10.7c0 2.7 1.5 5.1 3.8 6.6L5 21l4-2c.9.3 1.9.4 3 .4 5.5 0 10-3.9 10-8.7S17.5 2 12 2z"/></svg>Ask</button>
   <button data-screen="more"><svg viewBox="0 0 24 24"><path d="M5 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm7 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm7 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>More</button>
 </nav>
@@ -382,6 +414,38 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 const $ = id => document.getElementById(id);
 const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
 const round1 = n=>Math.round(n*10)/10;
+/* ===== V9.2 production diagnostics: never blank, always explain ===== */
+const APP_VERSION="V9.2";
+const DEBUG_ON=/[?&]debug=1/.test(location.search||"");
+const DBG={steps:[],errors:[],fps:0,frames:0,lastRenderAt:0,ai:"off",startedAt:Date.now()};
+function dbgStep(m){DBG.steps.push(((Date.now()-DBG.startedAt)/1000).toFixed(1)+"s "+m);if(DBG.steps.length>40)DBG.steps.shift();renderDebug();}
+function dbgError(e,where){const msg=(where?where+": ":"")+String(e&&e.message||e);DBG.errors.push(msg);if(DBG.errors.length>8)DBG.errors.shift();renderDebug();return msg;}
+function renderDebug(){
+  const el=document.getElementById("debug-overlay"); if(!el)return;
+  if(!DEBUG_ON&&!DBG.forceShow){el.style.display="none";return;}
+  el.style.display="block";
+  let cam="—",children="—",env="—",scene="—";
+  try{ if(typeof W!=="undefined"){ if(W.camera)cam=W.camera.position.toArray().map(n=>n.toFixed(1)).join(",");
+    if(W.scene)children=W.scene.children.length; env=W.envName||"—"; scene=W.sceneName||"—"; } }catch(e){}
+  const cvEl=document.getElementById("scene-canvas");
+  el.textContent="THE OTHER IZAN "+APP_VERSION+" DEBUG\n"+
+   "THREE embedded: "+(!!(window.__THREE_EMBEDDED__&&window.__THREE_EMBEDDED__.Scene))+
+   " · WebGL: "+(DBG.webgl==null?"?":DBG.webgl)+
+   " · ready: "+(typeof W!=="undefined"?W.ready:"?")+" · failed: "+(typeof W!=="undefined"?W.failed:"?")+"\n"+
+   "canvas: "+(cvEl?cvEl.clientWidth+"x"+cvEl.clientHeight+" (attr "+cvEl.width+"x"+cvEl.height+")":"—")+
+   " · camera: "+cam+" · scene children: "+children+"\n"+
+   "env/scene: "+env+"/"+scene+" · fps: "+DBG.fps+" · frames rendered: "+DBG.frames+
+   " · last render: "+(DBG.lastRenderAt?((Date.now()-DBG.lastRenderAt)/1000).toFixed(1)+"s ago":"never")+"\n"+
+   "AI: "+DBG.ai+"\n— init steps —\n"+DBG.steps.join("\n")+
+   (DBG.errors.length?"\n— errors —\n"+DBG.errors.join("\n"):"");
+}
+window.addEventListener("error",ev=>{
+  const msg=dbgError(ev.error||ev.message,"window.onerror");
+  try{ if(typeof W!=="undefined"&&!DBG.frames&&typeof showWorldFallback==="function")
+    showWorldFallback("His world hit an error",msg+" — tap Retry. If it repeats, open this page with ?debug=1 and screenshot the debug panel."); }catch(e){}
+});
+window.addEventListener("unhandledrejection",ev=>{dbgError(ev.reason,"unhandledrejection");});
+setInterval(renderDebug,1000);
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show");
   clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2600); }
 
@@ -412,7 +476,7 @@ try{ const raw=localStorage.getItem(STORE_KEY); if(raw){ const p=JSON.parse(raw)
     store.settings=Object.assign(store.settings,p.settings||{});
     store.eraDay=Math.max(279,p.eraDay||0); store.countedDates=p.countedDates||{};
     store.legacy=p.legacy||null; store.thoughts=p.thoughts||[];
-    store.bookmarks=p.bookmarks||[]; } } }catch(e){}
+    store.bookmarks=p.bookmarks||[]; store.life=p.life||null; } } }catch(e){}
 function saveStore(){ try{ localStorage.setItem(STORE_KEY,JSON.stringify(store)); }catch(e){} }
 
 /* ================================================================
@@ -522,6 +586,781 @@ function simulateDay(d){
   s.wasted=Math.round((18+r()*65)*(info.mode==="tired"||info.mode==="low"?1.5:1));
   s.sleep=round1(6.6+r()*1.4+(info.mode==="sick"?.8:0));
   return { info, stats:s, score:scoreDay(s,info) };
+}
+
+/* ================================================================
+   THE OTHER IZAN V9.2 — LIFE METRICS (event-sourced)
+   Human activity + relationships + business, derived from ONE
+   append-only event log. Every number on the Life screen can be
+   traced back to the exact events that produced it.
+
+   GLOBALS THIS SNIPPET NEEDS (all already in other-izan-v9.html):
+     store        — the app store object; we add store.life to it
+     saveStore()  — persist after ensureLife()/lifeGenerateDay()
+     dateKey(d)   — "2026-12-24" in local time (fallback built in)
+     rng(seedStr) — seeded RNG (fallback built in, same algorithm)
+     esc(s)       — HTML escape (fallback built in)
+     clamp(n,a,b) — (fallback built in)
+     $ (id)       — optional; renderLife() mounts into #life-root
+   No imports. Paste into the main <script> after simulateDay().
+   In Node (tests) it also sets module.exports — harmless in browser.
+
+   HONESTY RULE: seeding from the legacy funnel (306 calls /
+   23 conversations / 2 appointments / 2 meetings / 0 deals /
+   $0 revenue, eraDay 279) invents NO achievements. Contact names
+   are deterministic simulations and are labelled as such;
+   call_answered is seeded at 23, the minimum the 23 recorded
+   conversations imply. Pipeline $ is potential, never revenue.
+   ================================================================ */
+
+const LIFE_EVENT_TYPES = ["call_out","call_answered","conversation","reply",
+  "followup_done","meeting_scheduled","meeting_attended","proposal_sent",
+  "deal_won","deal_lost","payment_received","payment_pending","intro",
+  "collaboration","family_time","friend_time","prayer","workout","sleep",
+  "focus_work","screen_free"];
+const LIFE_STAGES = ["lead","contacted","conversation","followup","meeting",
+  "proposal","client","lost"];
+const LIFE_LEGACY_DEFAULT = { calls:306, convs:23, appts:2, meetings:2,
+  deals:0, revenue:0, eraDay:279 };
+/* Warm palette only — matches --terra/--maroon/--mustard/--cream. */
+const LIFE_COLS = { terra:"#d97742", maroon:"#9c4038", mustard:"#e3a82b",
+  tan:"#c98a4b", cream:"#e8c39a", bark:"#7a4a2b", ink:"#f7ecd9", mut:"#bfa488" };
+
+/* ---------- tiny local fallbacks (app globals win when present) ---------- */
+function _lifeClamp(n,a,b){ return (typeof clamp==="function") ? clamp(n,a,b)
+  : Math.max(a,Math.min(b,n)); }
+function _lifeEsc(s){ return (typeof esc==="function") ? esc(s)
+  : String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;"); }
+function _lifeDateKey(d){ if(typeof dateKey==="function") return dateKey(d);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+
+    String(d.getDate()).padStart(2,"0"); }
+/* Same FNV-1a + mulberry32 as the app's rng(): same seed, same life. */
+function lifeRng(seedStr){
+  if(typeof rng==="function" && typeof seedStr==="string") return rng(seedStr);
+  let h=2166136261; const s=String(seedStr);
+  for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); }
+  let a=h>>>0;
+  return function(){ a|=0; a=a+0x6D2B79F5|0;
+    let t=Math.imul(a^a>>>15,1|a);
+    t=t+Math.imul(t^t>>>7,61|t)^t;
+    return ((t^t>>>14)>>>0)/4294967296; };
+}
+function _lifeRngOf(r, fallbackSeed){
+  if(typeof r==="function") return r;
+  if(typeof r==="string" || typeof r==="number") return lifeRng(String(r));
+  return lifeRng(fallbackSeed);
+}
+function _lifeParseKey(k){ const p=String(k).split("-").map(Number);
+  return new Date(p[0],(p[1]||1)-1,p[2]||1); }
+function _lifeAddDaysKey(k,n){ const d=_lifeParseKey(k); d.setDate(d.getDate()+n);
+  return _lifeDateKey(d); }
+function _lifeTs(k, minuteOfDay, sec){
+  const d=_lifeParseKey(k);
+  d.setHours(Math.floor(minuteOfDay/60), minuteOfDay%60, sec||0, 0);
+  return d.getTime();
+}
+function _lifeRound(n){ return Math.round(n*100)/100; }
+
+/* ================================================================
+   CONTACTS — deterministic simulated US tree-service people.
+   Names are generated, never claimed to be real businesses.
+   ================================================================ */
+const _LIFE_FIRST=["Mike","Dave","Steve","Chris","Brian","Kevin","Jason",
+  "Mark","Tom","Dan","Rick","Joe","Sam","Luke","Adam","Ryan","Josh","Matt",
+  "Nick","Ben","Carl","Hank","Wade","Cole","Reed","Boone","Travis","Dale"];
+const _LIFE_LAST=["Miller","Johnson","Brown","Taylor","Wilson","Moore",
+  "Anderson","Thomas","Jackson","White","Harris","Martin","Garcia","Clark",
+  "Lewis","Walker","Hall","Allen","Young","King","Wright","Scott","Green",
+  "Baker","Adams","Nelson","Carter","Mitchell","Perez","Roberts","Turner"];
+const _LIFE_BIZ_A=["Apex","Summit","Ironwood","Red Oak","Blue Ridge","Pioneer",
+  "Heritage","Frontier","Cedar Creek","Stonebridge","Wildwood","Northstar",
+  "Evergreen","Granite","Liberty","Patriot","Highland","Riverbend","Oakmont",
+  "Timberline","Clearview","Golden","Valley","Mountain","Prairie","Lakeside"];
+const _LIFE_BIZ_B=["Tree Service","Tree Care","Arbor Works","Tree Co.",
+  "Tree Experts","Arbor Care","Tree Pros","Tree Removal"];
+const _LIFE_STATES=["TX","FL","GA","NC","OH","PA","TN","AL","SC","VA","KY","IN"];
+
+function _lifeMakeContact(life, r, stage, source, dateKeyStr){
+  const n=life.contacts.length+1;
+  /* Index-driven combos keep business names unique without retries. */
+  const biz=_LIFE_BIZ_A[(n*7+Math.floor(r()*5))%_LIFE_BIZ_A.length]+" "+
+            _LIFE_BIZ_B[(n*3+Math.floor(r()*3))%_LIFE_BIZ_B.length];
+  const c={ id:"c_"+String(n).padStart(3,"0"),
+    name:_LIFE_FIRST[Math.floor(r()*_LIFE_FIRST.length)]+" "+
+         _LIFE_LAST[Math.floor(r()*_LIFE_LAST.length)],
+    business:biz, state:_LIFE_STATES[Math.floor(r()*_LIFE_STATES.length)],
+    stage:stage||"lead", history:[], lastTouch:dateKeyStr||null,
+    strength:5, source:source||"cold-call (simulated)",
+    value:0, simulated:true, createdAt:dateKeyStr||null };
+  life.contacts.push(c);
+  return c;
+}
+function _lifeContact(life,id){ return life.contacts.find(c=>c.id===id)||null; }
+const _LIFE_RANK={lead:0,contacted:1,conversation:2,followup:3,meeting:4,
+  proposal:5,client:6,lost:-1};
+function _lifeAdvance(c,stage){
+  if(!c || c.stage==="client" || c.stage==="lost") return;
+  if(stage==="lost" || stage==="client" ||
+     _LIFE_RANK[stage]>_LIFE_RANK[c.stage]) c.stage=stage;
+}
+const _LIFE_DELTA={intro:2,call_out:1,call_answered:3,conversation:8,reply:5,
+  followup_done:4,meeting_scheduled:7,meeting_attended:10,proposal_sent:6,
+  deal_won:18,deal_lost:-12,payment_received:8,payment_pending:2,
+  collaboration:9};
+
+/* Append one event; keeps contact.history / lastTouch / strength in sync. */
+function lifeAddEvent(life, type, dateKeyStr, minuteOfDay, contact, meta){
+  const seq=life.events.length+1;
+  const ev={ id:"ev_"+dateKeyStr.replace(/-/g,"")+"_"+String(seq).padStart(5,"0"),
+    ts:_lifeTs(dateKeyStr, minuteOfDay||720, seq%60),
+    dateKey:dateKeyStr, type:type,
+    meta:Object.assign({ simulated:true }, meta||{}) };
+  if(contact){
+    ev.contactId=contact.id;
+    if(ev.meta.strengthDelta===undefined)
+      ev.meta.strengthDelta=_LIFE_DELTA[type]||0;
+    contact.history.push(ev.id);
+    if(!contact.lastTouch || dateKeyStr>=contact.lastTouch)
+      contact.lastTouch=dateKeyStr;
+    contact.strength=_lifeClamp(contact.strength+(ev.meta.strengthDelta||0),0,100);
+  }
+  life.events.push(ev);
+  return ev;
+}
+
+/* ================================================================
+   SEED — rebuild the legacy funnel as events + contacts.
+   23 conversations -> 23 contacts (2 at meeting stage for the
+   2 appointments/meetings, the rest split conversation/followup).
+   306 call_out events total. 0 proposals, 0 deals, $0 revenue.
+   ================================================================ */
+function lifeSeedFromLegacy(totals, opts){
+  opts=opts||{};
+  const t=Object.assign({}, LIFE_LEGACY_DEFAULT, totals||{});
+  const endKey=opts.endDateKey || opts.seedDateKey || _lifeDateKey(new Date());
+  const r=lifeRng("life-seed:"+(opts.seed||"legacy")+":"+t.calls+":"+t.convs);
+  const life={ events:[], contacts:[], generatedDays:{},
+    seededFrom:{ calls:t.calls, convs:t.convs, appts:t.appts,
+      meetings:t.meetings, deals:t.deals, revenue:t.revenue,
+      eraDay:t.eraDay||279, at:endKey,
+      note:"Counts from legacy funnel; names simulated; "+
+           "answered seeded at the implied minimum (= conversations)." } };
+  const meetingN=Math.min(t.appts||0, t.convs||0);
+  const rest=Math.max(0,(t.convs||0)-meetingN);
+  const followupN=Math.ceil(rest/2);
+  let linkedCalls=0;
+  for(let i=0;i<(t.convs||0);i++){
+    const stage = i<meetingN ? "meeting"
+      : (i<meetingN+followupN ? "followup" : "conversation");
+    /* Older contacts first; meeting contacts are the most recent. */
+    const daysAgo = stage==="meeting" ? 2+i*3
+      : 6+Math.floor(r()*70);
+    const dk=_lifeAddDaysKey(endKey,-daysAgo);
+    const c=_lifeMakeContact(life,r,"lead","legacy-seed (simulated name)",dk);
+    const base=1140+Math.floor(r()*90); /* evening call block */
+    lifeAddEvent(life,"intro",dk,base,c,{legacy:true,minutes:0});
+    lifeAddEvent(life,"call_out",dk,base+1,c,{legacy:true,minutes:1});
+    lifeAddEvent(life,"call_answered",dk,base+2,c,{legacy:true,minutes:2});
+    lifeAddEvent(life,"conversation",dk,base+3,c,
+      {legacy:true,minutes:4+Math.floor(r()*9),stageBefore:"contacted"});
+    linkedCalls++;
+    _lifeAdvance(c,"conversation");
+    c.value = stage==="meeting" ? 600+Math.round(r()*350/10)*10
+      : stage==="followup" ? 350+Math.round(r()*350/10)*10
+      : 250+Math.round(r()*300/10)*10; /* pipeline potential, not revenue */
+    if(stage==="followup"||stage==="meeting"){
+      const fk=_lifeAddDaysKey(dk,2+Math.floor(r()*5));
+      if(fk<=endKey) lifeAddEvent(life,"followup_done",fk,1145,c,
+        {legacy:true,minutes:3+Math.floor(r()*5)});
+      _lifeAdvance(c,"followup");
+    }
+    if(stage==="meeting"){
+      const mk=_lifeAddDaysKey(dk,3);
+      lifeAddEvent(life,"meeting_scheduled",dk,base+20,c,{legacy:true,minutes:2});
+      lifeAddEvent(life,"meeting_attended",mk<=endKey?mk:endKey,1080,c,
+        {legacy:true,minutes:25+Math.floor(r()*20)});
+      _lifeAdvance(c,"meeting");
+    }
+    c.strength=_lifeClamp(c.strength,0,100);
+  }
+  /* The remaining recorded calls: dials that never became conversations. */
+  const unlinked=Math.max(0,(t.calls||0)-linkedCalls);
+  for(let i=0;i<unlinked;i++){
+    const dk=_lifeAddDaysKey(endKey,-Math.floor(r()*85));
+    lifeAddEvent(life,"call_out",dk,1140+Math.floor(r()*140),null,
+      {legacy:true,minutes:1,outcome:"no_conversation"});
+  }
+  life.events.sort((a,b)=>a.ts-b.ts);
+  return life;
+}
+
+/* Attach store.life if absent (fresh start or legacy restore). */
+function ensureLife(storeObj, opts){
+  if(!storeObj) throw new Error("ensureLife needs the store object");
+  if(storeObj.life && Array.isArray(storeObj.life.events) &&
+     Array.isArray(storeObj.life.contacts)){
+    storeObj.life.generatedDays=storeObj.life.generatedDays||{};
+    return storeObj.life;
+  }
+  const totals=(storeObj.legacy&&storeObj.legacy.totals)||null;
+  storeObj.life=lifeSeedFromLegacy(totals, opts);
+  return storeObj.life;
+}
+
+/* ================================================================
+   DAILY GENERATION — turn one simulateDay() stats object into
+   consistent events. Continuity rules enforced by construction:
+     calls >= answered >= conversations >= replies
+     follow-ups only for contacts with a prior conversation
+     meetings only from the pipeline (conversation+ contacts)
+     proposals only after an attended meeting (today or earlier)
+     deals only after a proposal (today or earlier)
+   If stats ask for a deal the pipeline cannot support, the deal
+   is skipped and reported — consistency beats the raw number.
+   Idempotent per dateKey: regenerating a day adds nothing.
+   stats: {calls,convs,appts,meetings,deals,revenue,followups,
+           workout,sleep(hours),study,prep,bizLearn,deeds,wasted}
+   ================================================================ */
+function lifeGenerateDay(life, stats, dateKeyStr, rngOrSeed){
+  stats=stats||{};
+  const dk=dateKeyStr||_lifeDateKey(new Date());
+  life.generatedDays=life.generatedDays||{};
+  if(life.generatedDays[dk] ||
+     life.events.some(e=>e.dateKey===dk && e.meta && e.meta.generatedDay===dk))
+    return { added:0, duplicate:true, events:[], skipped:{} };
+  const r=_lifeRngOf(rngOrSeed,"life:"+dk);
+  const added=[], skipped={};
+  let minute=1140; /* 19:00 IST — US daytime call block */
+  const tick=()=>{ minute+=1+Math.floor(r()*2); return Math.min(minute,1430); };
+  const emit=(type,contact,meta,min)=>{
+    const ev=lifeAddEvent(life,type,dk,min||tick(),contact,
+      Object.assign({generatedDay:dk},meta||{}));
+    added.push(ev); return ev;
+  };
+  const prior=life.contacts.slice(); /* contacts existing before today */
+  const byStale=(a,b)=>String(a.lastTouch||"").localeCompare(String(b.lastTouch||""));
+
+  /* 0) Settle some pending payments from earlier deals. */
+  prior.filter(c=>c.stage==="client").forEach(c=>{
+    const pend=life.events.filter(e=>e.contactId===c.id&&e.type==="payment_pending")
+      .reduce((s,e)=>s+(e.meta.amount||0),0);
+    const got=life.events.filter(e=>e.contactId===c.id&&e.type==="payment_received")
+      .reduce((s,e)=>s+(e.meta.amount||0),0);
+    if(pend-got>0 && r()<0.6)
+      emit("payment_received",c,{amount:_lifeRound(pend-got),minutes:1});
+  });
+
+  /* 1) Follow-ups: stale prior conversations first. */
+  let fuWanted=Math.max(0,Math.round(stats.followups||0));
+  const fuPool=prior.filter(c=>["conversation","followup"].includes(c.stage))
+    .sort(byStale);
+  fuPool.slice(0,fuWanted).forEach(c=>{
+    emit("followup_done",c,{minutes:3+Math.floor(r()*6),
+      staleDays:c.lastTouch?Math.max(0,Math.round(
+        (_lifeParseKey(dk)-_lifeParseKey(c.lastTouch))/86400000)):null});
+    _lifeAdvance(c,"followup");
+  });
+  if(fuWanted>fuPool.length) skipped.followups=fuWanted-fuPool.length;
+
+  /* 2) Calls -> answered -> conversations -> replies. */
+  const calls=Math.max(0,Math.round(stats.calls||0));
+  const convs=Math.min(calls,Math.max(0,Math.round(stats.convs||0)));
+  const answered=convs+Math.floor((calls-convs)*(0.25+r()*0.35));
+  const replies=Math.floor(convs*(0.3+r()*0.4));
+  /* Some conversations are returning contacts; the rest are new people. */
+  const returnPool=prior.filter(c=>["conversation","followup"].includes(c.stage))
+    .sort(byStale);
+  const returningN=Math.min(convs,returnPool.length,
+    Math.floor(convs*0.45)+(r()<0.5?1:0));
+  const convContacts=[];
+  for(let i=0;i<convs;i++){
+    let c;
+    if(i<returningN){ c=returnPool[i]; }
+    else{
+      c=_lifeMakeContact(life,r,"lead","cold-call (simulated)",dk);
+      c.value=250+Math.round(r()*450/10)*10;
+      emit("intro",c,{minutes:0});
+    }
+    convContacts.push(c);
+  }
+  /* A couple of unanswered dials still become named leads. */
+  const leadN=Math.min(2,Math.max(0,calls-convs));
+  const leadContacts=[];
+  for(let i=0;i<leadN;i++){
+    const c=_lifeMakeContact(life,r,"lead","cold-call (simulated)",dk);
+    c.value=200+Math.round(r()*300/10)*10;
+    emit("intro",c,{minutes:0}); leadContacts.push(c);
+  }
+  let callSeq=0;
+  const dial=(c,outcome)=>{ callSeq++;
+    emit("call_out",c,{minutes:1,outcome:outcome}); };
+  convContacts.forEach(c=>{
+    dial(c,"conversation");
+    emit("call_answered",c,{minutes:1});
+    emit("conversation",c,{minutes:4+Math.floor(r()*11),
+      stageBefore:c.stage, returning:prior.includes(c)});
+    _lifeAdvance(c,"conversation");
+  });
+  for(let i=0;i<replies;i++)
+    emit("reply",convContacts[i],{minutes:2+Math.floor(r()*4)});
+  leadContacts.forEach(c=>{ dial(c,"no_answer"); _lifeAdvance(c,"contacted"); });
+  for(let i=callSeq;i<calls;i++)
+    dial(null, i<answered ? "answered_no_conversation" : "no_answer");
+  /* Answered-but-no-conversation dials get their own events too, so
+     calls >= answered >= conversations >= replies in the log itself. */
+  for(let i=convs;i<answered;i++)
+    emit("call_answered",null,{minutes:1,outcome:"answered_no_conversation"});
+
+  /* 3) Appointments + attended meetings, from the pipeline only. */
+  const appts=Math.max(0,Math.round(stats.appts||0));
+  const meetsWanted=Math.max(0,Math.round(stats.meetings||0));
+  const meetPool=life.contacts
+    .filter(c=>["conversation","followup","meeting"].includes(c.stage));
+  /* New appointments go to fresh pipeline first; meeting-stage contacts
+     are the ones who attend. (Otherwise the same two people meet forever.) */
+  const schedPool=meetPool.slice().sort((a,b)=>
+    ((_LIFE_RANK[a.stage]===4)-(_LIFE_RANK[b.stage]===4))||byStale(a,b));
+  const scheduled=[];
+  schedPool.slice(0,appts).forEach(c=>{
+    emit("meeting_scheduled",c,{minutes:2}); _lifeAdvance(c,"meeting");
+    scheduled.push(c);
+  });
+  if(appts>schedPool.length) skipped.appts=appts-schedPool.length;
+  const attended=[];
+  const attendPool=meetPool.filter(c=>c.stage==="meeting");
+  attendPool.slice(0,meetsWanted).forEach(c=>{
+    if(!scheduled.includes(c) &&
+       !life.events.some(e=>e.contactId===c.id&&e.type==="meeting_scheduled"))
+      emit("meeting_scheduled",c,{minutes:2});
+    emit("meeting_attended",c,{minutes:25+Math.floor(r()*25)});
+    attended.push(c);
+  });
+  if(meetsWanted>attendPool.length)
+    skipped.meetings=meetsWanted-attendPool.length;
+
+  /* 4) Proposals only after attended meetings; deals only after proposals. */
+  const dealsWanted=Math.max(0,Math.round(stats.deals||0));
+  const proposalPool=life.contacts.filter(c=>
+    c.stage==="proposal" ||
+    life.events.some(e=>e.contactId===c.id&&e.type==="meeting_attended"));
+  const needProposals=Math.min(proposalPool.length,
+    dealsWanted + (attended.length>dealsWanted && r()<0.5 ? 1 : 0));
+  const proposed=[];
+  proposalPool
+    .sort((a,b)=>(attended.includes(b)-attended.includes(a))||byStale(a,b))
+    .slice(0,needProposals)
+    .forEach(c=>{
+      if(c.stage!=="proposal"){
+        if(!c.value) c.value=400+Math.round(r()*600/10)*10;
+        emit("proposal_sent",c,{minutes:10+Math.floor(r()*15),
+          amount:c.value});
+        _lifeAdvance(c,"proposal");
+      }
+      proposed.push(c);
+    });
+  const dealPool=life.contacts.filter(c=>c.stage==="proposal");
+  const dealsDone=Math.min(dealsWanted,dealPool.length);
+  const revenue=Math.max(0,stats.revenue||0);
+  dealPool.slice(0,dealsDone).forEach((c,i)=>{
+    const amount=dealsDone&&revenue ? _lifeRound(revenue/dealsDone)
+      : (c.value||500);
+    emit("deal_won",c,{minutes:15,amount:amount});
+    _lifeAdvance(c,"client");
+    emit("payment_pending",c,{minutes:1,amount:amount});
+    /* Most pay in full same day; sometimes half now, half pending. */
+    const paid=r()<0.7 ? amount : _lifeRound(amount/2);
+    emit("payment_received",c,{minutes:1,amount:paid});
+  });
+  if(dealsWanted>dealsDone) skipped.deals=dealsWanted-dealsDone;
+
+  /* 5) Stale proposals occasionally die honestly. */
+  prior.filter(c=>c.stage==="proposal" && c.lastTouch &&
+      (_lifeParseKey(dk)-_lifeParseKey(c.lastTouch))/86400000>14 && r()<0.25)
+    .forEach(c=>{ emit("deal_lost",c,{minutes:2,reason:"went quiet"});
+      _lifeAdvance(c,"lost"); });
+
+  /* 6) Rare collaboration / intro warmth once clients exist. */
+  const clients=life.contacts.filter(c=>c.stage==="client");
+  if(clients.length && r()<0.15)
+    emit("collaboration",clients[Math.floor(r()*clients.length)],
+      {minutes:30+Math.floor(r()*45),kind:"client project session"});
+
+  /* 7) The human day around the business. Minutes in meta. */
+  const sleepMin=Math.round((stats.sleep>0?stats.sleep:7.2)*60);
+  const workoutMin=Math.max(0,Math.round(stats.workout||0));
+  const focusMin=Math.max(0,Math.round((stats.prep||0)+(stats.bizLearn||0)+
+    (stats.study||0)));
+  const familyMin=35+Math.round((stats.deeds||0)*15)+Math.floor(r()*25);
+  const friendMin=r()<0.45 ? 25+Math.floor(r()*60) : 0;
+  const prayerMin=45+Math.floor(r()*16);
+  let screenFreeMin=Math.max(30,240-Math.round(stats.wasted||0)+
+    Math.floor(r()*60));
+  const used=sleepMin+workoutMin+focusMin+familyMin+friendMin+prayerMin;
+  screenFreeMin=Math.max(0,Math.min(screenFreeMin,1440-used-60));
+  emit("prayer",null,{minutes:prayerMin,count:5},330);          /* Fajr..Isha */
+  if(workoutMin>0) emit("workout",null,{minutes:workoutMin},390);
+  if(focusMin>0) emit("focus_work",null,{minutes:focusMin,
+    prep:stats.prep||0,bizLearn:stats.bizLearn||0,study:stats.study||0},960);
+  emit("family_time",null,{minutes:familyMin},1110);
+  if(friendMin>0) emit("friend_time",null,{minutes:friendMin},1020);
+  if(screenFreeMin>0) emit("screen_free",null,{minutes:screenFreeMin},1260);
+  emit("sleep",null,{minutes:sleepMin},1350);
+
+  /* Gentle decay for people not touched in a while (stored strength;
+     lifeContactStrength() derives the same thing purely). */
+  life.contacts.forEach(c=>{
+    if(c.lastTouch && c.lastTouch<dk &&
+       (_lifeParseKey(dk)-_lifeParseKey(c.lastTouch))/86400000>21)
+      c.strength=_lifeClamp(c.strength-1,0,100);
+  });
+
+  life.generatedDays[dk]={ calls:calls, answeredEstimate:answered,
+    convs:convs, replies:replies, appts:scheduled.length,
+    meetings:attended.length, deals:dealsDone, at:Date.now() };
+  return { added:added.length, duplicate:false, events:added, skipped:skipped };
+}
+
+/* Pure strength with recency decay, for display. */
+function lifeContactStrength(contact, asOfKey){
+  if(!contact) return 0;
+  const asOf=asOfKey||_lifeDateKey(new Date());
+  const idle=contact.lastTouch
+    ? Math.max(0,(_lifeParseKey(asOf)-_lifeParseKey(contact.lastTouch))/86400000)
+    : 90;
+  return Math.round(_lifeClamp(contact.strength-Math.max(0,idle-14)*0.4,0,100));
+}
+
+/* ================================================================
+   METRICS — pure functions of the event log (+ contact stages).
+   Every metric is {value, eventIds}: tap a number, see its events.
+   ================================================================ */
+function _lifeM(value,ids){ return { value:_lifeRound(value), eventIds:ids||[] }; }
+function lifeMetrics(life, opts){
+  opts=opts||{};
+  const dk=opts.dateKey||null; /* null = all time */
+  const all=life.events.slice().sort((a,b)=>a.ts-b.ts);
+  const ev=dk ? all.filter(e=>e.dateKey===dk) : all;
+  const ofType=(list,t)=>list.filter(e=>e.type===t);
+  const count=t=>_lifeM(ofType(ev,t).length, ofType(ev,t).map(e=>e.id));
+  const sumMin=t=>{ const l=ofType(ev,t);
+    return _lifeM(l.reduce((s,e)=>s+((e.meta&&e.meta.minutes)||0),0),
+      l.map(e=>e.id)); };
+  const sumAmt=t=>{ const l=ofType(ev,t);
+    return _lifeM(l.reduce((s,e)=>s+((e.meta&&e.meta.amount)||0),0),
+      l.map(e=>e.id)); };
+  const firstDay={}; /* contactId -> first dateKey seen (any event) */
+  all.forEach(e=>{ if(e.contactId && !firstDay[e.contactId])
+    firstDay[e.contactId]=e.dateKey; });
+  const firstConvDay={};
+  all.forEach(e=>{ if(e.contactId&&e.type==="conversation"&&
+    !firstConvDay[e.contactId]) firstConvDay[e.contactId]=e.dateKey; });
+
+  /* --- activity --- */
+  const returningIds=ev.filter(e=>e.contactId &&
+    firstDay[e.contactId] && (dk ? firstDay[e.contactId]<dk
+                                 : firstDay[e.contactId]<e.dateKey));
+  const activeSince=_lifeAddDaysKey(dk||(all.length?all[all.length-1].dateKey
+    :_lifeDateKey(new Date())),-30);
+  const activeEv=all.filter(e=>e.contactId&&e.dateKey>activeSince&&
+    (!dk||e.dateKey<=dk));
+  const interactTypes=["conversation","meeting_attended","family_time",
+    "friend_time","collaboration","reply"];
+  const interactEv=ev.filter(e=>interactTypes.includes(e.type));
+  const clientConvEv=ofType(ev,"conversation").filter(e=>
+    (e.meta&&e.meta.stageBefore==="client") ||
+    (_lifeContact(life,e.contactId)||{}).stage==="client");
+  const growthEv=ev.filter(e=>e.meta&&e.meta.strengthDelta);
+
+  /* --- pipeline / money (current state, traceable to last touch) --- */
+  const active=life.contacts.filter(c=>!["client","lost"].includes(c.stage));
+  const pendingByContact={};
+  all.forEach(e=>{ if(!e.contactId) return;
+    if(e.type==="payment_pending")
+      pendingByContact[e.contactId]=(pendingByContact[e.contactId]||0)+
+        ((e.meta&&e.meta.amount)||0);
+    if(e.type==="payment_received")
+      pendingByContact[e.contactId]=(pendingByContact[e.contactId]||0)-
+        ((e.meta&&e.meta.amount)||0); });
+  const pendingIds=all.filter(e=>e.contactId&&
+    pendingByContact[e.contactId]>0 &&
+    (e.type==="payment_pending"||e.type==="payment_received")).map(e=>e.id);
+
+  const personal={ familyMinutes:sumMin("family_time"),
+    friendMinutes:sumMin("friend_time"), prayerMinutes:sumMin("prayer"),
+    workoutMinutes:sumMin("workout"), sleepMinutes:sumMin("sleep"),
+    focusMinutes:sumMin("focus_work"), screenFreeMinutes:sumMin("screen_free") };
+  const allocParts=[["sleep","Sleep",personal.sleepMinutes,LIFE_COLS.bark],
+    ["focus","Focus work",personal.focusMinutes,LIFE_COLS.terra],
+    ["family","Family",personal.familyMinutes,LIFE_COLS.mustard],
+    ["friends","Friends",personal.friendMinutes,LIFE_COLS.tan],
+    ["prayer","Prayer",personal.prayerMinutes,LIFE_COLS.maroon],
+    ["workout","Workout",personal.workoutMinutes,LIFE_COLS.cream],
+    ["screenFree","Screen-free",personal.screenFreeMinutes,LIFE_COLS.mut]];
+  const allocUsed=allocParts.reduce((s,p)=>s+p[2].value,0);
+  const allocation={};
+  allocParts.forEach(p=>{ allocation[p[0]]=
+    { label:p[1], color:p[3], value:p[2].value, eventIds:p[2].eventIds }; });
+  /* "Other" only makes sense for a single day (1440 minutes). */
+  allocation.other={ label:"Everything else", color:"#3d2c1e",
+    value:dk?Math.max(0,1440-allocUsed):0,
+    eventIds:allocParts.flatMap(p=>p[2].eventIds) };
+  allocation.total=_lifeM(dk?1440:allocUsed,
+    allocParts.flatMap(p=>p[2].eventIds));
+
+  return {
+    scope:dk||"all-time",
+    calls:count("call_out"), answered:count("call_answered"),
+    conversations:count("conversation"), replies:count("reply"),
+    followups:count("followup_done"),
+    meetingsScheduled:count("meeting_scheduled"),
+    meetingsAttended:count("meeting_attended"),
+    newContacts:count("intro"),
+    activeRelationships:_lifeM(new Set(activeEv.map(e=>e.contactId)).size,
+      activeEv.map(e=>e.id)),
+    returningContacts:_lifeM(new Set(returningIds.map(e=>e.contactId)).size,
+      returningIds.map(e=>e.id)),
+    collaborations:count("collaboration"),
+    clientConversations:_lifeM(clientConvEv.length,clientConvEv.map(e=>e.id)),
+    interactionMinutes:_lifeM(
+      interactEv.reduce((s,e)=>s+((e.meta&&e.meta.minutes)||0),0),
+      interactEv.map(e=>e.id)),
+    relationshipGrowth:_lifeM(
+      growthEv.reduce((s,e)=>s+(e.meta.strengthDelta||0),0),
+      growthEv.map(e=>e.id)),
+    leads: dk ? count("intro")
+      : _lifeM(life.contacts.length, ofType(all,"intro").map(e=>e.id)),
+    qualified:_lifeM(Object.keys(firstConvDay)
+        .filter(id=>!dk||firstConvDay[id]===dk).length,
+      ofType(all,"conversation")
+        .filter(e=>!dk||firstConvDay[e.contactId]===dk).map(e=>e.id)),
+    proposals:count("proposal_sent"), dealsWon:count("deal_won"),
+    dealsLost:count("deal_lost"),
+    revenue:sumAmt("payment_received"),      /* cash actually received */
+    bookedRevenue:sumAmt("deal_won"),         /* signed, may be pending */
+    pendingPayments:_lifeM(Object.values(pendingByContact)
+        .reduce((s,v)=>s+Math.max(0,v),0), pendingIds),
+    /* Probability-weighted by stage, so 100 early conversations don't
+       pretend to be $50k of pipeline. Raw potential stays on contacts. */
+    pipelineValue:_lifeM(active.reduce((s,c)=>s+(c.value||0)*
+      ({lead:.02,contacted:.05,conversation:.1,followup:.2,meeting:.4,
+        proposal:.65}[c.stage]||0),0),
+      active.map(c=>c.history[c.history.length-1]).filter(Boolean)),
+    personal:personal, allocation:allocation,
+    stages:LIFE_STAGES.reduce((o,s)=>{ const cs=
+      life.contacts.filter(c=>c.stage===s);
+      o[s]=_lifeM(cs.length, cs.map(c=>c.history[c.history.length-1])
+        .filter(Boolean)); return o; },{})
+  };
+}
+function lifeDailyMetrics(life,dateKeyStr){
+  return lifeMetrics(life,{dateKey:dateKeyStr||_lifeDateKey(new Date())}); }
+function lifeAllTimeMetrics(life){ return lifeMetrics(life,{}); }
+function lifeEventsForMetric(life, metric, dateKeyStr){
+  const m=lifeMetrics(life,{dateKey:dateKeyStr||null});
+  const node=metric.split(".").reduce((o,k)=>o&&o[k],m);
+  if(!node||!node.eventIds) return [];
+  const byId={}; life.events.forEach(e=>{ byId[e.id]=e; });
+  return node.eventIds.map(id=>byId[id]).filter(Boolean)
+    .sort((a,b)=>b.ts-a.ts);
+}
+function lifeDonutData(allocation){
+  const parts=Object.keys(allocation)
+    .filter(k=>k!=="total"&&allocation[k].value>0)
+    .map(k=>({ key:k, label:allocation[k].label,
+      minutes:allocation[k].value, color:allocation[k].color,
+      eventIds:allocation[k].eventIds }));
+  const total=parts.reduce((s,p)=>s+p.minutes,0)||1;
+  parts.forEach(p=>{ p.pct=_lifeRound(p.minutes/total*100); });
+  return parts;
+}
+
+/* ================================================================
+   PERSISTENCE — store.life rides inside the existing store JSON
+   (saveStore already stringifies the whole store). Backup export
+   adds one `life:` field; import merges by id, never duplicates.
+   ================================================================ */
+function lifeSerialize(life){
+  return JSON.parse(JSON.stringify({ events:life.events,
+    contacts:life.contacts, seededFrom:life.seededFrom||null,
+    generatedDays:life.generatedDays||{} }));
+}
+function lifeMerge(target, incoming){
+  if(!incoming||!Array.isArray(incoming.events)) return target;
+  const evIds=new Set(target.events.map(e=>e.id));
+  incoming.events.forEach(e=>{ if(!evIds.has(e.id)){ target.events.push(e);
+    evIds.add(e.id); } });
+  (incoming.contacts||[]).forEach(ic=>{
+    const tc=_lifeContact(target,ic.id);
+    if(!tc){ target.contacts.push(JSON.parse(JSON.stringify(ic))); return; }
+    tc.history=Array.from(new Set([].concat(tc.history||[],ic.history||[])));
+    if(String(ic.lastTouch||"")>String(tc.lastTouch||"")){
+      tc.lastTouch=ic.lastTouch; tc.strength=Math.max(tc.strength,ic.strength);
+      tc.value=Math.max(tc.value||0,ic.value||0); }
+    if(ic.stage==="client"||ic.stage==="lost"||
+       _LIFE_RANK[ic.stage]>_LIFE_RANK[tc.stage]) tc.stage=ic.stage;
+  });
+  target.generatedDays=Object.assign({},incoming.generatedDays||{},
+    target.generatedDays||{});
+  if(!target.seededFrom) target.seededFrom=incoming.seededFrom||null;
+  target.events.sort((a,b)=>a.ts-b.ts);
+  return target;
+}
+/* Backup hooks: export -> {life: lifeExport(store)} ;
+   import -> lifeImport(store, data) after the existing restore logic.
+   Legacy backups (no life field) seed from the funnel instead. */
+function lifeExport(storeObj){ return lifeSerialize(ensureLife(storeObj)); }
+function lifeImport(storeObj, data){
+  if(data && data.life && Array.isArray(data.life.events)){
+    if(storeObj.life) lifeMerge(storeObj.life, data.life);
+    else storeObj.life=lifeSerialize(data.life);
+  }else if(!storeObj.life){
+    /* Legacy backup with no life field: seed from its funnel totals.
+       An existing generated life is never wiped by a legacy import. */
+    ensureLife(storeObj);
+  }
+  return storeObj.life;
+}
+
+/* ================================================================
+   RENDER — the "Life" screen. Warm, compact, tap any number to
+   see the events behind it. Returns HTML; mounts into #life-root
+   when present. Counters animate via requestAnimationFrame.
+   ================================================================ */
+let _lifeLast={ life:null, dateKey:null };
+const _LIFE_LABEL={ call_out:"Called", call_answered:"Answered",
+  conversation:"Conversation", reply:"Reply received",
+  followup_done:"Follow-up done", meeting_scheduled:"Meeting scheduled",
+  meeting_attended:"Meeting attended", proposal_sent:"Proposal sent",
+  deal_won:"Deal won", deal_lost:"Deal lost",
+  payment_received:"Payment received", payment_pending:"Payment pending",
+  intro:"New contact", collaboration:"Collaboration",
+  family_time:"Family time", friend_time:"Friend time", prayer:"Prayer",
+  workout:"Workout", sleep:"Sleep", focus_work:"Focus work",
+  screen_free:"Screen-free" };
+function _lifeEventLine(life,e){
+  const c=e.contactId?_lifeContact(life,e.contactId):null;
+  const who=c?(" · "+_lifeEsc(c.name)+" ("+_lifeEsc(c.business)+")"):"";
+  const amt=e.meta&&e.meta.amount?" · $"+e.meta.amount:"";
+  const min=e.meta&&e.meta.minutes?" · "+e.meta.minutes+"m":"";
+  return '<div class="life-ev"><span style="color:'+LIFE_COLS.mustard+'">'+
+    _lifeEsc(e.dateKey)+'</span> '+_lifeEsc(_LIFE_LABEL[e.type]||e.type)+
+    who+amt+min+'</div>';
+}
+function renderLife(opts){
+  opts=opts||{};
+  const storeObj=opts.store||(typeof store!=="undefined"?store:null);
+  const life=opts.life||ensureLife(storeObj);
+  const dk=opts.dateKey||_lifeDateKey(new Date());
+  _lifeLast={ life:life, dateKey:dk };
+  const day=lifeDailyMetrics(life,dk), all=lifeAllTimeMetrics(life);
+  const card=(label,metric,path,suffix)=>'<button class="life-card" '+
+    'data-life-metric="'+path+'" style="background:#241a12;border:1px solid '+
+    '#3d2c1e;border-radius:16px;padding:12px;text-align:left;color:'+
+    LIFE_COLS.ink+';cursor:pointer">'+
+    '<div style="font-size:11px;color:'+LIFE_COLS.mut+'">'+label+'</div>'+
+    '<div style="font-size:24px;font-weight:800" data-life-count="'+
+    metric.value+'" data-life-suffix="'+(suffix||"")+'">0</div></button>';
+  const grid=(items)=>'<div style="display:grid;grid-template-columns:'+
+    'repeat(auto-fit,minmax(104px,1fr));gap:10px">'+items.join("")+'</div>';
+  const head=t=>'<h3 style="color:'+LIFE_COLS.cream+';margin:20px 0 10px">'+
+    t+'</h3>';
+  const maxStage=Math.max(1,...LIFE_STAGES.map(s=>all.stages[s].value));
+  const pipeline=LIFE_STAGES.map(s=>{
+    const v=all.stages[s].value;
+    return '<div style="display:flex;align-items:center;gap:8px;margin:4px 0">'+
+      '<span style="width:92px;font-size:12px;color:'+LIFE_COLS.mut+'">'+s+
+      '</span><div style="flex:1;background:#3d2c1e;border-radius:99px;'+
+      'height:12px"><div style="width:'+Math.round(v/maxStage*100)+
+      '%;height:12px;border-radius:99px;background:linear-gradient(90deg,'+
+      LIFE_COLS.maroon+','+LIFE_COLS.terra+','+LIFE_COLS.mustard+
+      ');transition:width .8s"></div></div><b style="color:'+LIFE_COLS.ink+
+      '">'+v+'</b></div>'; }).join("");
+  const donut=lifeDonutData(day.allocation);
+  let acc=0; const stops=donut.map(p=>{ const a=acc; acc+=p.pct;
+    return p.color+" "+a+"% "+acc+"%"; }).join(",");
+  const allocBars=donut.map(p=>'<div style="display:flex;gap:8px;'+
+    'align-items:center;margin:3px 0;font-size:12px;color:'+LIFE_COLS.mut+
+    '"><i style="width:10px;height:10px;border-radius:3px;background:'+
+    p.color+'"></i><span style="flex:1">'+p.label+'</span><span>'+
+    Math.floor(p.minutes/60)+"h "+Math.round(p.minutes%60)+"m · "+p.pct+
+    "%</span></div>").join("");
+  const latest=life.events.slice().sort((a,b)=>b.ts-a.ts).slice(0,12);
+  const html='<section class="life" style="color:'+LIFE_COLS.ink+'">'+
+    '<h2 style="color:'+LIFE_COLS.cream+'">Life</h2>'+
+    '<p style="color:'+LIFE_COLS.mut+';font-size:13px">Every number is '+
+    'built from real events in his log — tap one to see them. '+
+    'Seeded from Day '+(life.seededFrom?life.seededFrom.eraDay:279)+
+    ' legacy funnel; contact names are simulated.</p>'+
+    head("Today · "+dk)+grid([
+      card("Calls",day.calls,"calls"),card("Conversations",day.conversations,"conversations"),
+      card("Replies",day.replies,"replies"),card("Follow-ups",day.followups,"followups"),
+      card("Meetings",day.meetingsAttended,"meetingsAttended"),
+      card("New contacts",day.newContacts,"newContacts"),
+      card("Returning",day.returningContacts,"returningContacts"),
+      card("Interaction min",day.interactionMinutes,"interactionMinutes")])+
+    head("All time")+grid([
+      card("Calls",all.calls,"calls"),card("Conversations",all.conversations,"conversations"),
+      card("Leads",all.leads,"leads"),card("Qualified",all.qualified,"qualified"),
+      card("Proposals",all.proposals,"proposals"),card("Deals won",all.dealsWon,"dealsWon"),
+      card("Revenue",all.revenue,"revenue","$"),card("Pending",all.pendingPayments,"pendingPayments","$"),
+      card("Pipeline",all.pipelineValue,"pipelineValue","$"),
+      card("Active relationships",all.activeRelationships,"activeRelationships"),
+      card("Collaborations",all.collaborations,"collaborations"),
+      card("Relationship growth",all.relationshipGrowth,"relationshipGrowth")])+
+    head("Pipeline")+pipeline+
+    head("Where today went")+
+    '<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">'+
+    '<div style="width:150px;height:150px;border-radius:50%;background:'+
+    'conic-gradient('+stops+');-webkit-mask:radial-gradient(circle,'+
+    'transparent 55%,#000 56%);mask:radial-gradient(circle,transparent 55%,'+
+    '#000 56%)"></div><div style="flex:1;min-width:200px">'+allocBars+
+    '</div></div>'+
+    head("Latest events")+
+    '<div id="life-timeline">'+latest.map(e=>_lifeEventLine(life,e)).join("")+
+    '</div><div id="life-filtered" style="margin-top:12px"></div></section>';
+
+  if(typeof document!=="undefined" && opts.mount!==false){
+    const root=(typeof $==="function")?$("life-root")
+      :document.getElementById("life-root");
+    if(root){
+      root.innerHTML=html;
+      /* Animated counters. */
+      root.querySelectorAll("[data-life-count]").forEach(el=>{
+        const target=parseFloat(el.dataset.lifeCount)||0;
+        const suffix=el.dataset.lifeSuffix||"";
+        const t0=performance.now();
+        (function step(ts){ const p=_lifeClamp((ts-t0)/800,0,1);
+          el.textContent=suffix+Math.round(target*(1-Math.pow(1-p,3)));
+          if(p<1) requestAnimationFrame(step); })(t0);
+      });
+      /* Metric tap -> filtered event list (traceability). */
+      root.querySelectorAll("[data-life-metric]").forEach(el=>{
+        el.addEventListener("click",()=>{
+          const path=el.dataset.lifeMetric;
+          const inToday=el.closest("section")&&
+            Array.from(root.querySelectorAll("[data-life-metric]"))
+              .indexOf(el)<8;
+          const evs=lifeEventsForMetric(life,path,inToday?dk:null)
+            .slice(0,40);
+          const box=document.getElementById("life-filtered");
+          if(box) box.innerHTML='<h4 style="color:'+LIFE_COLS.cream+'">'+
+            _lifeEsc(path)+' — '+evs.length+' event(s)</h4>'+
+            (evs.map(e=>_lifeEventLine(life,e)).join("")||
+             '<p style="color:'+LIFE_COLS.mut+'">No events yet.</p>');
+        });
+      });
+    }
+  }
+  return html;
+}
+
+if(typeof module!=="undefined" && module.exports){
+  module.exports={ LIFE_EVENT_TYPES, LIFE_STAGES, LIFE_LEGACY_DEFAULT,
+    lifeRng, lifeSeedFromLegacy, ensureLife, lifeAddEvent, lifeGenerateDay,
+    lifeContactStrength, lifeMetrics, lifeDailyMetrics, lifeAllTimeMetrics,
+    lifeEventsForMetric, lifeDonutData, lifeSerialize, lifeMerge,
+    lifeExport, lifeImport, renderLife };
 }
 
 /* ================================================================
@@ -2765,6 +3604,7 @@ function _v9BuildArm(p, side) {
   arm.elbow = elbow;
   arm.forearm = elbow;
   arm.hand = hand;
+  arm.grip = hand; arm.sh = arm; arm.el = elbow;
   arm.fingers = fingers;
   arm.thumb = thumb;
   arm.sleeve = sleeve;
@@ -2847,6 +3687,7 @@ function _v9BuildLeg(p, side) {
   toes.visible = false;
 
   leg.knee = knee;
+  leg.hip = leg;
   leg.shin = knee;
   leg.foot = foot;
   leg.thighCloth = thighCloth;
@@ -6075,13 +6916,16 @@ function posePerson(p,pose,t,mood,react,dt){
   if(p.neck)p.neck.rotation.set(cur.neckRX,cur.neckRY,cur.neckRZ);
   if(p.headG)p.headG.rotation.set(cur.headRX,cur.headRY,cur.headRZ);
   const A=p.armL,B=p.armR,LL=p.legL,LR=p.legR;
-  if(A){A.sh.rotation.set(cur.shLX,cur.shLY,cur.shLZ);
-        A.el.rotation.set(cur.elLX,cur.elLY,cur.elLZ);}
-  if(B){B.sh.rotation.set(cur.shRX,cur.shRY,cur.shRZ);
-        B.el.rotation.set(cur.elRX,cur.elRY,cur.elRZ);}
-  if(LL){LL.hip.rotation.set(cur.legLX,cur.legLY,cur.legLZ);
+  /* V9.2 ROOT-CAUSE FIX: V9 rig arm/leg groups ARE the shoulder/hip
+     pivots (elbow/knee are children); pose code expected V8-style
+     .sh/.el/.hip sub-objects, threw every frame before render. */
+  if(A){(A.sh||A).rotation.set(cur.shLX,cur.shLY,cur.shLZ);
+        (A.el||A.elbow).rotation.set(cur.elLX,cur.elLY,cur.elLZ);}
+  if(B){(B.sh||B).rotation.set(cur.shRX,cur.shRY,cur.shRZ);
+        (B.el||B.elbow).rotation.set(cur.elRX,cur.elRY,cur.elRZ);}
+  if(LL){(LL.hip||LL).rotation.set(cur.legLX,cur.legLY,cur.legLZ);
          LL.knee.rotation.set(cur.kneeLX,0,0);}
-  if(LR){LR.hip.rotation.set(cur.legRX,cur.legRY,cur.legRZ);
+  if(LR){(LR.hip||LR).rotation.set(cur.legRX,cur.legRY,cur.legRZ);
          LR.knee.rotation.set(cur.kneeRX,0,0);}
   if(p.group){
     p.group.rotation.x=cur.groupRX;p.group.rotation.z=cur.groupRZ;
@@ -6493,14 +7337,21 @@ function showWorldFallback(title,msg){
 }
 function hideWorldLoading(){ const l=$("world-loading"); if(l)l.style.display="none"; }
 async function initWorld(){
+  dbgStep("initWorld start");
   /* watchdog: loading must resolve to scene or fallback, never hang blank */
   const watchdog=setTimeout(()=>{
     if(!W.ready&&!W.failed)
       showWorldFallback("His world is taking too long",
-        "Open your Netlify link in Chrome to see him in 3D. His day, scores and thoughts are still real below.");
-  },12000);
+        "It didn't finish building in 10 seconds. Tap Retry — or open with ?debug=1 and screenshot the panel. His day, scores and thoughts are still real below.");
+  },10000);
+  /* render watchdog: init "succeeding" is not enough — a frame must draw */
+  setTimeout(()=>{
+    if(W.ready&&!DBG.frames&&!W.failed)
+      showWorldFallback("His world built but isn't drawing",
+        "No frame rendered in 4 seconds. Last error: "+(DBG.errors[DBG.errors.length-1]||"none recorded")+" — tap Retry, or ?debug=1 for the full log.");
+  },4000);
   let T;
-  try{ T=await loadThree(); }
+  try{ T=await loadThree(); dbgStep("THREE loaded"); }
   catch(e){
     clearTimeout(watchdog);
     showWorldFallback("His 3D world couldn't load",
@@ -6511,7 +7362,7 @@ async function initWorld(){
   try{
     const probe=document.createElement("canvas");
     const gl=probe.getContext("webgl2")||probe.getContext("webgl");
-    if(!gl)throw new Error("no webgl");
+    if(!gl)throw new Error("no webgl"); DBG.webgl=true; dbgStep("WebGL context ok");
   }catch(e){
     clearTimeout(watchdog);
     showWorldFallback("His world needs WebGL",
@@ -6527,7 +7378,7 @@ async function initWorld(){
       "3D graphics couldn't start here. Open your Netlify link in Chrome — his day, scores and thoughts below are still real.");
     return;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6)); /* V9.2 perf cap */
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.toneMapping=T.ACESFilmicToneMapping;
@@ -6543,7 +7394,7 @@ async function initWorld(){
   W.hemi=new T.HemisphereLight(0xfff0d8,0x6b4a2f,1.15); scene.add(W.hemi);
   W.sun=new T.DirectionalLight(0xfff0d0,2.0);
   W.sun.position.set(-4,8,3); W.sun.castShadow=true;
-  W.sun.shadow.mapSize.set(2048,2048);
+  W.sun.shadow.mapSize.set(1024,1024); /* V9.2 perf */
   W.sun.shadow.camera.left=-11; W.sun.shadow.camera.right=11;
   W.sun.shadow.camera.top=11; W.sun.shadow.camera.bottom=-11;
   W.sun.shadow.bias=-0.0004;
@@ -6551,7 +7402,9 @@ async function initWorld(){
   const fill=new T.PointLight(0xffe2bc,1.15,30,1.3); /* warm rim/fill: he always reads, even at night */
   fill.position.set(3,4.5,7); scene.add(fill);
   /* environments */
+  try{
   W.envs={home:buildHome(),bath:buildBathroom(),river:buildRiver(),forest:buildForest()};
+  dbgStep("envs built");
   Object.values(W.envs).forEach(e=>{e.visible=false;scene.add(e);});
   /* people */
   W.hero=makePerson({scale:1});
@@ -6607,8 +7460,20 @@ async function initWorld(){
   applyPlan(plan);
   W.plan=plan;
   if(W.anim.boardDraw)W.anim.boardDraw(store.eraDay,simulateDay(new Date()).stats.calls);
+  /* V9.2 perf: only people/cat cast shadows (4500-object scene) */
+  try{ const casters=new Set(); [W.hero,...Object.values(W.people)].forEach(pp=>pp.group.traverse(o=>casters.add(o)));
+    if(W.cat)W.cat.group.traverse(o=>casters.add(o));
+    scene.traverse(o=>{ if(o.isMesh&&o.castShadow&&!casters.has(o))o.castShadow=false; }); }catch(e){}
   W.ready=true;
   clearTimeout(watchdog); hideWorldLoading();
+  dbgStep("world ready env="+W.envName+" scene="+W.sceneName);
+  try{ W.renderer.render(W.scene,W.camera); DBG.frames++; DBG.lastRenderAt=Date.now(); dbgStep("first frame rendered"); }
+  catch(e){ dbgError(e,"first render"); showWorldFallback("His world couldn't draw",String(e&&e.message||e)+" — tap Retry, or ?debug=1."); }
+  }catch(e){
+    clearTimeout(watchdog);
+    const msg=dbgError(e,"initWorld build");
+    showWorldFallback("His world hit a build error",msg+" — tap Retry. If it repeats, open with ?debug=1 and screenshot the panel. His day and scores are still real below.");
+  }
 }
 function setEnv(name,instant){
   if(W.envName===name&&!instant)return;
@@ -6663,6 +7528,18 @@ function stepWalk(dt){
 let swimState={phase:0,jumpT:-1,nextJump:6};
 function frame(ts){
   live.raf=requestAnimationFrame(frame);
+  try{ frameInner(ts); }
+  catch(e){
+    /* V9.2: a frame error must never silently blank the world again.
+       Record it, still try to draw the scene as-is, surface if persistent. */
+    dbgError(e,"frame");
+    DBG.frameErrors=(DBG.frameErrors||0)+1;
+    try{ if(W.ready&&W.renderer){W.renderer.render(W.scene,W.camera);DBG.frames++;DBG.lastRenderAt=Date.now();} }catch(e2){}
+    if(DBG.frameErrors===30&&!W.failed)
+      showWorldFallback("His world keeps hitting an error",DBG.errors[DBG.errors.length-1]+" — tap Retry, or ?debug=1 for the log.");
+  }
+}
+function frameInner(ts){
   if(!W.ready){live.lastT=ts;return;}
   if(typeof currentScreen!=="undefined"&&currentScreen!=="today"||document.hidden){
     live.lastT=ts;return;}
@@ -6867,8 +7744,16 @@ function frame(ts){
   live.charPos.x=live.headClient.x; live.charPos.y=live.headClient.y;
   if(typeof positionSelfTalk==="function")positionSelfTalk();
   W.renderer.render(W.scene,W.camera);
+  DBG.frames++; DBG.lastRenderAt=Date.now();
+  if(ts-(DBG._fpsT||0)>1000){DBG.fps=DBG.frames-(DBG._fpsF||0);DBG._fpsT=ts;DBG._fpsF=DBG.frames;}
 }
 initWorld();
+/* fallback buttons */
+(function(){ const r=$("world-retry"),d=$("world-debug-btn");
+  if(r)r.addEventListener("click",()=>{ const f=$("world-fallback"); if(f)f.style.display="none";
+    const l=$("world-loading"); if(l)l.style.display="grid"; W.failed=false; W.ready=false; DBG.frames=0; DBG.frameErrors=0; initWorld(); });
+  if(d)d.addEventListener("click",()=>{DBG.forceShow=!DBG.forceShow;renderDebug();});
+})();
 
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
 function isBookmarked(text){
@@ -7036,10 +7921,11 @@ const SELF_TALK={
 let selfTalkUntil=0,nextSelfTalk=Date.now()+14000;
 function positionSelfTalk(){
   const el=$("selftalk");
-  if(Date.now()>selfTalkUntil){el.classList.remove("show");return;}
+  if(Date.now()>selfTalkUntil||!W.ready||!DBG.frames){el.classList.remove("show");return;}
+  const w=el.offsetWidth||230;
   const pt={x:live.headClient.x+30,y:live.headClient.y-64};
-  el.style.left=clamp(pt.x,10,window.innerWidth-240)+"px";
-  el.style.top=clamp(pt.y,70,window.innerHeight-190)+"px";
+  el.style.left=clamp(pt.x,10,Math.max(10,window.innerWidth-w-10))+"px";
+  el.style.top=clamp(pt.y,84,Math.max(84,window.innerHeight-300))+"px";
 }
 function saySelfTalk(line){
   recordThought(line,"selftalk");
@@ -7073,13 +7959,48 @@ const QWEN_CDNS=[
   "https://esm.run/@mlc-ai/web-llm",
   "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm/+esm",
   "https://unpkg.com/@mlc-ai/web-llm?module"];
-const QWEN_MODELS=[
-  {id:"Qwen2.5-1.5B-Instruct-q4f16_1-MLC",label:"Qwen 1.5B"},
-  {id:"Qwen2.5-1.5B-Instruct-q4f32_1-MLC",label:"Qwen 1.5B (compat)"},
-  {id:"Qwen2.5-0.5B-Instruct-q4f16_1-MLC",label:"Qwen 0.5B (small)"}];
-const qwen={status:"off",engine:null,busy:false,queue:[],lastThoughtAt:0,
-  modelLabel:"",lastError:""};
-function qwenStatusUI(text,state){
+/* V9.2 AI state machine: status coarse (off|loading|ready|error),
+   stage fine: checking|library|downloading|compiling|testing|ready|
+   error|cancelled|off. Hard timeouts everywhere — never endless. */
+const qwen={status:"off",stage:"off",engine:null,busy:false,queue:[],
+  lastThoughtAt:0,modelLabel:"",lastError:"",pct:0,stageText:"",
+  startedAt:0,lastProgressAt:0,timer:0,gen:0,debug:[]};
+function qwenLog(msg,obj){
+  const line="+"+Math.round((Date.now()-(qwen.startedAt||Date.now()))/1000)+"s "+msg;
+  qwen.debug.push(line); if(qwen.debug.length>80)qwen.debug.shift();
+  DBG.ai=qwen.stage+" "+qwen.pct+"% "+line;
+  try{console.info("[qwen]",line,obj||"");}catch(e){}
+  renderDebug();
+}
+window.__qwenDebug=()=>qwen.debug.slice();
+function qwenElapsed(){
+  const s=Math.max(0,Math.floor((Date.now()-qwen.startedAt)/1000));
+  return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+}
+function qwenStageLabel(){
+  return {checking:"Checking his GPU",library:"Fetching the AI library",
+    downloading:"Downloading "+qwen.modelLabel,compiling:"Waking his GPU brain",
+    testing:"Testing his mind"}[qwen.stage]||"Loading";
+}
+function renderQwenLoading(){
+  if(qwen.status!=="loading")return;
+  const quiet=Math.floor((Date.now()-qwen.lastProgressAt)/1000);
+  let text=qwenStageLabel()+" · "+qwen.pct+"% · "+qwenElapsed();
+  if(quiet>=30)text+=" · no update for "+quiet+"s — check Wi-Fi, keep tab open";
+  text+=" · tap to cancel";
+  qwenStatusUI(text,"loading",qwen.pct);
+  if($("ai-note"))$("ai-note").textContent=text+
+    (qwen.stageText?" ("+qwen.stageText+")":"");
+}
+function qwenSetStage(stage,pct,rawText){
+  qwen.stage=stage;
+  if(typeof pct==="number")qwen.pct=clamp(Math.round(pct),0,100);
+  if(rawText)qwen.stageText=String(rawText).slice(0,90);
+  qwen.lastProgressAt=Date.now();
+  DBG.ai=stage+" "+qwen.pct+"%";
+  renderQwenLoading();
+}
+function qwenStatusUI(text,state,pct){
   const chip=$("wake-chip");
   if(chip){
     chip.style.display=state==="ready"?"none":"flex";
@@ -7088,9 +8009,8 @@ function qwenStatusUI(text,state){
       state==="loading"?text:
       state==="error"?("Couldn't wake: "+String(text).slice(0,110)+" — tap to retry"):
       "Wake his mind · Qwen AI";
-    const m=String(text).match(/(\d+)%/);
-    if(m)$("wake-chip-fill").style.width=m[1]+"%";
-    if(state==="error")$("wake-chip-fill").style.width="0%";
+    if(typeof pct==="number")$("wake-chip-fill").style.width=clamp(pct,0,100)+"%";
+    if(state==="error"||state==="off")$("wake-chip-fill").style.width="0%";
   }
   if($("ai-status-3"))$("ai-status-3").textContent=text;
   if($("ai-dot-3"))$("ai-dot-3").className="dot"+(state==="ready"?" live":"");
@@ -7099,35 +8019,58 @@ function qwenStatusUI(text,state){
     $("ai-wake").textContent=state==="error"
       ?"Retry — wake his mind":"Wake his mind — Qwen AI (~1 GB, once)";
   }
+  if($("ai-cancel"))$("ai-cancel").style.display=state==="loading"?"":"none";
   if($("ai-off"))$("ai-off").style.display=state==="ready"?"":"none";
   if($("ai-bar"))$("ai-bar").style.display=state==="loading"?"block":"none";
+  if($("ai-bar-fill")&&typeof pct==="number")
+    $("ai-bar-fill").style.width=clamp(pct,0,100)+"%";
 }
+function qwenStopTimer(){ if(qwen.timer){clearInterval(qwen.timer);qwen.timer=0;} }
 function qwenFail(reason,hint){
-  qwen.status="error"; qwen.engine=null; qwen.lastError=reason;
-  qwenStatusUI(reason,"error");
+  qwenStopTimer();
+  qwen.status="error"; qwen.stage="error"; qwen.engine=null; qwen.lastError=reason;
+  qwenLog("FAIL: "+reason);
+  qwenStatusUI(reason,"error",0);
   if($("ai-note"))$("ai-note").textContent=
     "Couldn't wake him: "+reason+". "+(hint||"")+
     " The local brain keeps him alive meanwhile.";
   toast("His mind couldn't wake — see More for why");
 }
+function withTimeout(promise,ms,label){
+  return Promise.race([promise,new Promise((_,rej)=>
+    setTimeout(()=>rej(new Error(label+" timed out after "+Math.round(ms/1000)+"s")),ms))]);
+}
 async function loadWebLLM(){
   let lastErr=null;
   for(const url of QWEN_CDNS){
     try{
-      const m=await import(url);
-      if(m&&m.CreateMLCEngine)return m;
+      qwenLog("importing library: "+url);
+      const m=await withTimeout(import(url),30000,"library download");
+      if(m&&m.CreateMLCEngine){qwenLog("library ok: "+url);return m;}
       lastErr=new Error("library loaded but incomplete from "+url);
-    }catch(e){ lastErr=e; }
+    }catch(e){ lastErr=e; qwenLog("library failed: "+url,e&&e.message); }
   }
   throw lastErr||new Error("library download failed");
 }
+function cancelQwen(){
+  if(qwen.status!=="loading")return;
+  qwen.gen++; qwenStopTimer();
+  qwen.status="off"; qwen.stage="cancelled"; qwen.pct=0;
+  qwenLog("cancelled by tap (background download may finish; result ignored)");
+  qwenStatusUI("Off","off",0);
+  if($("ai-note"))$("ai-note").textContent=
+    "Cancelled. Tap Wake his mind when you're on good Wi-Fi.";
+  toast("Wake cancelled");
+}
 async function wakeQwen(auto){
   if(qwen.status==="loading"||qwen.status==="ready")return;
-  /* --- pre-checks with plain-language answers --- */
+  const gen=++qwen.gen;
+  qwen.startedAt=Date.now(); qwen.lastProgressAt=Date.now(); qwen.pct=0;
+  qwenLog("wake start (auto="+!!auto+")");
   const inPreview=(function(){try{return window.self!==window.top;}catch(e){return true;}})();
   if(location.protocol==="file:"||location.protocol==="blob:"||inPreview){
     qwenFail("previews block the AI download",
-      "AI wakes on your Netlify link in Chrome — open that link, then tap Wake his mind. Previews and file views block the model download.");
+      "AI wakes on your Netlify link in Chrome — open that link, then tap Wake his mind.");
     return;
   }
   if(!navigator.gpu){
@@ -7135,53 +8078,80 @@ async function wakeQwen(auto){
       "Open the Netlify link in Chrome or Edge on the MacBook.");
     return;
   }
+  qwen.status="loading"; qwen.stage="checking";
+  qwenStopTimer(); qwen.timer=setInterval(renderQwenLoading,1000);
+  renderQwenLoading();
   let adapter=null;
-  try{ adapter=await navigator.gpu.requestAdapter(); }catch(e){}
+  try{ adapter=await withTimeout(navigator.gpu.requestAdapter(),15000,"GPU check"); }
+  catch(e){ qwenLog("requestAdapter failed",e&&e.message); }
+  if(gen!==qwen.gen)return;
   if(!adapter){
     qwenFail("no GPU adapter available",
       "Try Chrome with hardware acceleration on, plugged into power.");
     return;
   }
-  qwen.status="loading";
-  qwenStatusUI(auto?"Waking from cache…":"Downloading 0%","loading");
-  if($("ai-note"))$("ai-note").textContent=auto
-    ?"Loading his mind from cache…"
-    :"Downloading his mind once. Keep this tab open, stay on Wi-Fi.";
+  const hasF16=!!(adapter.features&&adapter.features.has("shader-f16"));
+  qwenLog("adapter ok, shader-f16="+hasF16);
+  let models=hasF16?[
+    {id:"Qwen2.5-1.5B-Instruct-q4f16_1-MLC",label:"Qwen 1.5B"},
+    {id:"Qwen2.5-0.5B-Instruct-q4f16_1-MLC",label:"Qwen 0.5B (small)"}]:[
+    {id:"Qwen2.5-1.5B-Instruct-q4f32_1-MLC",label:"Qwen 1.5B (compat)"},
+    {id:"Qwen2.5-0.5B-Instruct-q4f32_1-MLC",label:"Qwen 0.5B (small)"}];
+  qwenSetStage("library",0,auto?"from cache":"");
   let webllm;
   try{ webllm=await loadWebLLM(); }
   catch(e){
+    if(gen!==qwen.gen)return;
     qwenFail("the AI library couldn't download ("+
       String(e&&e.message||e).slice(0,80)+")",
-      "Check internet, then tap retry. If you're in a preview panel, open the Netlify link in Chrome.");
+      "Check internet, then tap retry.");
     return;
   }
-  const progress=r=>{
-    const pct=Math.round((r.progress||0)*100);
-    if($("ai-bar-fill"))$("ai-bar-fill").style.width=pct+"%";
-    qwenStatusUI("Downloading "+pct+"%","loading");
-    if($("ai-note")&&r.text)$("ai-note").textContent=
-      "Downloading his mind… "+pct+"% · "+String(r.text).slice(0,90);
-  };
+  if(gen!==qwen.gen)return;
+  if(webllm.prebuiltAppConfig&&webllm.prebuiltAppConfig.model_list){
+    const ids=new Set(webllm.prebuiltAppConfig.model_list.map(m=>m.model_id));
+    models=models.filter(m=>{const ok=ids.has(m.id);
+      if(!ok)qwenLog("model id not in this library build: "+m.id); return ok;});
+    if(!models.length){qwenFail("this AI library build has no Qwen model",
+      "Tap retry — a different library copy may load.");return;}
+  }
   let lastErr=null;
-  for(const model of QWEN_MODELS){
+  for(const model of models){
+    if(gen!==qwen.gen)return;
+    qwen.modelLabel=model.label; qwen.pct=0;
+    qwenSetStage("downloading",0,model.id);
+    qwenLog("attempt: "+model.id+" (4:00 cap)");
+    const progress=r=>{
+      if(gen!==qwen.gen)return;
+      const pct=Math.round(clamp(r.progress||0,0,1)*100);
+      const raw=String(r.text||"");
+      const stage=/compil|shader|gpu/i.test(raw)?"compiling":"downloading";
+      if(pct!==qwen.pct||stage!==qwen.stage)
+        qwenLog("progress "+pct+"% "+raw.slice(0,80));
+      qwenSetStage(stage,pct,raw);
+    };
+    let engine=null, abandoned=false;
     try{
-      qwenStatusUI("Loading "+model.label+"…","loading");
-      const engine=await webllm.CreateMLCEngine(model.id,
-        {initProgressCallback:progress});
-      /* test generation: "Awake" must actually mean awake */
-      qwenStatusUI("Testing his mind…","loading");
-      const test=await Promise.race([
-        engine.chat.completions.create({
+      const creating=webllm.CreateMLCEngine(model.id,
+        {initProgressCallback:progress,logLevel:"INFO"});
+      creating.then(e=>{if((abandoned||gen!==qwen.gen)&&e&&e.unload)e.unload().catch(()=>{});},
+        ()=>{});
+      engine=await withTimeout(creating,240000,model.label+" download");
+      if(gen!==qwen.gen)return;
+      qwenSetStage("testing",100,"");
+      const test=await withTimeout(engine.chat.completions.create({
           messages:[{role:"user",content:"Reply with one word: awake"}],
-          temperature:.2,max_tokens:6}),
-        new Promise((_,rej)=>setTimeout(()=>rej(new Error("test timed out")),90000))]);
+          temperature:.2,max_tokens:6}),90000,"test reply");
+      if(gen!==qwen.gen)return;
       const said=test&&test.choices&&test.choices[0]&&test.choices[0].message
         ?test.choices[0].message.content:"";
       if(!said)throw new Error("model loaded but didn't answer");
+      qwenStopTimer();
       qwen.engine=engine; qwen.modelLabel=model.label;
-      qwen.status="ready"; qwen.lastError="";
+      qwen.status="ready"; qwen.stage="ready"; qwen.lastError="";
       try{localStorage.setItem(QWEN_FLAG,"1");}catch(e){}
-      qwenStatusUI("Awake · "+model.label,"ready");
+      qwenLog("AWAKE: "+model.label+" in "+qwenElapsed());
+      qwenStatusUI("Awake · "+model.label,"ready",100);
       if($("ai-note"))$("ai-note").textContent=
         "He's awake ("+model.label+"). His thoughts, self-talk, roasts and "+
         "answers are written live on your MacBook. Slow replies are normal — he's thinking.";
@@ -7189,7 +8159,10 @@ async function wakeQwen(auto){
       updateThought(currentSceneInfo(),true);
       return;
     }catch(e){
-      lastErr=e;
+      abandoned=true; lastErr=e;
+      qwenLog("attempt failed: "+model.label,e&&e.message);
+      if(engine&&engine.unload)engine.unload().catch(()=>{});
+      if(gen!==qwen.gen)return;
       if($("ai-note"))$("ai-note").textContent=
         model.label+" didn't load ("+String(e&&e.message||e).slice(0,70)+
         ") — trying a smaller mind…";
@@ -7197,14 +8170,19 @@ async function wakeQwen(auto){
   }
   qwenFail("every model size failed ("+
     String(lastErr&&lastErr.message||lastErr).slice(0,90)+")",
-    "Free up disk space, stay on Wi-Fi, keep the tab open, then retry.");
+    "Free up disk space, stay on Wi-Fi, keep the tab open, then tap retry.");
 }
 function sleepQwen(){
-  qwen.status="off"; qwen.engine=null; qwen.queue=[];
+  qwen.gen++; qwenStopTimer();
+  const eng=qwen.engine;
+  qwen.status="off"; qwen.stage="off"; qwen.engine=null; qwen.busy=false;
+  qwen.queue.forEach(j=>j.resolve(null)); qwen.queue=[];
+  if(eng&&eng.unload)eng.unload().catch(()=>{});
   try{localStorage.removeItem(QWEN_FLAG);}catch(e){}
-  qwenStatusUI("Off","off");
+  qwenStatusUI("Off","off",0);
   if($("ai-note"))$("ai-note").textContent="Asleep. Local brain is running him.";
 }
+
 /* one request at a time; coach outranks thoughts; thoughts skip if busy */
 function qwenAsk(kind,system,user,maxTokens,temp,timeoutMs){
   return new Promise(resolve=>{
@@ -7296,7 +8274,9 @@ async function qwenCoach(prompt,maxTokens){
     off.style.display="none";note.textContent="Back to his built-in body.";});
 })();
 $("ai-wake").addEventListener("click",()=>wakeQwen(false));
-$("wake-chip").addEventListener("click",()=>wakeQwen(false));
+$("wake-chip").addEventListener("click",()=>
+  qwen.status==="loading"?cancelQwen():wakeQwen(false));
+if($("ai-cancel"))$("ai-cancel").addEventListener("click",cancelQwen);
 $("ai-off").addEventListener("click",sleepQwen);
 
 let currentScreen="today";
@@ -7308,6 +8288,7 @@ function showScreen(name){
   window.scrollTo({top:0,behavior:"smooth"});
   if(name==="today"){fitCanvas();renderToday();}
   if(name==="compare")renderCompare();
+  if(name==="life")renderLifeScreen();
   if(name==="more")renderMore();
 }
 document.querySelectorAll("#dock button").forEach(b=>
@@ -7422,6 +8403,31 @@ function drawLine7(){
     days.forEach((d,i)=>g.fillText(i===6?"Today":d.label,X(i),h-10));
   });
 }
+function renderLifeScreen(){
+  try{
+    const life=ensureLife(store);
+    const now=new Date(), dk=dateKey(now);
+    /* generate today + yesterday from the same simulated stats the
+       score uses — idempotent per date, continuity enforced */
+    [addDays(now,-1),now].forEach(d=>{
+      const sim=simulateDay(d);
+      lifeGenerateDay(life,sim.stats,dateKey(d),"life:"+dateKey(d));
+    });
+    saveStore();
+    renderLife({store:store,dateKey:dk});
+    const sim=simulateDay(now), mine=myLog(dk);
+    const row=(k,h,y)=>'<div class="day-row"><div>'+k+'</div><div>him <b>'+h+'</b> · you <b>'+(y==null?"–":y)+'</b></div></div>';
+    $("life-compare").innerHTML=
+      row("Cold calls",sim.stats.calls,mine?mine.stats.calls:null)+
+      row("Conversations",sim.stats.convs,mine?mine.stats.convs:null)+
+      row("Follow-ups",sim.stats.followups,mine?mine.stats.followups:null)+
+      row("Workout (min)",sim.stats.workout,mine?mine.stats.workout:null)+
+      row("Quran new (pages)",sim.stats.quranNew,mine?mine.stats.quranNew:null)+
+      row("Sleep (h)",sim.stats.sleep,mine&&mine.stats.sleep?mine.stats.sleep:null)+
+      row("Wasted (min)",sim.stats.wasted,mine?mine.stats.wasted:null);
+  }catch(e){ dbgError(e,"renderLifeScreen");
+    $("life-root").innerHTML='<div class="card"><p class="note">Life metrics hit an error: '+esc(String(e&&e.message||e))+'</p></div>'; }
+}
 async function renderCompare(){
   const now=new Date(),key=dateKey(now),sim=simulateDay(now),mine=myScore(key,sim.info);
   $("cmp-him").textContent=sim.score.total;
@@ -7442,7 +8448,7 @@ async function renderCompare(){
       '<div class="bar-row"><span class="tag">YOU</span><div class="bar"><i class="me" data-w="'+mv+'"></i></div></div></div>';
   }).join("");
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    document.querySelectorAll(".bar i").forEach(el=>{el.style.width=el.dataset.w+"%";});
+    document.querySelectorAll("#cats .bar i").forEach(el=>{el.style.width=el.dataset.w+"%";});
   }));
   if(!mine)return;
   /* Qwen coach first, then optional online key, local already shown */
@@ -7598,9 +8604,9 @@ function renderAskChips(){
 
 /* ---------- backup / restore / settings / reset ---------- */
 $("backup-btn").addEventListener("click",()=>{
-  const blob=new Blob([JSON.stringify({app:"other-izan-v8",exportedAt:new Date().toISOString(),
+  const blob=new Blob([JSON.stringify({app:"other-izan-v9.2",exportedAt:new Date().toISOString(),
     logs:store.logs,eraDay:store.eraDay,countedDates:store.countedDates,legacy:store.legacy,
-    thoughts:store.thoughts,bookmarks:store.bookmarks},null,2)],
+    thoughts:store.thoughts,bookmarks:store.bookmarks,life:lifeExport(store)},null,2)],
     {type:"application/json"});
   const a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
@@ -7626,6 +8632,7 @@ $("restore-file").addEventListener("change",e=>{
         Object.keys(existingLogs).sort().forEach(k=>{
           if(k>lastLegacy&&!store.countedDates[k]&&qualifiesFocused(existingLogs[k].stats)){
             store.eraDay+=1;store.countedDates[k]=store.eraDay;}});
+        store.life=null; lifeImport(store,data); /* reseed from restored funnel */
         saveStore();preloadTodayLog();renderToday();renderMore();
         const msg="Era continued — Day "+conv.eraDay+" restored";
         $("restore-note").textContent=msg+". Next focused day becomes Day "+(store.eraDay+1)+".";
@@ -7636,9 +8643,10 @@ $("restore-file").addEventListener("change",e=>{
         store.logs=Object.assign({},store.logs,logs);
         if(data.eraDay)store.eraDay=Math.max(store.eraDay||279,data.eraDay);
         if(data.countedDates)store.countedDates=Object.assign({},store.countedDates,data.countedDates);
-        if(data.legacy)store.legacy=data.legacy;
-        if(data.thoughts)store.thoughts=data.thoughts;
-        if(data.bookmarks)store.bookmarks=data.bookmarks;
+        if(data.legacy&&typeof data.legacy==="object")store.legacy=data.legacy;
+        if(Array.isArray(data.thoughts))store.thoughts=data.thoughts;
+        if(Array.isArray(data.bookmarks))store.bookmarks=data.bookmarks;
+        lifeImport(store,data);
         saveStore();preloadTodayLog();renderToday();renderMore();
         toast("Backup restored");
       }
@@ -7655,7 +8663,8 @@ $("save-settings").addEventListener("click",()=>{
 });
 $("reset-btn").addEventListener("click",()=>{
   if(!confirm("Reset everything in this browser? Download a backup first if unsure."))return;
-  store={logs:{},settings:{apiKey:"",model:"gpt-4o-mini"},eraDay:279,countedDates:{},legacy:null,thoughts:[],bookmarks:[]};
+  store={logs:{},settings:{apiKey:"",model:"gpt-4o-mini"},eraDay:279,countedDates:{},legacy:null,thoughts:[],bookmarks:[],life:null};
+  try{localStorage.removeItem(QWEN_FLAG);}catch(e){} $("chat").innerHTML="";
   saveStore();
   $("api-key").value="";$("api-model").value="gpt-4o-mini";
   $("log-text").value="";$("detected-card").style.display="none";
@@ -7668,6 +8677,8 @@ $("reset-btn").addEventListener("click",()=>{
 $("api-key").value=store.settings.apiKey||"";
 $("api-model").value=store.settings.model||"gpt-4o-mini";
 refreshDaySeed();fitCanvas();
+requestAnimationFrame(frame); /* V9.2: render loop first — nothing below can starve it */
+dbgStep("startup UI");
 setupVoice();preloadTodayLog();renderAskChips();renderToday();refreshAIStatus();
 addMsg("He's "+activityAt(new Date()).label.toLowerCase()+" right now. Ask me anything about him.","him");
 /* one-line "while you were gone", only if it's been a while */
@@ -7683,7 +8694,6 @@ try{
 }catch(e){}
 /* Qwen auto-init ONLY if he was previously woken (model already cached) */
 try{if(localStorage.getItem(QWEN_FLAG)==="1")wakeQwen(true);}catch(e){}
-requestAnimationFrame(frame);
 setInterval(()=>{
   if(currentScreen==="today"){renderToday();maybeSelfTalk();}
   refreshAIStatus();
