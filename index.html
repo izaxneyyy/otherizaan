@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Other Izan · V9.2 Production Fix</title>
+<title>The Other Izan · V9.3</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='30' fill='%23f3e9d2'/%3E%3Ccircle cx='39' cy='42' r='6' fill='%232a1a0e'/%3E%3Ccircle cx='61' cy='42' r='6' fill='%232a1a0e'/%3E%3Crect x='28' y='68' width='44' height='26' rx='12' fill='%23d97742'/%3E%3C/svg%3E">
 <style>
 /* ============ V9: ultimate parallel life, a living 3D figure, almost no text. ============ */
@@ -66,9 +66,23 @@ textarea{min-height:110px;resize:vertical}
  border:1px solid rgba(255,226,190,.18);border-radius:999px;padding:10px 20px;font-size:14.5px;color:#fdf0da;
  text-align:center;z-index:3;transition:opacity .4s;pointer-events:none}
 #shuffle-btn{position:absolute;right:18px;bottom:calc(216px + env(safe-area-inset-bottom));z-index:4;
- width:44px;height:44px;border-radius:50%;background:rgba(38,24,14,.55);backdrop-filter:blur(12px);
- border:1px solid rgba(255,226,190,.22);font-size:19px;color:#fdf0da;display:grid;place-items:center;transition:transform .3s}
-#shuffle-btn:active{transform:rotate(160deg) scale(.92)}
+ height:44px;padding:0 16px;border-radius:999px;background:rgba(38,24,14,.55);backdrop-filter:blur(12px);
+ border:1px solid rgba(255,226,190,.22);font-size:13px;font-weight:700;color:#fdf0da;
+ display:flex;align-items:center;gap:7px;transition:transform .3s,background .3s}
+#shuffle-btn .sh-ico{font-size:18px;line-height:1;display:inline-block;transition:transform .5s}
+#shuffle-btn:active .sh-ico{transform:rotate(-160deg) scale(.92)}
+#shuffle-btn.replaying{background:rgba(168,67,47,.78);border-color:rgba(255,214,170,.45)}
+#rewind-overlay{position:absolute;inset:0;z-index:3;display:none;place-items:center;align-content:center;gap:2px;
+ pointer-events:none;text-align:center;
+ background:radial-gradient(90% 75% at 50% 45%,transparent 40%,rgba(16,8,3,.72) 100%),
+ repeating-linear-gradient(0deg,rgba(255,240,214,.05) 0 2px,transparent 2px 6px);
+ backdrop-filter:blur(1.5px) saturate(.75);-webkit-backdrop-filter:blur(1.5px) saturate(.75)}
+#rewind-overlay.on{display:grid}
+.rw-clock{font-size:44px;color:#ffe9c9;animation:rwspin .9s linear infinite;text-shadow:0 4px 24px rgba(0,0,0,.7)}
+@keyframes rwspin{to{transform:rotate(-360deg)}}
+.rw-time{font-size:clamp(34px,7vw,56px);font-weight:800;letter-spacing:-.02em;color:#fff6ea;
+ font-variant-numeric:tabular-nums;text-shadow:0 4px 28px rgba(0,0,0,.75)}
+.rw-sub{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#f0d9b8;font-weight:700}
 
 /* wake-his-mind chip (only until Qwen is awake) */
 #wake-chip{position:absolute;left:18px;bottom:calc(216px + env(safe-area-inset-bottom));z-index:4;
@@ -202,7 +216,7 @@ textarea{min-height:110px;resize:vertical}
 .world-spin{width:34px;height:34px;margin:18px auto 0;border-radius:50%;
  border:3px solid rgba(255,226,190,.25);border-top-color:var(--mustard);animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-#debug-overlay{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top));z-index:80;max-width:min(520px,92vw);max-height:72dvh;overflow:auto;background:rgba(18,10,5,.92);border:1px solid rgba(255,214,170,.35);border-radius:16px;padding:14px 16px;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#ffe9c9;white-space:pre-wrap;word-break:break-word}
+#debug-overlay{position:absolute;left:10px;top:calc(126px + env(safe-area-inset-top));z-index:80;width:min(400px,86vw);max-height:44dvh;overflow:auto;cursor:pointer;background:rgba(18,10,5,.92);border:1px solid rgba(255,214,170,.35);border-radius:16px;padding:14px 16px;font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#ffe9c9;white-space:pre-wrap;word-break:break-word}
 .life-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .life-metric{text-align:left;background:#1d140d;border:1px solid var(--line);border-radius:18px;padding:14px;cursor:pointer}
 .life-metric .v{font-size:26px;font-weight:800;letter-spacing:-.02em}
@@ -231,7 +245,7 @@ textarea{min-height:110px;resize:vertical}
     <h3>Building his world…</h3><p>One moment — he's in there.</p><div class="world-spin"></div></div></div>
   <div id="world-fallback"><div class="world-card"><div class="orb"></div>
     <h3 id="world-fallback-title">His world needs WebGL</h3>
-    <p id="world-fallback-msg">Open your Netlify link in Chrome to see him living in 3D. His day, scores and thoughts below are still real.</p>
+    <p id="world-fallback-msg">Open your GitHub Pages link in Chrome to see him living in 3D. His day, scores and thoughts below are still real.</p>
     <div class="row" style="justify-content:center;margin-top:18px">
       <button class="btn accent" id="world-retry">Retry his world</button>
       <button class="btn ghost" id="world-debug-btn">Show debug</button>
@@ -251,7 +265,8 @@ textarea{min-height:110px;resize:vertical}
     <div id="panel-handle" aria-label="Drag up to close"><i></i></div>
   </div>
   <button id="wake-chip"><span class="spark">✦</span><span id="wake-chip-text">Wake his mind · Qwen AI</span><span class="bar"><i id="wake-chip-fill"></i></span></button>
-  <button id="shuffle-btn" aria-label="See another moment of his life">↻</button>
+  <button id="shuffle-btn" aria-label="Replay a moment from his day" title="Replay a moment from his day"><span class="sh-ico">↺</span><span class="sh-label">Replay</span></button>
+  <div id="rewind-overlay" aria-hidden="true"><div class="rw-clock">↺</div><div class="rw-time" id="rewind-time"></div><div class="rw-sub">rewinding his day…</div></div>
   <div class="caption" id="caption"></div>
   <div class="selftalk" id="selftalk"></div>
   <div class="thought" id="thought">…</div>
@@ -374,7 +389,7 @@ textarea{min-height:110px;resize:vertical}
     </div>
     <div class="row" style="margin-top:26px"><button class="btn danger small" id="reset-btn">Reset everything</button></div>
   </div>
-  <p class="note" style="text-align:center;margin-top:24px">The Other Izan · V9.2 · Production Fix — if you see V9.2 here, the new build loaded</p>
+  <p class="note" style="text-align:center;margin-top:24px">The Other Izan · V9.3 — if you see V9.3 here, the new build loaded</p>
 </section>
 </div>
 
@@ -415,13 +430,17 @@ const $ = id => document.getElementById(id);
 const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
 const round1 = n=>Math.round(n*10)/10;
 /* ===== V9.2 production diagnostics: never blank, always explain ===== */
-const APP_VERSION="V9.2";
+const APP_VERSION="V9.3";
 const DEBUG_ON=/[?&]debug=1/.test(location.search||"");
 const DBG={steps:[],errors:[],fps:0,frames:0,lastRenderAt:0,ai:"off",startedAt:Date.now()};
 function dbgStep(m){DBG.steps.push(((Date.now()-DBG.startedAt)/1000).toFixed(1)+"s "+m);if(DBG.steps.length>40)DBG.steps.shift();renderDebug();}
 function dbgError(e,where){const msg=(where?where+": ":"")+String(e&&e.message||e);DBG.errors.push(msg);if(DBG.errors.length>8)DBG.errors.shift();renderDebug();return msg;}
 function renderDebug(){
   const el=document.getElementById("debug-overlay"); if(!el)return;
+  if(!el._bound){ el._bound=true; el.title="Tap to collapse / expand";
+    el.addEventListener("click",()=>{ el.classList.toggle("collapsed");
+      el.style.maxHeight=el.classList.contains("collapsed")?"30px":"44dvh";
+      el.style.overflow=el.classList.contains("collapsed")?"hidden":"auto"; }); }
   if(!DEBUG_ON&&!DBG.forceShow){el.style.display="none";return;}
   el.style.display="block";
   let cam="—",children="—",env="—",scene="—";
@@ -436,7 +455,7 @@ function renderDebug(){
    " · camera: "+cam+" · scene children: "+children+"\n"+
    "env/scene: "+env+"/"+scene+" · fps: "+DBG.fps+" · frames rendered: "+DBG.frames+
    " · last render: "+(DBG.lastRenderAt?((Date.now()-DBG.lastRenderAt)/1000).toFixed(1)+"s ago":"never")+"\n"+
-   "AI: "+DBG.ai+"\n— init steps —\n"+DBG.steps.join("\n")+
+   "AI: "+DBG.ai+"\n— init steps (tap panel to collapse) —\n"+DBG.steps.slice(-14).join("\n")+
    (DBG.errors.length?"\n— errors —\n"+DBG.errors.join("\n"):"");
 }
 window.addEventListener("error",ev=>{
@@ -1999,14 +2018,73 @@ cv.addEventListener("pointermove",e=>{
   live.parTX=clamp(((e.clientX-r.left)/Math.max(VW,1)-.5)*2,-1,1);
   live.parTY=clamp(((e.clientY-r.top)/Math.max(VH,1)-.5)*2,-1,1);
 });
-let previewIdx=0;
+/* ---- Replay: rewind to a moment from earlier in his day ---- */
+const SCENE_MOMENT={ /* scene -> [hour, label] a typical moment today */
+  wake:[4.9,"waking for Fajr"],quran:[5.4,"Quran after Fajr"],
+  bathroom:[6.1,"getting ready"],wardrobe:[6.2,"getting dressed"],
+  mirror:[6.3,"mirror check"],workout:[6.6,"morning training"],
+  shower:[7.2,"shower reset"],family:[7.8,"breakfast with family"],
+  eat:[7.8,"breakfast"],school:[10,"school"],study:[17.9,"studying"],
+  cycle:[16.8,"MTB ride"],river:[17,"river break"],football:[17.1,"football"],
+  shuttle:[17.1,"shuttle"],run:[17.2,"evening run"],garden:[18,"watering plants"],
+  help:[18.1,"helping at home"],kitchen:[18.8,"cooking with Mom"],
+  calls:[20.2,"cold calls"],build:[20.2,"building automations"],
+  whiteboard:[20.6,"follow-ups"],content:[20.4,"recording content"],
+  friends:[15,"cousins and tea"],boxing:[6.7,"boxing rounds"],
+  feedCat:[18.4,"feeding the cat"],prayer:[21.8,"night prayer"],
+  reading:[22,"reading"],tea:[22.3,"tea before bed"],nap:[13.5,"power nap"],
+  sleep:[22.7,"sleeping"]};
+let previewIdx=0, rewinding=false;
+function fmtHour(h){const hh=Math.floor(h),mm=Math.round((h-hh)*60);
+  const ap=hh>=12?"PM":"AM";let h12=hh%12;if(h12===0)h12=12;
+  return h12+":"+String(mm).padStart(2,"0")+" "+ap;}
+function replayActive(){return !!(live.preview&&Date.now()<live.previewUntil);}
+function syncReplayBtn(){
+  const b=$("shuffle-btn"); if(!b)return;
+  const on=replayActive();
+  b.classList.toggle("replaying",on);
+  b.querySelector(".sh-label").textContent=on?"Back to now":"Replay";
+  b.setAttribute("aria-label",on?"Back to now — live scene":"Replay a moment from his day");
+  b.title=on?"Back to now":"Replay a moment from his day";
+}
+function endReplay(silent){
+  live.preview=null; live.previewUntil=0; live.replayLabel=null;
+  syncReplayBtn();
+  if(typeof renderCaption==="function")renderCaption();
+  if(!silent)toast("Back to now — "+captionFor(sceneAt(new Date())));
+}
 $("shuffle-btn").addEventListener("click",()=>{
-  const si=currentSceneInfo();
-  previewIdx=(SCENE_LIST.indexOf(si.scene)+1)%SCENE_LIST.length;
-  live.preview=SCENE_LIST[previewIdx];
-  live.previewUntil=Date.now()+25000;
-  toast("A moment from his life — back to real time soon");
+  if(rewinding)return;
+  if(replayActive()){ endReplay(false); return; }
+  const now=new Date(), nowH=now.getHours()+now.getMinutes()/60;
+  /* moments that already happened today (at night: the whole day) */
+  let pool=SCENE_LIST.filter(sc=>SCENE_MOMENT[sc]&&SCENE_MOMENT[sc][0]<nowH-.15&&sc!=="sleep");
+  if(pool.length<3)pool=SCENE_LIST.filter(sc=>sc!=="sleep");
+  pool.sort((a,b)=>SCENE_MOMENT[a][0]-SCENE_MOMENT[b][0]);
+  previewIdx=(previewIdx+1)%pool.length;
+  const scene=pool[previewIdx], moment=SCENE_MOMENT[scene];
+  const targetH=moment[0], label=moment[1];
+  /* rewind effect: clock spins backwards, time counts down to the moment */
+  rewinding=true;
+  const ov=$("rewind-overlay"), tm=$("rewind-time");
+  if(ov)ov.classList.add("on");
+  const t0=performance.now(), DUR=950;
+  const step=(ts)=>{
+    const p=clamp((ts-t0)/DUR,0,1), e=1-Math.pow(1-p,2);
+    if(tm)tm.textContent=fmtHour(nowH+(targetH-nowH)*e);
+    if(p<1){requestAnimationFrame(step);return;}
+    if(ov)ov.classList.remove("on");
+    rewinding=false;
+    live.preview=scene;
+    live.previewUntil=Date.now()+25000;
+    live.replayLabel=fmtHour(targetH)+" — "+label;
+    syncReplayBtn();
+    if(typeof renderCaption==="function")renderCaption();
+    toast("Replaying "+live.replayLabel+" · tap Back to now anytime");
+  };
+  requestAnimationFrame(step);
 });
+setInterval(()=>{ if(live.preview&&!replayActive())endReplay(true); syncReplayBtn(); },1000);
 cv.addEventListener("pointerdown",e=>{
   if(!W.ready)return;
   const T=W.T, r=cv.getBoundingClientRect();
@@ -3186,8 +3264,16 @@ function _v9SetColor(material, color) {
 function _v9CanvasMat(w, h, draw, rough) {
   try {
     if (typeof canvasTexture !== 'function') return null;
-    var tex = canvasTexture(w, h, draw);
-    if (!tex) return null;
+    var texObj = canvasTexture(w, h, draw);
+    /* V9.3 ROOT-CAUSE FIX: canvasTexture() returns a wrapper
+       {tex,canvas,ctx,redraw} — the actual THREE.Texture is .tex.
+       Passing the wrapper as material.map made WebGLRenderer read
+       map.matrix.elements on a plain object -> "Cannot read
+       properties of undefined (reading 'elements')" whenever a
+       canvas-textured prop was visible (prayer cap, book, phone,
+       towel). Always unwrap, and validate it is a real Texture. */
+    var tex = texObj && (texObj.tex || texObj);
+    if (!tex || !tex.isTexture) return null;
     if (W.T.SRGBColorSpace) tex.colorSpace = W.T.SRGBColorSpace;
     return new W.T.MeshStandardMaterial({ map: tex, roughness: rough == null ? 0.8 : rough, metalness: 0 });
   } catch (e) { return null; }
@@ -7328,7 +7414,29 @@ if(typeof W!=="undefined"&&W&&W.anim){
 
 Object.assign(SPOTS,SPOTS_V9); W.spots=SPOTS;
 
+/* V9.3 belt-and-braces: no material may ever carry a non-Texture map
+   (wrapper object / undefined) into the renderer again. */
+function sanitizeMaterials(root){
+  if(!root||!root.traverse)return 0;
+  let fixed=0;
+  root.traverse(o=>{
+    const mats=Array.isArray(o.material)?o.material:(o.material?[o.material]:[]);
+    mats.forEach(m=>{
+      ["map","emissiveMap","roughnessMap","metalnessMap","normalMap","alphaMap"].forEach(k=>{
+        const v=m[k];
+        if(v&&!v.isTexture){ m[k]=(v.tex&&v.tex.isTexture)?v.tex:null; m.needsUpdate=true; fixed++; }
+      });
+    });
+  });
+  return fixed;
+}
+function hideWorldFallback(){
+  W.failed=false;
+  const f=$("world-fallback"); if(f)f.style.display="none";
+}
 function showWorldFallback(title,msg){
+  /* V9.3: never cover a world that is actively drawing. */
+  if(DBG.frames>0&&Date.now()-(DBG.lastRenderAt||0)<2500){ hideWorldFallback(); return; }
   W.failed=true;
   const l=$("world-loading"); if(l)l.style.display="none";
   const f=$("world-fallback"); if(f)f.style.display="grid";
@@ -7336,26 +7444,39 @@ function showWorldFallback(title,msg){
   if(msg&&$("world-fallback-msg"))$("world-fallback-msg").textContent=msg;
 }
 function hideWorldLoading(){ const l=$("world-loading"); if(l)l.style.display="none"; }
+let _initPromise=null;
 async function initWorld(){
+  /* V9.3 single-flight: overlapping/rapid calls share ONE init.
+     Rebuilding the world on every Retry click (new renderer + scene
+     each time) was the init loop in the debug log. */
+  if(_initPromise)return _initPromise;
+  if(W.ready&&DBG.frames>0){ hideWorldFallback(); return; }
+  _initPromise=initWorldInner();
+  try{ await _initPromise; }finally{ _initPromise=null; }
+}
+async function initWorldInner(){
   dbgStep("initWorld start");
-  /* watchdog: loading must resolve to scene or fallback, never hang blank */
+  const startFrames=DBG.frames;
+  /* watchdog: loading must resolve to scene or fallback, never hang blank.
+     It only ever SHOWS a card — it never re-initializes. */
   const watchdog=setTimeout(()=>{
-    if(!W.ready&&!W.failed)
+    if(!W.ready&&!W.failed&&DBG.frames===startFrames)
       showWorldFallback("His world is taking too long",
         "It didn't finish building in 10 seconds. Tap Retry — or open with ?debug=1 and screenshot the panel. His day, scores and thoughts are still real below.");
   },10000);
   /* render watchdog: init "succeeding" is not enough — a frame must draw */
-  setTimeout(()=>{
-    if(W.ready&&!DBG.frames&&!W.failed)
+  const renderWatchdog=setTimeout(()=>{
+    if(W.ready&&DBG.frames===startFrames&&!W.failed)
       showWorldFallback("His world built but isn't drawing",
         "No frame rendered in 4 seconds. Last error: "+(DBG.errors[DBG.errors.length-1]||"none recorded")+" — tap Retry, or ?debug=1 for the full log.");
   },4000);
+  const clearWatchdogs=()=>{clearTimeout(watchdog);clearTimeout(renderWatchdog);};
   let T;
   try{ T=await loadThree(); dbgStep("THREE loaded"); }
   catch(e){
-    clearTimeout(watchdog);
+    clearWatchdogs();
     showWorldFallback("His 3D world couldn't load",
-      "Open your Netlify link in Chrome. His day, scores and thoughts below are still real.");
+      "Open your GitHub Pages link in Chrome. His day, scores and thoughts below are still real.");
     return;
   }
   /* WebGL pre-check: visible fallback instead of blank brown */
@@ -7364,18 +7485,18 @@ async function initWorld(){
     const gl=probe.getContext("webgl2")||probe.getContext("webgl");
     if(!gl)throw new Error("no webgl"); DBG.webgl=true; dbgStep("WebGL context ok");
   }catch(e){
-    clearTimeout(watchdog);
+    clearWatchdogs();
     showWorldFallback("His world needs WebGL",
-      "This preview/browser blocked 3D graphics. Open your Netlify link in Chrome to see him living in 3D — his day, scores and thoughts below are still real.");
+      "This preview/browser blocked 3D graphics. Open your GitHub Pages link in Chrome to see him living in 3D — his day, scores and thoughts below are still real.");
     return;
   }
   W.T=T;
   let renderer;
   try{ renderer=new T.WebGLRenderer({canvas:cv,antialias:true}); }
   catch(e){
-    clearTimeout(watchdog);
+    clearWatchdogs();
     showWorldFallback("His world needs WebGL",
-      "3D graphics couldn't start here. Open your Netlify link in Chrome — his day, scores and thoughts below are still real.");
+      "3D graphics couldn't start here. Open your GitHub Pages link in Chrome — his day, scores and thoughts below are still real.");
     return;
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6)); /* V9.2 perf cap */
@@ -7464,13 +7585,14 @@ async function initWorld(){
   try{ const casters=new Set(); [W.hero,...Object.values(W.people)].forEach(pp=>pp.group.traverse(o=>casters.add(o)));
     if(W.cat)W.cat.group.traverse(o=>casters.add(o));
     scene.traverse(o=>{ if(o.isMesh&&o.castShadow&&!casters.has(o))o.castShadow=false; }); }catch(e){}
+  sanitizeMaterials(scene);
   W.ready=true;
-  clearTimeout(watchdog); hideWorldLoading();
+  clearWatchdogs(); hideWorldLoading(); hideWorldFallback();
   dbgStep("world ready env="+W.envName+" scene="+W.sceneName);
-  try{ W.renderer.render(W.scene,W.camera); DBG.frames++; DBG.lastRenderAt=Date.now(); dbgStep("first frame rendered"); }
-  catch(e){ dbgError(e,"first render"); showWorldFallback("His world couldn't draw",String(e&&e.message||e)+" — tap Retry, or ?debug=1."); }
+  try{ W.renderer.render(W.scene,W.camera); DBG.frames++; DBG.lastRenderAt=Date.now(); DBG.renderErrors=0; hideWorldFallback(); dbgStep("first frame rendered"); }
+  catch(e){ dbgError(e,"first render"); if(!DBG.frames)showWorldFallback("His world couldn't draw",String(e&&e.message||e)+" — tap Retry, or ?debug=1."); }
   }catch(e){
-    clearTimeout(watchdog);
+    clearWatchdogs();
     const msg=dbgError(e,"initWorld build");
     showWorldFallback("His world hit a build error",msg+" — tap Retry. If it repeats, open with ?debug=1 and screenshot the panel. His day and scores are still real below.");
   }
@@ -7528,15 +7650,23 @@ function stepWalk(dt){
 let swimState={phase:0,jumpT:-1,nextJump:6};
 function frame(ts){
   live.raf=requestAnimationFrame(frame);
-  try{ frameInner(ts); }
+  try{ frameInner(ts); DBG.frameErrors=0; DBG.renderErrors=0;
+       if(W.failed)hideWorldFallback(); }
   catch(e){
-    /* V9.2: a frame error must never silently blank the world again.
-       Record it, still try to draw the scene as-is, surface if persistent. */
+    /* A frame error must never silently blank the world. Record it,
+       still try to draw the scene as-is; only if RENDERING itself
+       keeps failing (nothing drawing) does the card appear. */
     dbgError(e,"frame");
     DBG.frameErrors=(DBG.frameErrors||0)+1;
-    try{ if(W.ready&&W.renderer){W.renderer.render(W.scene,W.camera);DBG.frames++;DBG.lastRenderAt=Date.now();} }catch(e2){}
-    if(DBG.frameErrors===30&&!W.failed)
-      showWorldFallback("His world keeps hitting an error",DBG.errors[DBG.errors.length-1]+" — tap Retry, or ?debug=1 for the log.");
+    let drew=false;
+    try{ if(W.ready&&W.renderer){sanitizeMaterials(W.scene);
+      W.renderer.render(W.scene,W.camera);DBG.frames++;DBG.lastRenderAt=Date.now();drew=true;} }catch(e2){ dbgError(e2,"frame render"); }
+    if(drew){ DBG.renderErrors=0; if(W.failed)hideWorldFallback(); }
+    else{
+      DBG.renderErrors=(DBG.renderErrors||0)+1;
+      if(DBG.renderErrors===30&&!W.failed)
+        showWorldFallback("His world keeps hitting an error",DBG.errors[DBG.errors.length-1]+" — tap Retry, or ?debug=1 for the log.");
+    }
   }
 }
 function frameInner(ts){
@@ -7551,7 +7681,9 @@ function frameInner(ts){
   if(si.scene!==W.sceneName||sub!==W.sub){
     const sceneChanged=si.scene!==W.sceneName;
     W.sceneName=si.scene; W.sub=sub;
-    if(sceneChanged){live.scene=si.scene;onSceneChange(si);}
+    if(sceneChanged){live.scene=si.scene;onSceneChange(si);
+      if(typeof renderCaption==="function")renderCaption();
+      if(typeof syncReplayBtn==="function")syncReplayBtn();}
     const plan=scenePlan(si.scene,now,sub);
     const spot=SPOTS[plan.spot];
     if(spot.env!==W.envName){setEnv(spot.env);placeHeroAt(plan.spot);}
@@ -7745,13 +7877,32 @@ function frameInner(ts){
   if(typeof positionSelfTalk==="function")positionSelfTalk();
   W.renderer.render(W.scene,W.camera);
   DBG.frames++; DBG.lastRenderAt=Date.now();
+  DBG.frameErrors=0; DBG.renderErrors=0;
+  if(W.failed)hideWorldFallback(); /* V9.3: drawing => not failed */
   if(ts-(DBG._fpsT||0)>1000){DBG.fps=DBG.frames-(DBG._fpsF||0);DBG._fpsT=ts;DBG._fpsF=DBG.frames;}
 }
 initWorld();
 /* fallback buttons */
 (function(){ const r=$("world-retry"),d=$("world-debug-btn");
-  if(r)r.addEventListener("click",()=>{ const f=$("world-fallback"); if(f)f.style.display="none";
-    const l=$("world-loading"); if(l)l.style.display="grid"; W.failed=false; W.ready=false; DBG.frames=0; DBG.frameErrors=0; initWorld(); });
+  let retryBusy=false;
+  if(r)r.addEventListener("click",async()=>{
+    if(retryBusy)return; retryBusy=true; r.disabled=true;
+    try{
+      hideWorldFallback(); DBG.frameErrors=0; DBG.renderErrors=0;
+      if(W.ready&&W.renderer&&W.scene){
+        /* World already built: just draw it again — never rebuild
+           (rebuilding leaked a renderer/scene per click: the loop). */
+        sanitizeMaterials(W.scene);
+        W.renderer.render(W.scene,W.camera);
+        DBG.frames++; DBG.lastRenderAt=Date.now(); hideWorldLoading();
+      }else{
+        const l=$("world-loading"); if(l)l.style.display="grid";
+        await initWorld();
+      }
+    }catch(e){ dbgError(e,"retry");
+      showWorldFallback("His world couldn't draw",String(e&&e.message||e)+" — tap Retry, or ?debug=1."); }
+    finally{ retryBusy=false; r.disabled=false; }
+  });
   if(d)d.addEventListener("click",()=>{DBG.forceShow=!DBG.forceShow;renderDebug();});
 })();
 
@@ -7880,10 +8031,19 @@ function captionFor(si){
     case "shuttle": return "Shuttle with a friend";
     case "run": return "Evening run";
     case "friends": return "Cousins, tea, laughter";
+    case "prayer": return "Prayer — quiet and grateful";
+    case "boxing": return "Boxing rounds — hands up";
+    case "feedCat": return "Feeding the cat";
+    case "eat": return "Eating with family";
     default: return activityAt(now).label;
   }
 }
-function renderCaption(){ $("caption").textContent=captionFor(currentSceneInfo()); }
+function renderCaption(){
+  const si=currentSceneInfo();
+  $("caption").textContent=(replayActive()&&live.replayLabel)
+    ? "↺ "+live.replayLabel+" · "+captionFor(si)
+    : captionFor(si);
+}
 
 /* ================================================================
    SELF-TALK — small speech bubble, his voice out loud.
