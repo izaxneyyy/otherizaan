@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Other Izan · V10.2</title>
+<title>The Other Izan · V10.3</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='30' fill='%23f3e9d2'/%3E%3Ccircle cx='39' cy='42' r='6' fill='%232a1a0e'/%3E%3Ccircle cx='61' cy='42' r='6' fill='%232a1a0e'/%3E%3Crect x='28' y='68' width='44' height='26' rx='12' fill='%23d97742'/%3E%3C/svg%3E">
 <style>
 /* ============ V9: ultimate parallel life, a living 3D figure, almost no text. ============ */
@@ -482,7 +482,7 @@ textarea{min-height:110px;resize:vertical}
     </div>
     <div class="row" style="margin-top:26px"><button class="btn danger small" id="reset-btn">Reset everything</button></div>
   </div>
-  <p class="note" style="text-align:center;margin-top:24px">The Other Izan · V10.2 — if you see V10.2 here, the new build loaded</p>
+  <p class="note" style="text-align:center;margin-top:24px">The Other Izan · V10.3 — if you see V10.3 here, the new build loaded</p>
 </section>
 </div>
 
@@ -523,7 +523,7 @@ const $ = id => document.getElementById(id);
 const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
 const round1 = n=>Math.round(n*10)/10;
 /* ===== V9.2 production diagnostics: never blank, always explain ===== */
-const APP_VERSION="V10.2";
+const APP_VERSION="V10.3";
 const DEBUG_ON=/[?&]debug=1/.test(location.search||"");
 const DBG={steps:[],errors:[],fps:0,frames:0,lastRenderAt:0,ai:"off",startedAt:Date.now()};
 function dbgStep(m){DBG.steps.push(((Date.now()-DBG.startedAt)/1000).toFixed(1)+"s "+m);if(DBG.steps.length>40)DBG.steps.shift();renderDebug();}
@@ -2427,11 +2427,34 @@ const THOUGHTS={
   cycle:["River air, legs burning a little. This is the reset button.","MTB, no phone, just the road and the river. Then back to work."],
   eat:["Eat properly. Fuel is part of the system.","Family at the table beats a screen at the table. Every time."]
 };
+/* V10.3 strict activity lock */
+function thoughtPoolFor(act,scene){
+  const def=ACTIVITY_DEFS[act]||ACTIVITY_DEFS[scene];
+  if(!def)return ["We move."];
+  const extra=(typeof THOUGHTS!=="undefined"&&THOUGHTS[act])||[];
+  return def.thoughts.concat(extra);
+}
+function lockedThought(now,act,scene){
+  const pool=thoughtPoolFor(act,scene);
+  const slot=Math.floor((now.getHours()*60+now.getMinutes())/25);
+  return pick(rng("mind:"+dateKey(now)+":"+slot+":"+(act||scene)),pool);
+}
+const THOUGHT_BLOCK={
+  family:/\b(page|quran|dial|cold call|workout|reps|chapter)\b/i,
+  eat:/\b(page|quran|dial|cold call|workout|reps|chapter)\b/i,
+  friends:/\b(page|quran|dial|cold call)\b/i,
+  quran:/\b(dial|cold call|mom's cooking|brothers are watching|family time)\b/i,
+  prayer:/\b(dial|cold call|mom's cooking|brothers are watching)\b/i,
+  calls:/\b(one page|quran|mom's cooking|brothers are watching)\b/i,
+  workout:/\b(one page|dial|cold call|mom's cooking)\b/i};
+function thoughtFitsScene(text,scene){
+  if(!text)return false;
+  const block=THOUGHT_BLOCK[scene];
+  return !block||!block.test(text);
+}
 function hisThought(now,act){ const a=currentActivity(now);
   if(!act||act===a.act)return a.thought;
-  const def=ACTIVITY_DEFS[act]; if(!def)return a.thought;
-  const slot=Math.floor((now.getHours()*60+now.getMinutes())/25);
-  return pick(rng("mind:"+dateKey(now)+":"+slot+":"+act),def.thoughts); }
+  return lockedThought(now,act,act); }
 
 /* ================================================================
    THE ROAST — generated locally from the actual category gaps.
@@ -3372,24 +3395,34 @@ function recordThought(text,kind){
   saveStore();
   if($("mind-panel").classList.contains("open"))renderPanel();
 }
-function shortThought(now,act){
-  const full=hisThought(now,act);
+function shortThought(now,act,scene){
+  const full=lockedThought(now,act,scene);
   const first=full.split(". ")[0].replace(/\.$/,"")+".";
   return first.length>92?first.slice(0,89).trim()+"…":first;
 }
 function updateThought(si,force){
   const now=new Date();
   const slot=Math.floor((now.getHours()*60+now.getMinutes())/25);
-  const key=si.scene+":"+slot+":"+dateKey(now);
+  const key=si.scene+":"+(si.act||si.scene)+":"+slot+":"+dateKey(now);
   if(!force&&key===live.thoughtKey)return;
   live.thoughtKey=key;
-  const el=$("thought"), line=shortThought(now,si.act);
+  const el=$("thought"), line=shortThought(now,si.act,si.scene);
+  const token=(live.thoughtToken=(live.thoughtToken||0)+1);
   el.style.opacity=0;
-  setTimeout(()=>{el.textContent=line;el.style.opacity=1;},force?60:320);
+  setTimeout(()=>{
+    if(token!==live.thoughtToken)return;
+    const cur=currentSceneInfo();
+    if(cur.scene!==si.scene||(cur.act||cur.scene)!==(si.act||si.scene))return;
+    el.textContent=line;el.style.opacity=1;
+  },force?60:320);
   recordThought(line,"thought");
   maybeQwenThought(si);
 }
-function onSceneChange(si){ updateThought(si,false); }
+function onSceneChange(si){
+  try{ selfTalkUntil=0; const st=$("selftalk"); if(st)st.classList.remove("show"); }catch(e){}
+  try{ if(window.__v102B&&window.__v102B.hidePopover)window.__v102B.hidePopover(); }catch(e){}
+  updateThought(si,true);
+}
 function spawnSparkles(){ if(window.__sparkleBurst)window.__sparkleBurst(); }
 function designToClient(){ return {x:live.headClient.x,y:live.headClient.y}; }
 
@@ -4389,6 +4422,15 @@ const SPOTS={
   prayer:{env:"home",x:-1.15,z:-3.05,ry:Math.PI},
   kitchen:{env:"home",x:-4.65,z:1.5,ry:-Math.PI/2},
   table:{env:"home",x:-2.6,z:2.95,ry:Math.PI},
+  tableFront:{env:"home",x:-2.72,z:.98,ry:-.34},
+  deskFront:{env:"home",x:3.62,z:-3.72,ry:-1.22},
+  boardFront:{env:"home",x:3.92,z:-3.42,ry:-.62},
+  prayerFront:{env:"home",x:-2.08,z:-3.22,ry:.92},
+  wardrobeFront:{env:"home",x:5.28,z:-2.88,ry:.38},
+  kitchenFront:{env:"home",x:-4.62,z:1.52,ry:-1.12},
+  sofaFront:{env:"home",x:1.62,z:2.30,ry:-.85},
+  bedRead:{env:"home",x:-4.28,z:-3.02,ry:.72},
+  sinkFront:{env:"bath",x:-1.58,z:-2.18,ry:.45},
   rug:{env:"home",x:-.4,z:-.5,ry:.25},
   bathSink:{env:"bath",x:-1.6,z:-2.25,ry:Math.PI},
   shower:{env:"bath",x:2.3,z:-2.85,ry:.3},
@@ -4403,31 +4445,31 @@ function scenePlan(scene,now,sub){
     case "sleep": return {spot:"bed",pose:"sleep",outfit:"sleep"};
     case "nap": return {spot:"bed",pose:"sleep",outfit:"sleep"};
     case "wake": return {spot:"bedSide",pose:"wake",outfit:"sleep"};
-    case "quran": return {spot:"prayer",pose:"quran",outfit:"prayer",cap:1,book:1};
-    case "wardrobe": return {spot:"wardrobe",pose:"wardrobe",
+    case "quran": return {spot:"prayerFront",pose:"quran",outfit:"prayer",cap:1,book:1};
+    case "wardrobe": return {spot:"wardrobeFront",pose:"wardrobe",
       outfit:friday?"formal":["formal","shirt","hoodie","maroon"][sub%4]};
-    case "mirror": return {spot:"wardrobe",pose:"mirror",outfit:"formal"};
-    case "bathroom": return {spot:"bathSink",pose:"brush",outfit:"towel",brush:1};
+    case "mirror": return {spot:"wardrobeFront",pose:"mirror",outfit:"formal"};
+    case "bathroom": return {spot:"sinkFront",pose:"brush",outfit:"towel",brush:1};
     case "shower": return {spot:"shower",pose:"shower",outfit:"towel"};
     case "workout": return {spot:"gym",pose:sub%4===0?"hang":(sub%4===1?"pushup":(sub%4===2?"curls":"boxing")),
       outfit:"athletic",db:sub%4===2};
-    case "family": return {spot:"table",pose:"family",
+    case "family": return {spot:"tableFront",pose:"family",
       outfit:(friday||now.getHours()>=17)?"formal":"shirt",family:1};
-    case "kitchen": return {spot:"kitchen",pose:"cook",outfit:"apron",pan:1,family:1};
-    case "school": return {spot:"desk",pose:"school",outfit:"school",book:1};
-    case "study": return {spot:"desk",pose:sub%2?"study":"sitDesk",outfit:"hoodie",
+    case "kitchen": return {spot:"kitchenFront",pose:"cook",outfit:"apron",pan:1,family:1};
+    case "school": return {spot:"deskFront",pose:"school",outfit:"school",book:1};
+    case "study": return {spot:"deskFront",pose:sub%2?"study":"sitDesk",outfit:"hoodie",
       earphones:1,book:sub%2};
-    case "calls": return {spot:"desk",pose:"calls",outfit:"formal",headphones:1,phone:1};
-    case "build": return {spot:"desk",pose:"sitDesk",outfit:"shirt",earphones:1};
-    case "whiteboard": return {spot:"desk",pose:"whiteboard",outfit:"shirt"};
+    case "calls": return {spot:"deskFront",pose:"calls",outfit:"formal",headphones:1,phone:1};
+    case "build": return {spot:"deskFront",pose:"sitDesk",outfit:"shirt",earphones:1};
+    case "whiteboard": return {spot:"boardFront",pose:"whiteboard",outfit:"shirt"};
     case "content": return {spot:"rug",pose:"content",outfit:"formal"};
-    case "reading": return {spot:"bed",pose:"reading",outfit:"sleep",book:1,bedSit:1};
-    case "tea": return {spot:"sofa",pose:"tea",outfit:"hoodie",cup:1};
-    case "prayer": return {spot:"prayer",pose:"prayer",outfit:"prayer",cap:1};
+    case "reading": return {spot:"bedRead",pose:"reading",outfit:"sleep",book:1,bedSit:1};
+    case "tea": return {spot:"sofaFront",pose:"tea",outfit:"hoodie",cup:1};
+    case "prayer": return {spot:"prayerFront",pose:"prayer",outfit:"prayer",cap:1};
     case "boxing": return {spot:"gym",pose:"boxing",outfit:"athletic"};
     case "feedCat": return {spot:"catBowl",pose:"feedCat",outfit:"hoodie"};
-    case "eat": return {spot:"table",pose:"eat",outfit:now.getHours()>=17?"formal":"shirt",family:1};
-    case "help": return {spot:"kitchen",pose:"help",outfit:"apron",family:1};
+    case "eat": return {spot:"tableFront",pose:"eat",outfit:now.getHours()>=17?"formal":"shirt",family:1};
+    case "help": return {spot:"kitchenFront",pose:"help",outfit:"apron",family:1};
     case "garden": return {spot:"garden",pose:"water",outfit:"hoodie",can:1};
     case "river": return {spot:"riverSwim",pose:"swim",outfit:"swim",goggles:1,oldman:1};
     case "cycle": return {spot:"forest",pose:"cycle",outfit:"athletic",helmet:1};
@@ -4464,10 +4506,16 @@ function applyPlan(plan){
   if(fam){
     const env=SPOTS[plan.spot].env;
     if(env==="home"){
-      placePerson(W.people.mom,-3.55,1.85,Math.PI/2,"family");
-      placePerson(W.people.bro1,-1.7,1.75,-Math.PI/2,"family");
-      placePerson(W.people.bro2,-2.55,1.0,0,"family");
-      if(plan.spot==="kitchen")placePerson(W.people.mom,-5.0,.4,-Math.PI/2,"cook");
+      if(plan.spot==="tableFront"){ /* hero north chair, 3/4 to camera */
+        placePerson(W.people.mom,-4.05,2.05,Math.PI/2,"family");
+        placePerson(W.people.bro1,-1.78,2.12,-Math.PI/2,"family");
+        placePerson(W.people.bro2,-3.38,3.08,2.78,"family");
+      }else{
+        placePerson(W.people.mom,-3.55,1.85,Math.PI/2,"family");
+        placePerson(W.people.bro1,-1.7,1.75,-Math.PI/2,"family");
+        placePerson(W.people.bro2,-2.55,1.0,0,"family");
+      }
+      if(plan.spot==="kitchen"||plan.spot==="kitchenFront")placePerson(W.people.mom,-5.0,.4,-Math.PI/2,"cook");
     }else{
       placePerson(W.people.mom,-2.2,-1.2,.7,"idle");
       placePerson(W.people.bro1,1.4,-1.4,-.6,"idle");
@@ -4477,6 +4525,15 @@ function applyPlan(plan){
   if(fr)placePerson(W.people.friend,1.15,-1.7,-2.6,
     W.sceneName==="shuttle"?"shuttle":"idle");
   if(old)placePerson(W.people.oldman,4.35,.35,-.7,"idle");
+  if(W.anim&&W.anim.chairDeskMesh){
+    if(plan.spot==="deskFront"){
+      W.anim.chairDeskMesh.position.set(SPOTS.deskFront.x,0,SPOTS.deskFront.z);
+      W.anim.chairDeskMesh.rotation.y=SPOTS.deskFront.ry+.12;
+    }else{
+      W.anim.chairDeskMesh.position.set(2.55,0,-3.02);
+      W.anim.chairDeskMesh.rotation.y=Math.PI+.12;
+    }
+  }
 }
 function placePerson(p,x,z,ry,pose){
   p.group.position.set(x,0,z); p.group.rotation.y=ry;
@@ -6302,6 +6359,15 @@ const SPOTS_V9 = {
   kitchen:   {env:"home",   x:-4.72, z: 1.55, ry:-Math.PI/2},
   stove:     {env:"home",   x:-4.72, z: 2.38, ry:-Math.PI/2},
   table:     {env:"home",   x:-2.90, z: 3.18, ry: Math.PI},
+  tableFront:{env:"home",x:-2.72,z:.98,ry:-.34},
+  deskFront:{env:"home",x:3.62,z:-3.72,ry:-1.22},
+  boardFront:{env:"home",x:3.92,z:-3.42,ry:-.62},
+  prayerFront:{env:"home",x:-2.08,z:-3.22,ry:.92},
+  wardrobeFront:{env:"home",x:5.28,z:-2.88,ry:.38},
+  kitchenFront:{env:"home",x:-4.62,z:1.52,ry:-1.12},
+  sofaFront:{env:"home",x:1.62,z:2.30,ry:-.85},
+  bedRead:{env:"home",x:-4.28,z:-3.02,ry:.72},
+  sinkFront:{env:"bath",x:-1.58,z:-2.18,ry:.45},
   sofa:      {env:"home",   x: 1.20, z: 2.28, ry: Math.PI},
   door:      {env:"home",   x:-5.70, z:-1.40, ry:-Math.PI/2},
   catBowl:   {env:"home",   x:-4.42, z: 3.28, ry:-0.75},
@@ -9534,8 +9600,7 @@ function frameInner(ts){
     const yTarget=(pose==="sleep"||pose==="nap")?.40:
       (plan.bedSit||si.scene==="reading")?.16:0;
     hp.y=damp(hp.y,yTarget,8,dt);
-    if(si.scene!=="wardrobe"&&si.scene!=="mirror")
-      W.hero.group.rotation.y=angLerp(W.hero.group.rotation.y,
+    W.hero.group.rotation.y=angLerp(W.hero.group.rotation.y,
         SPOTS[plan.spot].ry,dt*4);
   }
   W.spotRy=SPOTS[plan.spot].ry;
@@ -9891,11 +9956,11 @@ function frameInner(ts){
       { y:  0.490, rx: 0.198, rz: 0.108, bulge: 0.006 },
       { y:  0.530, rx: 0.165, rz: 0.095 },
       { y:  0.560, rx: 0.085, rz: 0.070 }
-    ], 34, 0.72, true, true), torso, 0, 0, 0);
+    ], 38, 0.82, true, true), torso, 0, 0, 0);
     [-1, 1].forEach(function (s) { // pec masses merged into chest
       var pec = mesh(hips, ellipsoidGeo(0.085, 0.066, 0.046, 0.8), torso, s * 0.082, 0.425, 0.070);
       pec.rotation.z = -s * 0.10;
-      var d = mesh(hips, ellipsoidGeo(0.078, 0.096, 0.078, 0.85), torso, s * 0.232, 0.465, 0);
+      var d = mesh(hips, ellipsoidGeo(0.072, 0.090, 0.072, 0.98), torso, s * 0.228, 0.462, 0);
       reg[s < 0 ? 'deltoidL' : 'deltoidR'] = d; // setOutfit swaps material
     });
 
@@ -10008,21 +10073,29 @@ function frameInner(ts){
       { y: 0.490, rx: 0.207, rz: 0.113, gap: 0.72 },
       { y: 0.545, rx: 0.152, rz: 0.093, gap: 0.85 }
     ];
-    mesh(reg.vest, profileGeo(vestRings, 40, 0.72, false, false), reg.vestMat, 0, 0, 0);
+    mesh(reg.vest, profileGeo(vestRings, 44, 0.82, false, false), reg.vestMat, 0, 0, 0);
     [-1, 1].forEach(function (s) { // piped V edges + armhole trim
       var edge = vestRings.map(function (r) {
         var th = Math.PI / 2 + s * r.gap;
-        return [r.rx * Math.sign(Math.cos(th)) * Math.pow(Math.abs(Math.cos(th)), 0.72),
+        return [r.rx * Math.sign(Math.cos(th)) * Math.pow(Math.abs(Math.cos(th)), 0.82),
                 r.y,
-                r.rz * Math.sign(Math.sin(th)) * Math.pow(Math.abs(Math.sin(th)), 0.72) + 0.004];
+                r.rz * Math.sign(Math.sin(th)) * Math.pow(Math.abs(Math.sin(th)), 0.82) + 0.004];
       });
       mesh(reg.vest, sweptGeo(edge, edge.map(function () { return [0.0075, 0.0075]; }), 8),
         reg.vestMat, 0, 0, 0);
-      var armhole = _v9Torus(reg.vest, 0.084, 0.010, reg.vestMat, s * 0.214, 0.468, 0);
+      var armhole = _v9Torus(reg.vest, 0.078, 0.009, reg.vestMat, s * 0.210, 0.468, 0);
       armhole.rotation.y = Math.PI / 2;
     });
     for (var vb = 0; vb < 3; vb++)
       _v9Sph(reg.vest, 0.0095, reg.darkMat, 0.058, 0.300 - vb * 0.088, 0.104, 1, 1, 0.55);
+    mesh(reg.vest, sweptGeo(
+      [[0, 0.045, -0.112], [0, 0.280, -0.108], [0, 0.490, -0.114]],
+      [[0.006, 0.006], [0.006, 0.006], [0.006, 0.006]], 8), reg.darkMat, 0, 0, 0);
+    mesh(reg.vest, sweptGeo(
+      [[-0.170, 0.455, -0.062], [-0.080, 0.478, -0.100], [0, 0.486, -0.112],
+       [0.080, 0.478, -0.100], [0.170, 0.455, -0.062]],
+      [[0.007, 0.007], [0.007, 0.007], [0.007, 0.007], [0.007, 0.007], [0.007, 0.007]], 8),
+      reg.darkMat, 0, 0, 0);
     var vestHem = _v9Torus(reg.vest, 0.132, 0.014, reg.vestMat, 0, 0.045, 0);
     vestHem.rotation.x = Math.PI / 2; vestHem.scale.set(1.16, 0.78, 1);
     reg.vest.visible = false;
@@ -10164,14 +10237,14 @@ function frameInner(ts){
 
   // Varying-radius limb tube, geometry centred on origin so the
   // setOutfit scale/position contract for sleeves/thighCloth holds.
-  function limbGeo(len, rTop, rMid, rBot, czMid) {
+  function limbGeo(len, rTop, rMid, rBot, czMid, exp) {
     return profileGeo([
       { y: -len / 2, rx: rBot, rz: rBot * 0.92 },
       { y: -len * 0.28, rx: lerp(rMid, rBot, 0.45), rz: lerp(rMid, rBot, 0.45) * 0.94, cz: (czMid || 0) * 0.6 },
       { y: -len * 0.05, rx: rMid, rz: rMid * 0.95, cz: czMid || 0 },
       { y: len * 0.22, rx: lerp(rTop, rMid, 0.4), rz: lerp(rTop, rMid, 0.4) * 0.96, cz: (czMid || 0) * 0.5 },
       { y: len / 2, rx: rTop, rz: rTop * 0.94 }
-    ], 26, 0.86, true, true);
+    ], exp && exp >= 0.98 ? 36 : 26, exp || 0.86, true, true);
   }
 
   function buildHeroArm(p, side) {
@@ -10179,20 +10252,21 @@ function frameInner(ts){
     var arm = group(p.hips, side * 0.238, 0.468, 0); // shoulder pivot (unchanged)
     arm.group = arm; arm.side = side;
 
-    mesh(arm, limbGeo(0.300, 0.070, 0.066, 0.045, 0.010), mats.skin, 0, -0.140, 0); // bicep
-    var sleeve = mesh(arm, limbGeo(0.310, 0.080, 0.074, 0.058, 0.008), fabric(mats.torso), 0, -0.118, 0);
-    var sleeveCuff = _v9Torus(arm, 0.060, 0.013, mats.torso, 0, -0.225, 0);
+    mesh(arm, limbGeo(0.320, 0.064, 0.060, 0.042, 0.008, 1.0), mats.skin, 0, -0.145, 0); // bicep
+    var sleeve = mesh(arm, limbGeo(0.370, 0.073, 0.067, 0.051, 0.006, 1.0), fabric(mats.torso), 0, -0.150, 0); // covers elbow
+    var sleeveCuff = _v9Torus(arm, 0.052, 0.010, mats.torso, 0, -0.318, 0);
     sleeveCuff.rotation.x = Math.PI / 2;
 
     var elbow = group(arm, 0, -0.290, 0);
-    mesh(elbow, ellipsoidGeo(0.048, 0.050, 0.048, 0.88), mats.skin, 0, 0, 0);
-    mesh(elbow, limbGeo(0.260, 0.056, 0.058, 0.034, 0.008), mats.skin, 0, -0.120, 0); // forearm mass
-    var longSleeve = mesh(elbow, limbGeo(0.270, 0.064, 0.062, 0.042, 0.006), mats.torso, 0, -0.112, 0);
-    var cuff = _v9Torus(elbow, 0.046, 0.012, mats.torso, 0, -0.222, 0);
+    mesh(elbow, ellipsoidGeo(0.050, 0.054, 0.050, 1.0), fabric(mats.torso), 0, 0, 0); // shirt-covered elbow
+    mesh(elbow, limbGeo(0.280, 0.052, 0.054, 0.033, 0.006, 1.0), mats.skin, 0, -0.125, 0); // forearm mass
+    var longSleeve = mesh(elbow, limbGeo(0.300, 0.059, 0.056, 0.040, 0.005, 1.0), fabric(mats.torso), 0, -0.122, 0);
+    var cuff = _v9Torus(elbow, 0.042, 0.010, mats.torso, 0, -0.252, 0);
     cuff.rotation.x = Math.PI / 2;
-    var cuffButton = _v9Sph(elbow, 0.006, reg.darkMat, side * 0.028, -0.222, 0.034, 1, 1, 0.6);
-    var foldLine = _v9Box(elbow, 0.005, 0.15, 0.005, reg.foldMat, side * 0.040, -0.11, 0.028);
-    foldLine.rotation.z = side * 0.08;
+    var cuffButton = _v9Sph(elbow, 0.006, reg.darkMat, side * 0.026, -0.252, 0.032, 1, 1, 0.6);
+    var foldLine = mesh(elbow, sweptGeo(
+      [[side * 0.038, -0.02, 0.026], [side * 0.042, -0.12, 0.030], [side * 0.034, -0.22, 0.026]],
+      [[0.0035, 0.0035], [0.0035, 0.0035], [0.0035, 0.0035]], 8), reg.foldMat, 0, 0, 0);
 
     // pale elegant hand, long tapered fingers (setFingerCurl contract)
     var hand = group(elbow, 0, -0.262, 0);
@@ -10303,9 +10377,10 @@ function frameInner(ts){
      (dollhouse stage; old camera sat at z=11.4). Clamp keeps the
      camera off the side/back walls and under the ceiling.
      ================================================================ */
-  var PULLBACK = { family: 1, eat: 1, kitchen: 1, help: 1, friends: 1,
-    football: 1, shuttle: 1, river: 1, cycle: 1, run: 1, garden: 1,
-    workout: 1, boxing: 1, content: 1 };
+  var PULLBACK = { family: 1.22, eat: 1.22, kitchen: 1.15, help: 1.15,
+    friends: 1.3, football: 1.45, shuttle: 1.45, river: 1.45,
+    cycle: 1.45, run: 1.45, garden: 1.3, workout: 1.25,
+    boxing: 1.25, content: 1.15 };
   var CLOSE_SCENE = { quran: 1, prayer: 1, calls: 1, mirror: 1,
     wardrobe: 1, reading: 1, tea: 1 };
 
@@ -10315,16 +10390,21 @@ function frameInner(ts){
     var env = o.env || 'home', scene = o.scene || '', mode = o.mode || 'close';
     var aspect = o.aspect || 1.6, parX = clamp(o.parX || 0, -1, 1), parY = clamp(o.parY || 0, -1, 1);
     var close = mode !== 'wide';
-    var dist = close ? 3.35 : 6.4;
-    if (aspect < 0.75) dist *= 1.28; else if (aspect < 1.1) dist *= 1.12; // phone
-    if (close && PULLBACK[scene]) dist *= 1.5;      // family/river/forest pull back
-    if (close && CLOSE_SCENE[scene]) dist *= 0.94;
+    var dist = close ? 2.55 : 6.4; // V10.3 Close = upper body
+    if (aspect < 0.75) dist *= 1.28; else if (aspect < 1.1) dist *= 1.12;
+    if (close && PULLBACK[scene]) dist *= PULLBACK[scene];
+    if (close && CLOSE_SCENE[scene]) dist *= 0.90;
     if (env === 'river' || env === 'forest') dist *= 1.18;
     if (env === 'bath') dist *= 0.92;
-    var targetY = close ? 1.32 : 1.05, camY = close ? 1.78 : 2.55;
+    var targetY = close ? 1.34 : 1.05, camY = close ? 1.72 : 2.55;
+    if (close && /^(family|eat|tea|quran|prayer|reading)$/.test(scene)) {
+      targetY = 1.14; camY = 1.54;
+    } else if (close && /^(calls|build|study|school)$/.test(scene)) {
+      targetY = 1.22; camY = 1.62;
+    }
     if (scene === 'sleep' || scene === 'nap') { dist = Math.max(dist, 3.9); targetY = 0.78; camY = 2.05; }
     var hx = hero.x || 0, hz = hero.z || 0, ry = hero.ry || 0;
-    var camX = hx * 0.72 + Math.sin(ry) * 0.38 + parX * 0.50; // follow + slight orbit
+    var camX = hx * (close ? 0.90 : 0.72) + Math.sin(ry) * (close ? 0.20 : 0.38) + parX * 0.50;
     var pos = [camX, camY - parY * 0.25, hz + dist];
     var look = [hx + parX * 0.14, targetY + (hero.y || 0), hz];
     var bounds = (env === 'home' || env === 'bath')
@@ -10798,7 +10878,13 @@ const SELF_TALK={
   wake:["Bismillah. New day.","Up. No snooze debate."],
   bathroom:["Fresh face, fresh day."],
   shower:["Reset complete."],
-  nap:["Twenty minutes. Then war."]
+  nap:["Twenty minutes. Then war."],
+  eat:["Mom's cooking > everything.","Phone away. Food, family, present."],
+  prayer:["Slow down. Be present. Then move.","Alhamdulillah."],
+  prep:["Follow-ups are where the money hides.","Build the list. Then dial it."],
+  client:["Ship it clean.","Make it undeniable."],
+  boxing:["Guard up. Breathe. Move."],
+  feedCat:["Everyone in this house gets fed."]
 };
 let selfTalkUntil=0,nextSelfTalk=Date.now()+14000;
 function positionSelfTalk(){
@@ -10809,7 +10895,9 @@ function positionSelfTalk(){
   el.style.left=clamp(pt.x,10,Math.max(10,window.innerWidth-w-10))+"px";
   el.style.top=clamp(pt.y,84,Math.max(84,window.innerHeight-300))+"px";
 }
-function saySelfTalk(line){
+function saySelfTalk(line,sceneAtAsk){
+  if(sceneAtAsk&&currentSceneInfo().scene!==sceneAtAsk)return;
+  if(!thoughtFitsScene(line,currentSceneInfo().scene))return;
   recordThought(line,"selftalk");
   const el=$("selftalk"); el.textContent=line;
   selfTalkUntil=Date.now()+4200; el.classList.add("show"); positionSelfTalk();
@@ -10818,9 +10906,9 @@ function maybeSelfTalk(){
   if(currentScreen!=="today"||Date.now()<nextSelfTalk)return;
   nextSelfTalk=Date.now()+32000+Math.random()*42000;
   const si=currentSceneInfo();
-  const pool=SELF_TALK[si.scene]||((typeof ACTIVITY_DEFS!=="undefined"&&ACTIVITY_DEFS[si.scene])
-    ?ACTIVITY_DEFS[si.scene].thoughts:["We move."]);
-  saySelfTalk(pool[Math.floor(Math.random()*pool.length)]);
+  const pool=SELF_TALK[si.act]||SELF_TALK[si.scene]||
+    thoughtPoolFor(si.act,si.scene);
+  saySelfTalk(pool[Math.floor(Math.random()*pool.length)],si.scene);
   qwenSelfTalk(si);   /* fresh line replaces the template if Qwen is awake */
 }
 
@@ -11134,22 +11222,28 @@ async function maybeQwenThought(si){
   if(Date.now()-qwen.lastThoughtAt<90000)return;
   qwen.lastThoughtAt=Date.now();
   const el=$("thought"); el.classList.add("thinking");
-  const sceneAtAsk=si.scene;
+  const sceneAtAsk=si.scene, actAtAsk=si.act||si.scene,
+        replayAtAsk=!!si.replay;
   const text=await qwenAsk("thought",
     QWEN_PERSONA+" Write ONE inner thought about ONLY what you are doing right now ("+sceneAtAsk+"), first person, present tense, max 18 words. Do not mention any other activity. Human, specific, no hashtags, no quotes.",
     qwenState(si),40,.85,45000);
   el.classList.remove("thinking");
-  /* stale-thought guard: never land a Quran thought on family time */
-  if(text&&currentSceneInfo().scene===sceneAtAsk){recordThought(text,"thought");
+  const cur=currentSceneInfo();
+  if(text&&cur.scene===sceneAtAsk&&(cur.act||cur.scene)===actAtAsk&&
+     !!cur.replay===replayAtAsk&&thoughtFitsScene(text,sceneAtAsk)){
+    live.thoughtToken=(live.thoughtToken||0)+1;
+    recordThought(text,"thought");
     if(currentScreen==="today")el.textContent=text;}
 }
 async function qwenSelfTalk(si){
   if(qwen.status!=="ready"||Math.random()<.45)return;
-  const sceneAtAsk=si.scene;
+  const sceneAtAsk=si.scene, actAtAsk=si.act||si.scene;
   const text=await qwenAsk("thought",
     QWEN_PERSONA+" Write ONE short line you mutter out loud about ONLY what you are doing right now ("+sceneAtAsk+"), max 9 words. No quotes.",
     qwenState(si),28,.9,40000);
-  if(text&&currentSceneInfo().scene===sceneAtAsk)saySelfTalk(text);
+  const cur=currentSceneInfo();
+  if(text&&cur.scene===sceneAtAsk&&(cur.act||cur.scene)===actAtAsk&&
+     thoughtFitsScene(text,sceneAtAsk))saySelfTalk(text,sceneAtAsk);
 }
 async function qwenCoach(prompt,maxTokens){
   if(qwen.status!=="ready")return null;
@@ -11979,6 +12073,22 @@ $("reset-btn").addEventListener("click",()=>{
       case "hero": {
         out.title = "Other Izan";
         out.headline = s.thought || "Locked in. One thing at a time.";
+        var guard = {
+          family: /\b(page|quran|dial|cold call)\b/i,
+          eat: /\b(page|quran|dial|cold call)\b/i,
+          quran: /\b(dial|cold call|mom's cooking|brothers are watching)\b/i,
+          prayer: /\b(dial|cold call|mom's cooking)\b/i,
+          calls: /\b(one page|quran|mom's cooking)\b/i
+        }[s.scene];
+        if (guard && guard.test(out.headline)) {
+          out.headline = {
+            family: "Brothers are watching. Move right.",
+            eat: "Phone away. Food, family, present.",
+            quran: "Again. Slowly. It'll stay.",
+            prayer: "Slow down. Be present. Then move.",
+            calls: "One more dial."
+          }[s.scene] || "Locked in. One thing at a time.";
+        }
         if (s.label) out.lines.push("Right now: " + s.label.toLowerCase());
         if (s.eraDay) out.lines.push("Day " + s.eraDay + " · earned, not wished");
         out.voiceLine = out.headline;
@@ -12145,8 +12255,15 @@ $("reset-btn").addEventListener("click",()=>{
       }
     } catch (e) {}
     try {
-      if (typeof currentSceneInfo === "function")
-        stats.scene = currentSceneInfo().scene || stats.scene;
+      if (typeof currentSceneInfo === "function") {
+        var si = currentSceneInfo();
+        stats.scene = si.scene || stats.scene;
+        if (typeof lockedThought === "function")
+          stats.thought = lockedThought(now, si.act || si.scene, si.scene);
+        if (typeof ACTIVITY_DEFS !== "undefined" && ACTIVITY_DEFS[si.act || si.scene])
+          stats.label = ACTIVITY_DEFS[si.act || si.scene].label;
+        if (typeof captionFor === "function") stats.caption = captionFor(si);
+      }
     } catch (e) {}
     try {
       if (typeof W !== "undefined" && W.hero) stats.outfit = W.hero.outfit;
@@ -12391,7 +12508,7 @@ $("reset-btn").addEventListener("click",()=>{
       test.addEventListener("click", function () {
         if (voiceMuted()) setVoiceMuted(false);
         var stats = collectTapStats();
-        speakLine(stats.thought || "One page. One call. One day at a time.");
+        speakLine(stats.thought || "We move.");
       });
     }
     syncVoiceUI();
@@ -12512,9 +12629,8 @@ try{
   const last=+localStorage.getItem("other-izan-last-visit")||0;
   if(last&&Date.now()-last>3*3600*1000){
     const sim=simulateDay(new Date());
-    setTimeout(()=>{const el=$("thought");
-      el.textContent="While you were gone: "+sim.completed.calls+" calls done ("+sim.plan.calls+" planned), "+
-        sim.stats.quranNew+" page memorized. I kept going.";},900);
+    recordThought("While you were gone: "+sim.completed.calls+" calls done ("+sim.plan.calls+" planned), "+
+      sim.stats.quranNew+" page memorized. I kept going.","thought");
   }
   localStorage.setItem("other-izan-last-visit",String(Date.now()));
 }catch(e){}
