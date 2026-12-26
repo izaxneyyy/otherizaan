@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Other Izan · V10.1</title>
+<title>The Other Izan · V10.2</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='30' fill='%23f3e9d2'/%3E%3Ccircle cx='39' cy='42' r='6' fill='%232a1a0e'/%3E%3Ccircle cx='61' cy='42' r='6' fill='%232a1a0e'/%3E%3Crect x='28' y='68' width='44' height='26' rx='12' fill='%23d97742'/%3E%3C/svg%3E">
 <style>
 /* ============ V9: ultimate parallel life, a living 3D figure, almost no text. ============ */
@@ -295,6 +295,20 @@ textarea{min-height:110px;resize:vertical}
 .field input[type=text]{width:100%}
 
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+/* V10.2 B: tap popover + camera toggle + voice switch */
+#tap-pop{position:absolute;z-index:7;width:min(320px,86vw);background:rgba(36,24,15,.92);backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15);border:1px solid rgba(255,214,170,.28);border-radius:22px;padding:16px 18px 15px;color:#f7ecd9;box-shadow:0 24px 60px rgba(30,14,2,.6);animation:tapPop .28s cubic-bezier(.22,1.15,.36,1)}
+#tap-pop[hidden]{display:none}
+@keyframes tapPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.tap-pop-eyebrow{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--mustard);font-weight:750;margin-bottom:6px}
+.tap-pop-head{font-size:17px;font-weight:720;line-height:1.35;color:#fff3df}
+.tap-pop-line{font-size:13.5px;color:#e6d3b8;margin-top:6px;line-height:1.45}
+.tap-pop-close{position:absolute;top:8px;right:12px;font-size:20px;line-height:1;color:var(--mut);padding:6px;background:none;border:0}
+.tap-pop-voice{margin-top:13px;background:var(--terra);color:#fff6ea;border:0;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700}
+#cam-toggle{position:absolute;right:18px;z-index:4;bottom:calc(272px + env(safe-area-inset-bottom));height:44px;padding:0 16px;border-radius:999px;background:rgba(38,24,14,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,226,190,.22);font-size:13px;font-weight:700;color:#fdf0da;display:flex;align-items:center;gap:7px}
+#cam-toggle.cam-close{background:rgba(168,67,47,.78);border-color:rgba(255,214,170,.45)}
+#v102-cam-toggle{display:none!important}
+#voice-toggle.on{background:rgba(217,119,66,.2);border-color:var(--terra2);color:#f0a56e}
 </style>
 </head>
 <body>
@@ -468,7 +482,7 @@ textarea{min-height:110px;resize:vertical}
     </div>
     <div class="row" style="margin-top:26px"><button class="btn danger small" id="reset-btn">Reset everything</button></div>
   </div>
-  <p class="note" style="text-align:center;margin-top:24px">The Other Izan · V10.1 — if you see V10.1 here, the new build loaded</p>
+  <p class="note" style="text-align:center;margin-top:24px">The Other Izan · V10.2 — if you see V10.2 here, the new build loaded</p>
 </section>
 </div>
 
@@ -509,7 +523,7 @@ const $ = id => document.getElementById(id);
 const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
 const round1 = n=>Math.round(n*10)/10;
 /* ===== V9.2 production diagnostics: never blank, always explain ===== */
-const APP_VERSION="V10.1";
+const APP_VERSION="V10.2";
 const DEBUG_ON=/[?&]debug=1/.test(location.search||"");
 const DBG={steps:[],errors:[],fps:0,frames:0,lastRenderAt:0,ai:"off",startedAt:Date.now()};
 function dbgStep(m){DBG.steps.push(((Date.now()-DBG.startedAt)/1000).toFixed(1)+"s "+m);if(DBG.steps.length>40)DBG.steps.shift();renderDebug();}
@@ -1364,7 +1378,7 @@ function currentActivity(now){
     meaningful:def.meaningful.slice(),info:sim.info,
     stats:sim.completed,completed:sim.completed,plan:sim.plan,sim:sim};
 }
-/* Completed BUSINESS EXECUTION only (V10.1): calls, conversations,
+/* Completed BUSINESS EXECUTION only (V10.2): calls, conversations,
    meetings, proposals, client work, content, follow-ups, research/
    outreach. Fajr/Quran/training/family/study/learning live in
    Compare/Life — never in this bookmark. Planned never appears. */
@@ -3428,7 +3442,7 @@ function syncReplayBtn(){
   b.setAttribute("aria-label",on?"Back to now — live scene":"Replay a moment from his day");
   b.title=on?"Back to now":"Replay a moment from his day";
 }
-/* V10.1: snap hero to a scene instantly (used under the rewind
+/* V10.2: snap hero to a scene instantly (used under the rewind
    overlay) so label/caption never show while he is still walking
    across the room from the previous scene. */
 function snapHeroToScene(scene){
@@ -3495,21 +3509,6 @@ $("shuffle-btn").addEventListener("click",()=>{
   requestAnimationFrame(step);
 });
 setInterval(()=>{ if(live.preview&&!replayActive())endReplay(true); syncReplayBtn(); },1000);
-cv.addEventListener("pointerdown",e=>{
-  if(!W.ready)return;
-  const T=W.T, r=cv.getBoundingClientRect();
-  const nd=new T.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
-  const ray=new T.Raycaster(); ray.setFromCamera(nd,W.camera);
-  const hit=ray.intersectObject(W.hero.group,true);
-  if(hit.length){
-    const si=currentSceneInfo();
-    const locked=["calls","build","quran","study","school"].includes(si.scene);
-    live.reaction=1.7; live.reactionKind=locked?"glare":"wave";
-    if(locked)toast("He's locked in. Respect the grind.");
-    else spawnSparkles();
-    updateThought(si,true);
-  }
-});
 
 const THREE_URLS=[
  "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -9642,6 +9641,8 @@ function frameInner(ts){
   applyLighting(now,si.scene);
   live.parX=damp(live.parX,live.parTX,3.5,dt);
   live.parY=damp(live.parY,live.parTY,3.5,dt);
+  if(window.V102&&V102.updateCamera(dt,si.scene)){}
+  else{
   const ct=W.camTarget||[0,4.3,11.4,0,1.25,-1.4];
   const dolly=(si.scene==="calls"||si.scene==="quran"||si.scene==="sleep")?.9:1;
   W.dolly=damp(W.dolly,dolly,1.6,dt);
@@ -9649,6 +9650,7 @@ function frameInner(ts){
   W.camera.position.y=damp(W.camera.position.y,ct[1]-live.parY*.4,2.6,dt);
   W.camera.position.z=damp(W.camera.position.z,ct[2]*W.dolly,2.6,dt);
   W.camera.lookAt(ct[3]+live.parX*.35,ct[4],ct[5]);
+  }
   /* project head for self-talk bubble */
   const headWorld=new W.T.Vector3();
   W.hero.headG.getWorldPosition(headWorld);
@@ -9664,6 +9666,977 @@ function frameInner(ts){
   if(W.failed)hideWorldFallback(); /* V9.3: drawing => not failed */
   if(ts-(DBG._fpsT||0)>1000){DBG.fps=DBG.frames-(DBG._fpsF||0);DBG._fpsT=ts;DBG._fpsF=DBG.frames;}
 }
+/* ===== V10.2 PATCH A: sculpted body + follow camera + ceiling light ===== */
+/* ================================================================
+   THE OTHER IZAN V10.2 — PATCH A (workstream A)
+   1) Model-grade hero body: CUSTOM SCULPTED BufferGeometry.
+      Route taken (honest): no GLB. A legal rigged GLB was not
+      obtainable offline with a verifiable CC0 licence, and even
+      then its skeleton/wardrobe would not map onto the existing
+      posePerson/setOutfit rig without replacing both. Instead the
+      hero is rebuilt from lathe-profile / varying-radius tube /
+      swept-lock geometry that keeps every existing pivot, group,
+      attach/prop anchor and reg field. Companions are untouched.
+      Any failure in the custom builders falls back to the
+      original V10.1 builders (try/catch + child cleanup).
+   2) Closer follow camera (pure framing math + damped update,
+      wide/close toggle button + double-tap/double-click + "c").
+   3) Dim warm ceiling pendants (dining / living / kitchen) with
+      a pure (hour, scene) -> light-state function and smooth
+      intensity transitions. Sleep = ceiling OFF, moon only.
+
+   INTEGRATION (see patchA-notes.md for exact anchors):
+   Paste this whole file into the app <script>, AFTER posePerson
+   and BEFORE the initWorld(); call. It self-installs by wrapping
+   _v9BuildTorso/_v9BuildHead/_v9BuildArm/_v9BuildLeg (hero only),
+   buildHome (adds pendants) and applyLighting (ceiling state).
+   The camera needs one small block replaced in the frame loop
+   (exact snippet in the notes) because the old camera code runs
+   after applyLighting and would override any hook placed there.
+   ================================================================ */
+(function (global) {
+  'use strict';
+
+  /* ---------- host access (safe when loaded standalone) ---------- */
+  function hostW() { return (typeof W !== 'undefined') ? W : null; }
+  function hostLive() { return (typeof live !== 'undefined') ? live : null; }
+  function hostDamp(a, b, lambda, dt) {
+    if (typeof damp === 'function') return damp(a, b, lambda, dt);
+    return a + (b - a) * (1 - Math.exp(-lambda * dt));
+  }
+  function T() { var w = hostW(); return w && w.T; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  /* ================================================================
+     GEOMETRY KIT — sculpted BufferGeometry, smooth normals, UVs
+     ================================================================ */
+
+  // Lathe-profile surface. rings: [{y, rx, rz, cx, cz, gap, t0, t1,
+  // bulge}] bottom->top. Cross-section is a superellipse (exp<1 =
+  // flatter front/back, fuller sides = clothed torso, jaw planes).
+  // gap = half-angle of an opening centred on +Z (vest V, hairline).
+  // bulge = extra +Z push at the front centre (chest, brow shelf).
+  function profileGeo(rings, seg, exp, capStart, capEnd) {
+    var THREE = T(); seg = seg || 30; exp = (exp == null ? 0.85 : exp);
+    var pos = [], uv = [], idx = [], rows = [];
+    rings.forEach(function (r, ri) {
+      var t0, t1;
+      if (r.t0 != null) { t0 = r.t0; t1 = r.t1; }
+      else if (r.gap) { t0 = Math.PI / 2 + r.gap; t1 = Math.PI / 2 + Math.PI * 2 - r.gap; }
+      else { t0 = -Math.PI / 2; t1 = Math.PI * 1.5; } // seam at back
+      var row = [];
+      for (var j = 0; j <= seg; j++) {
+        var th = t0 + (t1 - t0) * (j / seg);
+        var c = Math.cos(th), s = Math.sin(th);
+        var x = (r.cx || 0) + r.rx * Math.sign(c) * Math.pow(Math.abs(c), exp);
+        var z = (r.cz || 0) + r.rz * Math.sign(s) * Math.pow(Math.abs(s), exp);
+        if (r.bulge && s > 0) z += r.bulge * Math.pow(s, 3);
+        row.push(pos.length / 3);
+        pos.push(x, r.y, z);
+        uv.push(j / seg * 2, r.y * 2);
+      }
+      rows.push(row);
+    });
+    for (var i = 0; i < rings.length - 1; i++) {
+      for (var j2 = 0; j2 < seg; j2++) {
+        var a = rows[i][j2], b = rows[i][j2 + 1], c2 = rows[i + 1][j2], d = rows[i + 1][j2 + 1];
+        idx.push(a, c2, b, b, c2, d);
+      }
+    }
+    function cap(ring, row, flip) {
+      var ci = pos.length / 3;
+      pos.push(ring.cx || 0, ring.y, ring.cz || 0); uv.push(0.5, ring.y * 2);
+      for (var j = 0; j < seg; j++) {
+        if (flip) idx.push(ci, row[j + 1], row[j]);
+        else idx.push(ci, row[j], row[j + 1]);
+      }
+    }
+    if (capStart) cap(rings[0], rows[0], true);
+    if (capEnd) cap(rings[rings.length - 1], rows[rows.length - 1], false);
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    // weld seam normals on closed profiles so no shading line at back
+    if (!rings[0].gap && rings[0].t0 == null) {
+      var n = g.attributes.normal;
+      rows.forEach(function (row) {
+        var a = row[0], b = row[seg];
+        var nx = (n.getX(a) + n.getX(b)) / 2, ny = (n.getY(a) + n.getY(b)) / 2,
+            nz = (n.getZ(a) + n.getZ(b)) / 2;
+        var len = Math.hypot(nx, ny, nz) || 1;
+        n.setXYZ(a, nx / len, ny / len, nz / len);
+        n.setXYZ(b, nx / len, ny / len, nz / len);
+      });
+    }
+    return g;
+  }
+
+  // Smooth ellipsoid (deltoid, pec, palm, calf...) via profile rings.
+  function ellipsoidGeo(rx, ry, rz, exp) {
+    var rings = [], N = 12;
+    for (var i = 0; i <= N; i++) {
+      var phi = -Math.PI / 2 + Math.PI * (i / N);
+      var k = Math.max(Math.cos(phi), 0.001);
+      rings.push({ y: Math.sin(phi) * ry, rx: rx * k, rz: rz * k });
+    }
+    return profileGeo(rings, 26, exp == null ? 0.9 : exp, false, false);
+  }
+
+  // Swept tapered tube along a path (hair locks, traps, V edges).
+  // pts: [[x,y,z]...], radii: [[rx,rz]...] per point.
+  function sweptGeo(pts, radii, seg) {
+    var THREE = T(); seg = seg || 14;
+    var P = pts.map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); });
+    var curve = new THREE.CatmullRomCurve3(P);
+    var steps = Math.max(10, pts.length * 6), pos = [], uv = [], idx = [], rows = [];
+    var up = new THREE.Vector3(0, 1, 0);
+    for (var i = 0; i <= steps; i++) {
+      var t = i / steps;
+      var c = curve.getPoint(t), tan = curve.getTangent(t).normalize();
+      var side = new THREE.Vector3().crossVectors(up, tan);
+      if (side.lengthSq() < 0.001) side.set(1, 0, 0); else side.normalize();
+      var up2 = new THREE.Vector3().crossVectors(tan, side).normalize();
+      var fi = t * (radii.length - 1), i0 = Math.floor(fi), fr = fi - i0;
+      var r0 = radii[i0], r1 = radii[Math.min(i0 + 1, radii.length - 1)];
+      var rx = lerp(r0[0], r1[0], fr), rz = lerp(r0[1], r1[1], fr);
+      var row = [];
+      for (var j = 0; j <= seg; j++) {
+        var th = j / seg * Math.PI * 2;
+        var v = c.clone()
+          .addScaledVector(side, Math.cos(th) * rx)
+          .addScaledVector(up2, Math.sin(th) * rz);
+        row.push(pos.length / 3);
+        pos.push(v.x, v.y, v.z); uv.push(j / seg, t * 2);
+      }
+      rows.push(row);
+    }
+    for (var i2 = 0; i2 < steps; i2++) for (var j2 = 0; j2 < seg; j2++) {
+      var a = rows[i2][j2], b = rows[i2][j2 + 1], c2 = rows[i2 + 1][j2], d = rows[i2 + 1][j2 + 1];
+      idx.push(a, b, c2, b, d, c2);
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx); g.computeVertexNormals();
+    return g;
+  }
+
+  // Flat garment piece from a 2D outline (tie blade, lapel, collar
+  // point, placket, apron pocket). Outline must be convex-ish.
+  function prismGeo(outline, depth) {
+    var THREE = T(), pos = [], uv = [], idx = [], n = outline.length;
+    outline.forEach(function (p) { pos.push(p[0], p[1], depth / 2); uv.push(p[0] * 4, p[1] * 4); });
+    outline.forEach(function (p) { pos.push(p[0], p[1], -depth / 2); uv.push(p[0] * 4, p[1] * 4); });
+    for (var i = 1; i < n - 1; i++) {
+      idx.push(0, i, i + 1);                 // front
+      idx.push(n, n + i + 1, n + i);         // back
+    }
+    for (var j = 0; j < n; j++) {
+      var j1 = (j + 1) % n;
+      idx.push(j, n + j, j1, j1, n + j, n + j1);
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx); g.computeVertexNormals();
+    return g;
+  }
+
+  function mesh(parent, geo, material, x, y, z) {
+    var m = new (T()).Mesh(geo, material);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    if (parent) parent.add(m);
+    return m;
+  }
+  function group(parent, x, y, z) {
+    var g = new (T()).Group();
+    g.position.set(x || 0, y || 0, z || 0);
+    if (parent) parent.add(g);
+    return g;
+  }
+  function fabric(mat) { // fabric-ish: matte, no metal, double-sided shells read inside too
+    if (mat) { mat.roughness = Math.max(mat.roughness == null ? 0.9 : mat.roughness, 0.82); }
+    return mat;
+  }
+
+  /* ================================================================
+     1) HERO BODY — same pivots/fields as _v9Build* (hero only)
+     Proportions: hips pivot y=.98 (rig contract), shoulder pivot
+     (±.238, hips+.468), elbow -.29, wrist -.262, knee -.44.
+     Head is smaller than V10.1 relative to broader shoulders:
+     skull width .20 vs shoulder span .55, chin->crown .29 incl.
+     swept hair mass to ~.36. Athletic adult taper throughout.
+     ================================================================ */
+
+  function buildHeroTorso(p, o) {
+    var reg = p._v9, mats = p.mats, hips = p.hips, torso = fabric(mats.torso);
+    if (T().DoubleSide) { torso.side = T().DoubleSide; reg.vestMat.side = T().DoubleSide; }
+
+    reg.pelvis = mesh(hips, ellipsoidGeo(0.150, 0.105, 0.105, 0.78), mats.thigh, 0, 0.005, 0);
+    mesh(hips, ellipsoidGeo(0.128, 0.085, 0.092, 0.8), mats.thigh, 0, -0.062, -0.006); // seat
+
+    // lathe-profile trunk: hips -> narrow waist -> broad chest -> traps
+    reg.torsoMesh = mesh(hips, profileGeo([
+      { y: -0.030, rx: 0.148, rz: 0.100 },
+      { y:  0.040, rx: 0.152, rz: 0.102 },
+      { y:  0.120, rx: 0.128, rz: 0.088 },
+      { y:  0.200, rx: 0.122, rz: 0.086 },
+      { y:  0.280, rx: 0.140, rz: 0.094, bulge: 0.004 },
+      { y:  0.360, rx: 0.168, rz: 0.106, bulge: 0.009 },
+      { y:  0.430, rx: 0.190, rz: 0.112, bulge: 0.012 },
+      { y:  0.490, rx: 0.198, rz: 0.108, bulge: 0.006 },
+      { y:  0.530, rx: 0.165, rz: 0.095 },
+      { y:  0.560, rx: 0.085, rz: 0.070 }
+    ], 34, 0.72, true, true), torso, 0, 0, 0);
+    [-1, 1].forEach(function (s) { // pec masses merged into chest
+      var pec = mesh(hips, ellipsoidGeo(0.085, 0.066, 0.046, 0.8), torso, s * 0.082, 0.425, 0.070);
+      pec.rotation.z = -s * 0.10;
+      var d = mesh(hips, ellipsoidGeo(0.078, 0.096, 0.078, 0.85), torso, s * 0.232, 0.465, 0);
+      reg[s < 0 ? 'deltoidL' : 'deltoidR'] = d; // setOutfit swaps material
+    });
+
+    // hoodie details
+    reg.hood = group(hips, 0, 0, 0);
+    mesh(reg.hood, sweptGeo(
+      [[-0.105, 0.500, -0.045], [-0.085, 0.545, -0.105], [0, 0.560, -0.125],
+       [0.085, 0.545, -0.105], [0.105, 0.500, -0.045]],
+      [[0.030, 0.026], [0.040, 0.034], [0.044, 0.036], [0.040, 0.034], [0.030, 0.026]]),
+      torso, 0, 0, 0);
+    mesh(reg.hood, ellipsoidGeo(0.098, 0.082, 0.052, 0.8), torso, 0, 0.430, -0.105);
+    reg.pocket = group(hips, 0, 0, 0);
+    var pouch = mesh(reg.pocket, prismGeo(
+      [[-0.082, -0.048], [0.082, -0.048], [0.070, 0.048], [-0.070, 0.048]], 0.030),
+      torso, 0, 0.145, 0.092);
+    pouch.rotation.x = -0.10;
+    [-1, 1].forEach(function (s) {
+      var slit = _v9Box(reg.pocket, 0.055, 0.014, 0.012, reg.darkMat, s * 0.068, 0.180, 0.108);
+      slit.rotation.z = -s * 0.7;
+    });
+    reg.strings = group(hips, 0, 0, 0);
+    [-1, 1].forEach(function (s) {
+      _v9Tube(reg.strings, [
+        [s * 0.032, 0.480, 0.092], [s * 0.040, 0.415, 0.112],
+        [s * 0.036, 0.355, 0.118], [s * 0.044, 0.318, 0.112]], 0.0045, reg.stringMat);
+      _v9Capsule(reg.strings, 0.006, 0.014, reg.darkMat, s * 0.044, 0.306, 0.112);
+    });
+    reg.hem = _v9Torus(hips, 0.128, 0.020, torso, 0, 0.075, 0);
+    reg.hem.rotation.x = Math.PI / 2; reg.hem.scale.set(1.08, 0.76, 1);
+    reg.collar = _v9Torus(hips, 0.060, 0.016, torso, 0, 0.515, 0.004);
+    reg.collar.rotation.x = Math.PI / 2 - 0.12; reg.collar.scale.set(1.05, 0.9, 1);
+
+    // shirt placket + tie (dust-rose shirt shows through the vest V)
+    reg.placket = group(hips, 0, 0, 0);
+    var pl = mesh(reg.placket, prismGeo(
+      [[-0.018, 0.130], [0.018, 0.130], [0.018, 0.500], [-0.018, 0.500]], 0.010),
+      reg.placketMat, 0, 0, 0.108);
+    pl.rotation.x = -0.045;
+    for (var i = 0; i < 5; i++)
+      _v9Sph(reg.placket, 0.006, reg.darkMat, 0, 0.445 - i * 0.072, 0.114, 1, 1, 0.55);
+    reg.tie = group(hips, 0, 0, 0);
+    reg.tieMat = _v9Mat(0x0e0d10, 0.72); // black tie (setOutfit recolours)
+    mesh(reg.tie, prismGeo(
+      [[-0.021, 0.472], [0.021, 0.472], [0.027, 0.525], [-0.027, 0.525]], 0.020),
+      reg.tieMat, 0, 0, 0.106);
+    var blade = mesh(reg.tie, prismGeo(
+      [[-0.026, 0.478], [0.026, 0.478], [0.021, 0.185], [0, 0.118], [-0.021, 0.185]], 0.012),
+      reg.tieMat, 0, 0, 0.114);
+    blade.rotation.x = 0.02;
+
+    // long coat / kurta shell (profile, longer than trunk)
+    reg.coat = group(hips, 0, 0, 0);
+    reg.coatMat = fabric(_v9Mat(0x1c1e26, 0.86));
+    if (T().DoubleSide) reg.coatMat.side = T().DoubleSide;
+    mesh(reg.coat, profileGeo([
+      { y: -0.300, rx: 0.188, rz: 0.126 }, { y: -0.100, rx: 0.174, rz: 0.118 },
+      { y:  0.120, rx: 0.152, rz: 0.106 }, { y:  0.300, rx: 0.174, rz: 0.114 },
+      { y:  0.440, rx: 0.202, rz: 0.120 }, { y:  0.520, rx: 0.186, rz: 0.106 },
+      { y:  0.560, rx: 0.100, rz: 0.076 }
+    ], 34, 0.72, false, true), reg.coatMat, 0, 0, -0.002);
+    reg.coatInset = mesh(reg.coat, prismGeo(
+      [[-0.054, -0.240], [0.054, -0.240], [0.048, 0.480], [-0.048, 0.480]], 0.018),
+      mats.torso, 0, 0, 0.116);
+    reg.coatInset.rotation.x = -0.03;
+    reg.lapels = group(reg.coat, 0, 0, 0);
+    [-1, 1].forEach(function (s) {
+      var lapel = mesh(reg.lapels, prismGeo(
+        [[0, 0.470], [s * 0.058, 0.420], [s * 0.072, 0.240], [s * 0.018, 0.300]], 0.012),
+        reg.coatMat, 0, 0, 0.122);
+      lapel.rotation.y = s * 0.18;
+      var flap = _v9Box(reg.lapels, 0.070, 0.020, 0.012, reg.coatMat, s * 0.118, 0.020, 0.104);
+      flap.rotation.y = s * 0.45;
+    });
+    _v9Sph(reg.coat, 0.009, reg.darkMat, 0.062, 0.170, 0.120, 1, 1, 0.6);
+    reg.coat.visible = false;
+
+    // towel wrap
+    reg.towel = group(hips, 0, 0, 0);
+    var towelMat = _v9CanvasMat(256, 256, function (ctx, w, h) {
+      ctx.fillStyle = '#e9f2f0'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#b45a38';
+      for (var y = 18; y < h; y += 52) ctx.fillRect(0, y, w, 13);
+      ctx.fillStyle = 'rgba(180,90,56,0.35)';
+      for (var y2 = 40; y2 < h; y2 += 52) ctx.fillRect(0, y2, w, 5);
+    }, 0.95) || _v9Mat(0xdfeeea, 0.95);
+    reg.towelMat = towelMat;
+    if (T().DoubleSide) towelMat.side = T().DoubleSide;
+    mesh(reg.towel, profileGeo([
+      { y: -0.280, rx: 0.176, rz: 0.122 }, { y: -0.100, rx: 0.166, rz: 0.114 },
+      { y:  0.060, rx: 0.156, rz: 0.108 }, { y:  0.105, rx: 0.152, rz: 0.105 }
+    ], 32, 0.76, false, false), towelMat, 0, 0, 0);
+    var tTop = _v9Torus(reg.towel, 0.150, 0.019, towelMat, 0, 0.100, 0);
+    tTop.rotation.x = Math.PI / 2; tTop.scale.set(1.04, 0.74, 1);
+    var knot = mesh(reg.towel, ellipsoidGeo(0.040, 0.032, 0.028, 0.85), towelMat, 0.085, 0.075, 0.092);
+    knot.rotation.z = 0.5;
+    var fall = mesh(reg.towel, prismGeo(
+      [[-0.042, -0.120], [0.042, -0.120], [0.038, 0.120], [-0.038, 0.120]], 0.014),
+      towelMat, 0.098, -0.075, 0.102);
+    fall.rotation.set(0.05, -0.15, 0.06);
+    reg.towel.visible = false;
+
+    // black vest: profile shell with a true V opening (gap widens up)
+    reg.vest = group(hips, 0, 0, 0);
+    fabric(reg.vestMat);
+    var vestRings = [
+      { y: 0.020, rx: 0.162, rz: 0.109, gap: 0.16 },
+      { y: 0.140, rx: 0.142, rz: 0.097, gap: 0.24 },
+      { y: 0.280, rx: 0.160, rz: 0.105, gap: 0.38 },
+      { y: 0.400, rx: 0.194, rz: 0.119, gap: 0.55 },
+      { y: 0.490, rx: 0.207, rz: 0.113, gap: 0.72 },
+      { y: 0.545, rx: 0.152, rz: 0.093, gap: 0.85 }
+    ];
+    mesh(reg.vest, profileGeo(vestRings, 40, 0.72, false, false), reg.vestMat, 0, 0, 0);
+    [-1, 1].forEach(function (s) { // piped V edges + armhole trim
+      var edge = vestRings.map(function (r) {
+        var th = Math.PI / 2 + s * r.gap;
+        return [r.rx * Math.sign(Math.cos(th)) * Math.pow(Math.abs(Math.cos(th)), 0.72),
+                r.y,
+                r.rz * Math.sign(Math.sin(th)) * Math.pow(Math.abs(Math.sin(th)), 0.72) + 0.004];
+      });
+      mesh(reg.vest, sweptGeo(edge, edge.map(function () { return [0.0075, 0.0075]; }), 8),
+        reg.vestMat, 0, 0, 0);
+      var armhole = _v9Torus(reg.vest, 0.084, 0.010, reg.vestMat, s * 0.214, 0.468, 0);
+      armhole.rotation.y = Math.PI / 2;
+    });
+    for (var vb = 0; vb < 3; vb++)
+      _v9Sph(reg.vest, 0.0095, reg.darkMat, 0.058, 0.300 - vb * 0.088, 0.104, 1, 1, 0.55);
+    var vestHem = _v9Torus(reg.vest, 0.132, 0.014, reg.vestMat, 0, 0.045, 0);
+    vestHem.rotation.x = Math.PI / 2; vestHem.scale.set(1.16, 0.78, 1);
+    reg.vest.visible = false;
+
+    // dust-rose shirt collar: band + points
+    reg.shirtCollar = group(hips, 0, 0, 0);
+    var band = _v9Torus(reg.shirtCollar, 0.058, 0.014, torso, 0, 0.518, 0.002);
+    band.rotation.x = Math.PI / 2 - 0.10;
+    [-1, 1].forEach(function (s) {
+      var point = mesh(reg.shirtCollar, prismGeo(
+        [[0, 0.525], [s * 0.052, 0.500], [s * 0.030, 0.415], [s * 0.004, 0.455]], 0.009),
+        torso, 0, 0, 0.082);
+      point.rotation.y = s * 0.20;
+    });
+    reg.shirtCollar.visible = false;
+
+    // cooking apron: curved front panel following the trunk profile
+    reg.apron = group(hips, 0, 0, 0);
+    fabric(reg.apronMat);
+    if (T().DoubleSide) reg.apronMat.side = T().DoubleSide;
+    mesh(reg.apron, profileGeo([
+      { y: -0.180, rx: 0.172, rz: 0.118, t0: Math.PI / 2 - 0.98, t1: Math.PI / 2 + 0.98 },
+      { y:  0.060, rx: 0.146, rz: 0.102, t0: Math.PI / 2 - 0.95, t1: Math.PI / 2 + 0.95 },
+      { y:  0.280, rx: 0.158, rz: 0.108, t0: Math.PI / 2 - 0.88, t1: Math.PI / 2 + 0.88 },
+      { y:  0.460, rx: 0.196, rz: 0.122, t0: Math.PI / 2 - 0.62, t1: Math.PI / 2 + 0.62 }
+    ], 26, 0.72, false, false), reg.apronMat, 0, 0, 0.006);
+    mesh(reg.apron, prismGeo(
+      [[-0.065, -0.050], [0.065, -0.050], [0.065, 0.050], [-0.065, 0.050]], 0.010),
+      reg.apronMat, 0, 0.045, 0.122);
+    _v9Tube(reg.apron, [[-0.07, 0.49, 0.09], [-0.045, 0.565, 0.02],
+      [0.045, 0.565, 0.02], [0.07, 0.49, 0.09]], 0.007, reg.apronMat);
+    [-1, 1].forEach(function (s) {
+      _v9Tube(reg.apron, [[s * 0.125, 0.26, 0.10], [s * 0.165, 0.24, 0.0],
+        [s * 0.10, 0.25, -0.10]], 0.007, reg.apronMat);
+    });
+    reg.apron.visible = false;
+
+    // clothing fold/seam lines
+    reg.folds = group(hips, 0, 0, 0);
+    [-1, 1].forEach(function (s) {
+      var f1 = _v9Box(reg.folds, 0.006, 0.30, 0.006, reg.foldMat, s * 0.108, 0.27, 0.092);
+      f1.rotation.set(0.05, s * 0.35, s * 0.06);
+      var f2 = _v9Box(reg.folds, 0.005, 0.16, 0.005, reg.foldMat, s * 0.064, 0.16, 0.104);
+      f2.rotation.z = -s * 0.22;
+    });
+    var waistSeam = _v9Torus(reg.folds, 0.118, 0.004, reg.foldMat, 0, 0.095, 0);
+    waistSeam.rotation.x = Math.PI / 2; waistSeam.scale.set(1.08, 0.76, 1);
+    reg.folds.visible = false;
+  }
+
+  function buildHeroHead(p, o) {
+    var reg = p._v9, mats = p.mats, face = reg.faceMat, hair = mats.hair;
+    if (T().DoubleSide) { hair.side = T().DoubleSide; face.side = T().DoubleSide; }
+
+    var neck = group(p.hips, 0, 0.545, 0); // same pivot as V10.1
+    reg.neckMesh = mesh(neck, profileGeo([
+      { y: -0.110, rx: 0.058, rz: 0.052 }, { y: -0.040, rx: 0.047, rz: 0.044 },
+      { y:  0.030, rx: 0.044, rz: 0.042 }, { y:  0.085, rx: 0.046, rz: 0.043 }
+    ], 24, 0.85, true, true), mats.skin, 0, 0, 0.004); // pale defined neck
+    [-1, 1].forEach(function (sd) { // trapezius sweep into shoulders
+      mesh(neck, sweptGeo(
+        [[sd * 0.030, 0.010, -0.018], [sd * 0.110, -0.035, -0.014], [sd * 0.205, -0.085, -0.006]],
+        [[0.034, 0.030], [0.040, 0.034], [0.046, 0.040]]), mats.skin, 0, 0, 0);
+    });
+    var headG = group(neck, 0, 0.085, 0);
+    p.neck = neck; p.headG = headG;
+
+    // angular sculpted skull: one profile surface, jaw/cheek planes
+    // from the superellipse exponent + ring taper (no ball-head).
+    mesh(headG, profileGeo([
+      { y: -0.128, rx: 0.020, rz: 0.022, cz: 0.030 },              // chin
+      { y: -0.115, rx: 0.054, rz: 0.054, cz: 0.022 },              // jaw
+      { y: -0.090, rx: 0.074, rz: 0.070, cz: 0.014 },              // jaw angle
+      { y: -0.055, rx: 0.089, rz: 0.083, cz: 0.006 },              // cheek plane
+      { y: -0.020, rx: 0.097, rz: 0.093, cz: 0.000 },
+      { y:  0.020, rx: 0.100, rz: 0.096, cz: 0.002, bulge: 0.006 },// brow shelf
+      { y:  0.060, rx: 0.098, rz: 0.095, cz: -0.002 },             // forehead
+      { y:  0.100, rx: 0.090, rz: 0.090, cz: -0.006 },
+      { y:  0.130, rx: 0.072, rz: 0.077, cz: -0.010 },
+      { y:  0.150, rx: 0.042, rz: 0.050, cz: -0.012 },
+      { y:  0.158, rx: 0.014, rz: 0.018, cz: -0.012 }              // crown
+    ], 36, 0.62, true, true), face, 0, 0, 0);
+
+    // pale cream half-lid eyes, readable at follow-camera distance
+    var eyeMat = _v9Mat(0xf7ecd4, 0.32);
+    if (eyeMat.emissive) { eyeMat.emissive.set(0x6b5a3a); eyeMat.emissiveIntensity = 0.55; }
+    p.eyes = []; p.eyelids = []; reg.irisGroups = [];
+    [-1, 1].forEach(function (s, i) {
+      var eye = group(headG, s * 0.047, 0.018, 0.090);
+      var sclera = mesh(eye, ellipsoidGeo(0.030, 0.0175, 0.016, 0.8), eyeMat, 0, 0, 0);
+      sclera.castShadow = false;
+      var irisG = group(eye, 0, 0, 0.0105); // gaze group (expression code)
+      var iris = _v9Mesh(irisG, new (T()).CircleGeometry(0.0098, 28), eyeMat, 0, 0, 0.0015);
+      iris.castShadow = false;
+      var pupil = _v9Mesh(irisG, new (T()).CircleGeometry(0.0048, 24), eyeMat, 0, 0, 0.0028);
+      pupil.castShadow = false;
+      var lid = group(eye, 0, 0.001, 0.001);
+      var lidMesh = _v9Shell(lid, 0.030, face, 0, 0, 0.002, Math.PI * 0.58, 1.08, 0.78, 0.62);
+      lidMesh.castShadow = false;
+      lid.rotation.x = -0.30; // calm half-lid (expression code caps hero lid)
+      eye.iris = irisG; eye.lid = lid;
+      p.eyes.push(eye); p.eyelids.push(lid); reg.irisGroups.push(irisG);
+      if (i === 0) p.eyes.L = eye; else p.eyes.R = eye;
+    });
+    p.brows = []; reg.browBaseY = 0.058;   // shadow face: no brows/mouth
+    p.mouth = null; reg.mouthBaseY = -0.082;
+
+    // swept hair mass: scalp shell with a front hairline gap that
+    // closes over the crown + tapered swept locks / spike tips.
+    p.hairGroup = group(headG, 0, 0, 0);
+    reg.hairStyle = 'swept-v102';
+    var g = p.hairGroup;
+    mesh(g, profileGeo([
+      { y: 0.010, rx: 0.104, rz: 0.100, cz: -0.004, gap: 1.18 },
+      { y: 0.055, rx: 0.106, rz: 0.102, cz: -0.006, gap: 0.88 },
+      { y: 0.100, rx: 0.100, rz: 0.098, cz: -0.008, gap: 0.48 },
+      { y: 0.135, rx: 0.084, rz: 0.086, cz: -0.010, gap: 0.14 },
+      { y: 0.162, rx: 0.052, rz: 0.058, cz: -0.012 },
+      { y: 0.176, rx: 0.020, rz: 0.026, cz: -0.012 }
+    ], 36, 0.68, false, true), hair, 0, 0, 0);
+    var locks = [ // [path, radii] — swept up/back, reference silhouette
+      [[-0.012, 0.128, 0.078], [-0.022, 0.188, 0.048], [-0.048, 0.228, 0.004]],
+      [[ 0.028, 0.132, 0.074], [ 0.040, 0.196, 0.040], [ 0.038, 0.238, -0.008]],
+      [[ 0.068, 0.118, 0.058], [ 0.098, 0.176, 0.026], [ 0.128, 0.204, -0.020]],
+      [[-0.062, 0.120, 0.062], [-0.096, 0.172, 0.030], [-0.132, 0.192, -0.016]],
+      [[ 0.092, 0.088, 0.010], [ 0.128, 0.132, -0.018], [ 0.150, 0.158, -0.052]],
+      [[-0.092, 0.088, 0.012], [-0.126, 0.128, -0.014], [-0.146, 0.150, -0.048]],
+      [[-0.070, 0.108, 0.082], [-0.010, 0.138, 0.092], [ 0.058, 0.128, 0.078]], // fringe sweep
+      [[ 0.000, 0.150, -0.052], [-0.006, 0.198, -0.088], [-0.020, 0.226, -0.118]]
+    ];
+    locks.forEach(function (L) {
+      mesh(g, sweptGeo(L, [[0.040, 0.024], [0.034, 0.020], [0.004, 0.003]], 12), hair, 0, 0, 0);
+    });
+    [-1, 1].forEach(function (s) { // side mass / sideburn taper
+      var side = mesh(g, ellipsoidGeo(0.021, 0.072, 0.056, 0.8), hair, s * 0.097, 0.042, -0.010);
+      side.rotation.z = s * 0.08;
+    });
+  }
+
+  // Varying-radius limb tube, geometry centred on origin so the
+  // setOutfit scale/position contract for sleeves/thighCloth holds.
+  function limbGeo(len, rTop, rMid, rBot, czMid) {
+    return profileGeo([
+      { y: -len / 2, rx: rBot, rz: rBot * 0.92 },
+      { y: -len * 0.28, rx: lerp(rMid, rBot, 0.45), rz: lerp(rMid, rBot, 0.45) * 0.94, cz: (czMid || 0) * 0.6 },
+      { y: -len * 0.05, rx: rMid, rz: rMid * 0.95, cz: czMid || 0 },
+      { y: len * 0.22, rx: lerp(rTop, rMid, 0.4), rz: lerp(rTop, rMid, 0.4) * 0.96, cz: (czMid || 0) * 0.5 },
+      { y: len / 2, rx: rTop, rz: rTop * 0.94 }
+    ], 26, 0.86, true, true);
+  }
+
+  function buildHeroArm(p, side) {
+    var reg = p._v9, mats = p.mats;
+    var arm = group(p.hips, side * 0.238, 0.468, 0); // shoulder pivot (unchanged)
+    arm.group = arm; arm.side = side;
+
+    mesh(arm, limbGeo(0.300, 0.070, 0.066, 0.045, 0.010), mats.skin, 0, -0.140, 0); // bicep
+    var sleeve = mesh(arm, limbGeo(0.310, 0.080, 0.074, 0.058, 0.008), fabric(mats.torso), 0, -0.118, 0);
+    var sleeveCuff = _v9Torus(arm, 0.060, 0.013, mats.torso, 0, -0.225, 0);
+    sleeveCuff.rotation.x = Math.PI / 2;
+
+    var elbow = group(arm, 0, -0.290, 0);
+    mesh(elbow, ellipsoidGeo(0.048, 0.050, 0.048, 0.88), mats.skin, 0, 0, 0);
+    mesh(elbow, limbGeo(0.260, 0.056, 0.058, 0.034, 0.008), mats.skin, 0, -0.120, 0); // forearm mass
+    var longSleeve = mesh(elbow, limbGeo(0.270, 0.064, 0.062, 0.042, 0.006), mats.torso, 0, -0.112, 0);
+    var cuff = _v9Torus(elbow, 0.046, 0.012, mats.torso, 0, -0.222, 0);
+    cuff.rotation.x = Math.PI / 2;
+    var cuffButton = _v9Sph(elbow, 0.006, reg.darkMat, side * 0.028, -0.222, 0.034, 1, 1, 0.6);
+    var foldLine = _v9Box(elbow, 0.005, 0.15, 0.005, reg.foldMat, side * 0.040, -0.11, 0.028);
+    foldLine.rotation.z = side * 0.08;
+
+    // pale elegant hand, long tapered fingers (setFingerCurl contract)
+    var hand = group(elbow, 0, -0.262, 0);
+    var handMat = reg.handMat;
+    mesh(hand, profileGeo([
+      { y: -0.030, rx: 0.030, rz: 0.026 }, { y: 0.010, rx: 0.027, rz: 0.024 },
+      { y: 0.035, rx: 0.030, rz: 0.026 }
+    ], 20, 0.85, true, true), handMat, 0, 0, 0); // wrist
+    var palm = mesh(hand, ellipsoidGeo(0.040, 0.063, 0.020, 0.78), handMat, 0, -0.056, 0);
+    palm.rotation.x = 0.06;
+    mesh(hand, ellipsoidGeo(0.024, 0.040, 0.018, 0.85), handMat, -side * 0.018, -0.058, 0.010);
+    var fingers = [], fingerX = [-0.0285, -0.0095, 0.0095, 0.0285],
+        fingerLen = [0.92, 1.05, 1.0, 0.78];
+    for (var i = 0; i < 4; i++) {
+      var f = group(hand, fingerX[i], -0.100, 0.002);
+      var l1 = 0.034 * fingerLen[i] * 1.22, l2 = 0.027 * fingerLen[i] * 1.22;
+      mesh(f, profileGeo([
+        { y: -l1 - 0.008, rx: 0.0068, rz: 0.0062 }, { y: -l1 * 0.5, rx: 0.0082, rz: 0.0074 },
+        { y: 0.004, rx: 0.0088, rz: 0.0080 }
+      ], 14, 0.9, true, true), handMat, 0, 0, 0);
+      var joint = group(f, 0, -l1 - 0.010, 0);
+      mesh(joint, profileGeo([
+        { y: -l2 - 0.008, rx: 0.0042, rz: 0.0040 }, { y: -l2 * 0.5, rx: 0.0068, rz: 0.0062 },
+        { y: 0.003, rx: 0.0074, rz: 0.0068 }
+      ], 14, 0.9, true, true), handMat, 0, 0, 0);
+      var nail = _v9Sph(joint, 0.006, reg.nailMat, 0, -l2 - 0.004, -0.005, 0.9, 1.1, 0.45);
+      nail.castShadow = false;
+      f.joint = joint;
+      f.baseSpread = (i - 1.5) * 0.045;
+      f.rotation.z = f.baseSpread;
+      fingers.push(f);
+    }
+    var thumb = group(hand, -side * 0.034, -0.052, 0.012);
+    thumb.rotation.set(-0.35, 0, side * 0.75);
+    mesh(thumb, limbGeo(0.052, 0.0095, 0.0092, 0.0078, 0), handMat, 0, -0.024, 0);
+    var thumbJoint = group(thumb, 0, -0.046, 0);
+    mesh(thumbJoint, limbGeo(0.046, 0.0082, 0.0078, 0.0052, 0), handMat, 0, -0.020, 0);
+    thumb.joint = thumbJoint;
+    thumb.baseRot = { x: -0.35, z: side * 0.75 };
+
+    arm.elbow = elbow; arm.forearm = elbow; arm.hand = hand;
+    arm.grip = hand; arm.sh = arm; arm.el = elbow;
+    arm.fingers = fingers; arm.thumb = thumb;
+    arm.sleeve = sleeve; arm.sleeveCuff = sleeveCuff;
+    arm.longSleeve = longSleeve; arm.cuff = cuff;
+    arm.cuffButton = cuffButton; arm.foldLine = foldLine;
+    reg[side < 0 ? 'armL' : 'armR'] = arm;
+    return arm;
+  }
+
+  function buildHeroLeg(p, side) {
+    var reg = p._v9, mats = p.mats;
+    var leg = group(p.hips, side * 0.102, -0.030, 0); // hip pivot (unchanged)
+    leg.group = leg; leg.side = side;
+
+    mesh(leg, limbGeo(0.440, 0.090, 0.084, 0.060, 0.012), mats.skin, 0, -0.205, 0); // thigh
+    mesh(leg, ellipsoidGeo(0.074, 0.130, 0.058, 0.85), mats.skin, 0, -0.130, 0.034); // quad
+    var thighCloth = mesh(leg, limbGeo(0.450, 0.097, 0.092, 0.068, 0.010),
+      fabric(mats.thigh), 0, -0.205, 0); // trousers (setOutfit scales this)
+    var shortsHem = _v9Torus(leg, 0.082, 0.012, mats.thigh, 0, -0.268, 0);
+    shortsHem.rotation.x = Math.PI / 2; shortsHem.visible = false;
+
+    var knee = group(leg, 0, -0.440, 0);
+    mesh(knee, ellipsoidGeo(0.056, 0.056, 0.056, 0.88), mats.shin, 0, 0, 0.004);
+    var shinMesh = mesh(knee, profileGeo([ // tapered shin, calf bulge behind
+      { y: -0.400, rx: 0.033, rz: 0.032, cz: 0.002 },
+      { y: -0.300, rx: 0.042, rz: 0.044, cz: -0.006 },
+      { y: -0.180, rx: 0.056, rz: 0.060, cz: -0.016 },
+      { y: -0.080, rx: 0.060, rz: 0.062, cz: -0.014 },
+      { y:  0.010, rx: 0.054, rz: 0.054, cz: -0.004 }
+    ], 26, 0.86, true, true), fabric(mats.shin), 0, 0, 0);
+    var calf = mesh(knee, ellipsoidGeo(0.054, 0.104, 0.050, 0.86), mats.shin, 0, -0.118, -0.030);
+
+    var foot = group(knee, 0, -0.430, 0);
+    var shoe = group(foot, 0, 0, 0);
+    mesh(shoe, ellipsoidGeo(0.050, 0.016, 0.126, 0.8), reg.soleMat, 0, -0.068, 0.038); // sole
+    mesh(shoe, ellipsoidGeo(0.047, 0.038, 0.112, 0.82), mats.shoe, 0, -0.040, 0.032);  // upper
+    mesh(shoe, ellipsoidGeo(0.044, 0.030, 0.052, 0.85), mats.shoe, 0, -0.046, 0.124);  // toe box
+    _v9Box(shoe, 0.082, 0.055, 0.045, mats.shoe, 0, -0.040, -0.062);                   // heel
+    var tongue = mesh(shoe, prismGeo(
+      [[-0.026, -0.035], [0.026, -0.035], [0.022, 0.035], [-0.022, 0.035]], 0.014),
+      mats.shoe, 0, -0.012, 0.038);
+    tongue.rotation.x = -0.55;
+    for (var i = 0; i < 4; i++) {
+      var lace = _v9Capsule(shoe, 0.0045, 0.042, reg.soleMat, 0, -0.020 + i * 0.002, 0.062 + i * 0.020);
+      lace.rotation.set(0.5, 0, Math.PI / 2);
+    }
+    _v9Torus(shoe, 0.040, 0.010, mats.shoe, 0, -0.006, -0.018).rotation.x = Math.PI / 2;
+    var toes = group(foot, 0, 0, 0);
+    mesh(toes, ellipsoidGeo(0.042, 0.026, 0.098, 0.82), mats.skin, 0, -0.052, 0.045);
+    _v9Box(toes, 0.082, 0.026, 0.210, mats.skin, 0, -0.068, 0.035);
+    var toeX = [-0.032, -0.016, 0, 0.016, 0.030], toeR = [0.0135, 0.011, 0.010, 0.009, 0.008];
+    for (var t = 0; t < 5; t++)
+      _v9Capsule(toes, toeR[t], 0.022, mats.skin, toeX[t], -0.064, 0.148).rotation.x = Math.PI / 2;
+    toes.visible = false;
+
+    leg.knee = knee; leg.hip = leg; leg.shin = knee; leg.foot = foot;
+    leg.thighCloth = thighCloth; leg.shortsHem = shortsHem;
+    leg.shinMesh = shinMesh; leg.calf = calf;
+    leg.shoe = shoe; leg.toes = toes;
+    reg[side < 0 ? 'legL' : 'legR'] = leg;
+    return leg;
+  }
+
+  /* ================================================================
+     2) CAMERA — closer follow framing (pure math, testable)
+     Room: walls x=±6.5, back z=-4.8, ceiling 4.6, front open
+     (dollhouse stage; old camera sat at z=11.4). Clamp keeps the
+     camera off the side/back walls and under the ceiling.
+     ================================================================ */
+  var PULLBACK = { family: 1, eat: 1, kitchen: 1, help: 1, friends: 1,
+    football: 1, shuttle: 1, river: 1, cycle: 1, run: 1, garden: 1,
+    workout: 1, boxing: 1, content: 1 };
+  var CLOSE_SCENE = { quran: 1, prayer: 1, calls: 1, mirror: 1,
+    wardrobe: 1, reading: 1, tea: 1 };
+
+  function cameraFrame(o) {
+    o = o || {};
+    var hero = o.hero || { x: 0, y: 0, z: 0, ry: 0 };
+    var env = o.env || 'home', scene = o.scene || '', mode = o.mode || 'close';
+    var aspect = o.aspect || 1.6, parX = clamp(o.parX || 0, -1, 1), parY = clamp(o.parY || 0, -1, 1);
+    var close = mode !== 'wide';
+    var dist = close ? 3.35 : 6.4;
+    if (aspect < 0.75) dist *= 1.28; else if (aspect < 1.1) dist *= 1.12; // phone
+    if (close && PULLBACK[scene]) dist *= 1.5;      // family/river/forest pull back
+    if (close && CLOSE_SCENE[scene]) dist *= 0.94;
+    if (env === 'river' || env === 'forest') dist *= 1.18;
+    if (env === 'bath') dist *= 0.92;
+    var targetY = close ? 1.32 : 1.05, camY = close ? 1.78 : 2.55;
+    if (scene === 'sleep' || scene === 'nap') { dist = Math.max(dist, 3.9); targetY = 0.78; camY = 2.05; }
+    var hx = hero.x || 0, hz = hero.z || 0, ry = hero.ry || 0;
+    var camX = hx * 0.72 + Math.sin(ry) * 0.38 + parX * 0.50; // follow + slight orbit
+    var pos = [camX, camY - parY * 0.25, hz + dist];
+    var look = [hx + parX * 0.14, targetY + (hero.y || 0), hz];
+    var bounds = (env === 'home' || env === 'bath')
+      ? { x: 5.85, yMin: 0.65, yMax: 4.05, zMin: -4.15, zMax: 7.4 }
+      : { x: 7.5, yMin: 0.7, yMax: 5.2, zMin: -6.5, zMax: 9.5 };
+    pos[0] = clamp(pos[0], -bounds.x, bounds.x);
+    pos[1] = clamp(pos[1], bounds.yMin, bounds.yMax);
+    pos[2] = clamp(pos[2], bounds.zMin, bounds.zMax);
+    return { pos: pos, look: look, dist: dist, mode: close ? 'close' : 'wide',
+             pullback: !!PULLBACK[scene] };
+  }
+
+  var camState = { mode: 'close', look: null, button: null };
+  function setCameraMode(mode) {
+    camState.mode = (mode === 'wide') ? 'wide' : 'close';
+    if (camState.button) camState.button.textContent =
+      camState.mode === 'close' ? 'Wide view' : 'Close view';
+    return camState.mode;
+  }
+  function toggleCamera() {
+    return setCameraMode(camState.mode === 'close' ? 'wide' : 'close');
+  }
+  function updateCamera(dt, sceneName) {
+    var w = hostW();
+    if (!w || !w.camera || !w.hero || !w.hero.group) return null;
+    var hp = w.hero.group.position, lv = hostLive() || {};
+    var aspect = w.camera.aspect || 1.6;
+    if (typeof VW !== 'undefined' && typeof VH !== 'undefined' && VH > 0) aspect = VW / VH;
+    var frame = cameraFrame({
+      hero: { x: hp.x, y: hp.y, z: hp.z, ry: w.hero.group.rotation.y },
+      env: w.envName, scene: sceneName || w.sceneName, mode: camState.mode,
+      aspect: aspect, parX: lv.parX || 0, parY: lv.parY || 0
+    });
+    var lambda = camState.mode === 'close' ? 3.2 : 2.2;
+    w.camera.position.x = hostDamp(w.camera.position.x, frame.pos[0], lambda, dt);
+    w.camera.position.y = hostDamp(w.camera.position.y, frame.pos[1], lambda, dt);
+    w.camera.position.z = hostDamp(w.camera.position.z, frame.pos[2], lambda, dt);
+    if (!camState.look) camState.look = frame.look.slice();
+    for (var i = 0; i < 3; i++)
+      camState.look[i] = hostDamp(camState.look[i], frame.look[i], 3.6, dt);
+    w.camera.lookAt(camState.look[0], camState.look[1], camState.look[2]);
+    return frame;
+  }
+  function installCameraToggle() {
+    if (typeof document === 'undefined') return null;
+    var canvas = (typeof cv !== 'undefined') ? cv : document.getElementById('scene-canvas');
+    if (!canvas || camState.button) return camState.button;
+    var btn = document.createElement('button');
+    btn.id = 'v102-cam-toggle'; btn.type = 'button';
+    btn.textContent = 'Wide view';
+    btn.setAttribute('aria-label', 'Toggle wide or close camera view');
+    btn.style.cssText = 'position:absolute;right:12px;bottom:12px;z-index:30;' +
+      'padding:8px 14px;border-radius:999px;border:1px solid rgba(255,240,216,.35);' +
+      'background:rgba(24,17,11,.55);color:#fff0d8;font:600 13px system-ui;' +
+      'backdrop-filter:blur(6px);cursor:pointer';
+    var parent = canvas.parentElement || document.body;
+    if (parent && getComputedStyle(parent).position === 'static')
+      parent.style.position = 'relative';
+    parent.appendChild(btn);
+    camState.button = btn;
+    btn.addEventListener('click', function () { toggleCamera(); });
+    canvas.addEventListener('dblclick', function () { toggleCamera(); });
+    var lastTap = 0;
+    canvas.addEventListener('touchend', function () {
+      var now = Date.now();
+      if (now - lastTap < 320) toggleCamera();
+      lastTap = now;
+    }, { passive: true });
+    document.addEventListener('keydown', function (e) {
+      if ((e.key === 'c' || e.key === 'C') &&
+          !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || ''))
+        toggleCamera();
+    });
+    return btn;
+  }
+
+  /* ================================================================
+     3) DIM CEILING LIGHT — pendants + pure light state
+     Intensities match the existing legacy scale (bedside lamp
+     1.15, desk pool 2.4, fill .7): ceiling points use decay 1.6,
+     so 6.5 at the dining table (~2m below) reads as a warm dim
+     pool where food/faces are clearly visible, not a lit room.
+     ================================================================ */
+  function lightState(hour, scene) {
+    var h = (hour == null ? 12 : ((hour % 24) + 24) % 24);
+    scene = scene || '';
+    var night = h < 5.4 || h >= 19.6;
+    var deskWork = /^(calls|build|study|school|whiteboard|content)$/.test(scene);
+    var diningScene = /^(eat|family|tea|help)$/.test(scene);
+    var kitchenScene = /^(kitchen|help)$/.test(scene);
+    var livingScene = /^(reading|wardrobe|mirror|workout|boxing|feedCat|garden|wake)$/.test(scene);
+    var s = { mode: 'day', ceiling: 0, dining: 0, living: 0, kitchen: 0,
+              task: 0, ambient: 1.0, moon: 0, warm: 0xffb45e };
+    if (scene === 'sleep' || scene === 'nap') {
+      s.mode = night ? 'sleep-night' : 'nap-dim';
+      s.ambient = night ? 0.10 : 0.28; s.moon = night ? 0.12 : 0;
+      return s; // ceiling OFF
+    }
+    if (night) {
+      s.mode = 'night'; s.ambient = 0.24; s.moon = 0.10;
+      if (kitchenScene) { s.kitchen = 9.0; s.dining = 4.0; s.living = 2.0; s.task = 9.0; }
+      else if (diningScene) { s.dining = 6.5; s.living = 4.5; s.kitchen = 1.5; }
+      else if (deskWork) { s.living = 2.2; s.dining = 1.2; s.task = 2.4; } // desk pool brighter
+      else if (livingScene) { s.living = 5.5; s.dining = 2.5; }
+      else { s.living = 4.0; s.dining = 2.5; s.kitchen = 1.0; }
+    } else if (h < 7.2) {           // dawn: natural takes over
+      s.mode = 'dawn'; s.ambient = 0.62;
+      s.dining = s.living = 2.0; s.kitchen = kitchenScene ? 4.0 : 1.0;
+      s.task = deskWork ? 0.8 : (kitchenScene ? 4.0 : 0);
+    } else if (h < 16.8) {          // day: ceiling off, natural light
+      s.mode = 'day'; s.ambient = 1.0;
+      s.task = deskWork ? 0.35 : 0;
+    } else if (h < 18.6) {          // evening
+      s.mode = 'evening'; s.ambient = 0.68;
+      s.dining = diningScene ? 4.5 : 2.6; s.living = 3.2;
+      s.kitchen = kitchenScene ? 6.0 : 1.2;
+      s.task = deskWork ? 1.1 : (kitchenScene ? 6.0 : 0);
+    } else {                        // dusk
+      s.mode = 'dusk'; s.ambient = 0.40; s.moon = 0.05;
+      s.dining = diningScene ? 6.0 : 3.6; s.living = 4.4;
+      s.kitchen = kitchenScene ? 8.0 : 1.6;
+      s.task = deskWork ? 1.6 : (kitchenScene ? 8.0 : 0);
+    }
+    s.ceiling = Math.max(s.dining, s.living, s.kitchen);
+    return s;
+  }
+
+  var ceilingFixtures = null; // {dining:{light,bulbMat,shadeMat},...}
+  function buildCeilingLights(homeGroup) {
+    var THREE = T();
+    if (!THREE || !homeGroup) return null;
+    if (ceilingFixtures) return ceilingFixtures;
+    var bronze = new THREE.MeshStandardMaterial(
+      { color: 0x4a3826, roughness: 0.55, metalness: 0.45, side: THREE.DoubleSide });
+    function pendant(x, z, shadeY, r) {
+      var g = group(homeGroup, x, 0, z);
+      var canopy = mesh(g, new THREE.CylinderGeometry(0.055, 0.075, 0.06, 18), bronze, 0, 4.56, 0);
+      canopy.castShadow = false;
+      var cordLen = 4.53 - (shadeY + 0.24);
+      var cord = mesh(g, new THREE.CylinderGeometry(0.008, 0.008, cordLen, 8),
+        bronze, 0, shadeY + 0.24 + cordLen / 2, 0);
+      cord.castShadow = false;
+      var shadeMat = new THREE.MeshStandardMaterial({ color: 0xf3e2c2,
+        roughness: 0.7, side: THREE.DoubleSide,
+        emissive: 0xffb45e, emissiveIntensity: 0.03 });
+      var shade = mesh(g, profileGeo([
+        { y: 0.00, rx: r, rz: r }, { y: 0.10, rx: r * 0.74, rz: r * 0.74 },
+        { y: 0.19, rx: r * 0.42, rz: r * 0.42 }, { y: 0.25, rx: r * 0.18, rz: r * 0.18 }
+      ], 30, 1.0, false, false), shadeMat, 0, shadeY, 0);
+      shade.castShadow = false;
+      var rim = mesh(g, new THREE.TorusGeometry(r, 0.010, 10, 36), bronze, 0, shadeY, 0);
+      rim.rotation.x = Math.PI / 2; rim.castShadow = false;
+      var bulbMat = new THREE.MeshStandardMaterial({ color: 0xfff3d8,
+        roughness: 0.4, emissive: 0xffc978, emissiveIntensity: 0.06 });
+      var bulb = mesh(g, ellipsoidGeo(0.045, 0.058, 0.045, 1.0), bulbMat, 0, shadeY - 0.035, 0);
+      bulb.castShadow = false;
+      var light = new THREE.PointLight(0xffb45e, 0, 11, 1.6);
+      light.position.set(0, shadeY - 0.14, 0);
+      light.castShadow = false; // perf: sun stays the only shadow caster
+      g.add(light);
+      return { group: g, light: light, bulbMat: bulbMat, shadeMat: shadeMat };
+    }
+    ceilingFixtures = {
+      dining: pendant(-2.90, 2.05, 3.02, 0.34),  // over dining table (-2.9, 2.05)
+      living: pendant(1.20, 1.85, 3.18, 0.38),   // over living corner / coffee table
+      kitchen: pendant(-5.30, 1.60, 3.05, 0.30)  // over kitchen counter run
+    };
+    var w = hostW();
+    if (w) { w.anim = w.anim || {}; w.anim.ceiling = ceilingFixtures; w.ceilingLights = ceilingFixtures; }
+    return ceilingFixtures;
+  }
+
+  function updateCeiling(dt, hour, scene, env) {
+    var state = lightState(hour, scene);
+    if (!ceilingFixtures) return state;
+    var off = env && env !== 'home';
+    ['dining', 'living', 'kitchen'].forEach(function (k) {
+      var f = ceilingFixtures[k], target = off ? 0 : state[k];
+      f.light.intensity = hostDamp(f.light.intensity, target, 2.2, dt);
+      if (f.light.intensity < 0.001 && target === 0) f.light.intensity = 0;
+      f.bulbMat.emissiveIntensity = 0.06 + f.light.intensity * 0.16;
+      f.shadeMat.emissiveIntensity = 0.03 + f.light.intensity * 0.045;
+    });
+    return state;
+  }
+
+  /* ================================================================
+     INSTALL — wrap builders (hero only, fallback), buildHome,
+     applyLighting. Safe to call once; auto-runs in the app.
+     ================================================================ */
+  var installed = false, lastLightT = 0;
+  // Direct identifier access (not window[name]) so wrapping works
+  // in the app's classic-script scope and any module scope alike.
+  function getFn(name) {
+    switch (name) {
+      case '_v9BuildTorso': return typeof _v9BuildTorso === 'function' ? _v9BuildTorso : null;
+      case '_v9BuildHead': return typeof _v9BuildHead === 'function' ? _v9BuildHead : null;
+      case '_v9BuildArm': return typeof _v9BuildArm === 'function' ? _v9BuildArm : null;
+      case '_v9BuildLeg': return typeof _v9BuildLeg === 'function' ? _v9BuildLeg : null;
+      case 'buildHome': return typeof buildHome === 'function' ? buildHome : null;
+      case 'applyLighting': return typeof applyLighting === 'function' ? applyLighting : null;
+    }
+    return null;
+  }
+  function setFn(name, fn) {
+    switch (name) {
+      case '_v9BuildTorso': _v9BuildTorso = fn; break;
+      case '_v9BuildHead': _v9BuildHead = fn; break;
+      case '_v9BuildArm': _v9BuildArm = fn; break;
+      case '_v9BuildLeg': _v9BuildLeg = fn; break;
+      case 'buildHome': buildHome = fn; break;
+      case 'applyLighting': applyLighting = fn; break;
+      default: return false;
+    }
+    return getFn(name) === fn;
+  }
+  function wrapBuilder(name, custom, isArmLeg) {
+    var orig = getFn(name);
+    if (!orig || orig._v102) return false;
+    var wrapped = function (p, arg) {
+      var hero = p && p._v9 && p._v9.hero;
+      if (!hero || !T()) return orig(p, arg);
+      var hips = p.hips, before = hips ? hips.children.slice() : [];
+      try {
+        var out = custom(p, arg);
+        if (isArmLeg && (!out || !out.group)) throw new Error('v102 builder returned no group');
+        return out;
+      } catch (e) {
+        if (hips) hips.children.slice().forEach(function (c) {
+          if (before.indexOf(c) < 0) hips.remove(c);
+        });
+        if (global.console) console.warn('[V10.2] hero builder fallback:', name, e && e.message);
+        return orig(p, arg);
+      }
+    };
+    wrapped._v102 = true; wrapped._orig = orig;
+    try { return setFn(name, wrapped); } catch (e) { return false; }
+  }
+
+  function install() {
+    if (installed) return true;
+    var ok = true;
+    ok = wrapBuilder('_v9BuildTorso', buildHeroTorso, false) && ok;
+    ok = wrapBuilder('_v9BuildHead', buildHeroHead, false) && ok;
+    ok = wrapBuilder('_v9BuildArm', buildHeroArm, true) && ok;
+    ok = wrapBuilder('_v9BuildLeg', buildHeroLeg, true) && ok;
+
+    var origHome = getFn('buildHome');
+    if (origHome && !origHome._v102) {
+      var wrappedHome = function () {
+        var g = origHome.apply(this, arguments);
+        try { buildCeilingLights(g); } catch (e) {
+          if (global.console) console.warn('[V10.2] ceiling fixtures failed', e && e.message);
+        }
+        return g;
+      };
+      wrappedHome._v102 = true;
+      try { ok = setFn('buildHome', wrappedHome) && ok; } catch (e) { ok = false; }
+    }
+    var origLight = getFn('applyLighting');
+    if (origLight && !origLight._v102) {
+      var wrappedLight = function (now, scene) {
+        var out = origLight.apply(this, arguments);
+        try {
+          var tNow = (typeof performance !== 'undefined') ? performance.now() : Date.now();
+          var dt = lastLightT ? clamp((tNow - lastLightT) / 1000, 0.001, 0.1) : 1 / 60;
+          lastLightT = tNow;
+          var d = now || new Date();
+          var w = hostW();
+          updateCeiling(dt, d.getHours() + d.getMinutes() / 60, scene, w && w.envName);
+        } catch (e) { /* ceiling is additive; never break lighting */ }
+        return out;
+      };
+      wrappedLight._v102 = true;
+      try { ok = setFn('applyLighting', wrappedLight) && ok; } catch (e) { ok = false; }
+    }
+    try { installCameraToggle(); } catch (e) { /* button is optional */ }
+    installed = true;
+    return ok;
+  }
+
+  var V102 = {
+    version: '10.2-A',
+    install: install,
+    cameraFrame: cameraFrame,
+    updateCamera: updateCamera,
+    toggleCamera: toggleCamera,
+    setCameraMode: setCameraMode,
+    installCameraToggle: installCameraToggle,
+    lightState: lightState,
+    buildCeilingLights: buildCeilingLights,
+    updateCeiling: updateCeiling,
+    geometry: { profile: profileGeo, ellipsoid: ellipsoidGeo, swept: sweptGeo, prism: prismGeo },
+    builders: { torso: buildHeroTorso, head: buildHeroHead, arm: buildHeroArm, leg: buildHeroLeg },
+    _camState: camState,
+    get ceiling() { return ceilingFixtures; },
+    get installed() { return installed; }
+  };
+  global.V102 = V102;
+  global.v102CameraFrame = cameraFrame;
+  global.v102UpdateCamera = updateCamera;
+  global.v102ToggleCamera = toggleCamera;
+  global.v102LightState = lightState;
+  if (typeof module !== 'undefined' && module.exports) module.exports = V102;
+
+  // Auto-install only inside the app (host rig present). Standalone
+  // loads (node tests of the pure functions) skip wrapping.
+  if (typeof _v9BuildTorso === 'function' && hostW()) install();
+})(typeof window !== 'undefined' ? window : globalThis);
+
+window.__v102CameraMode='close';
+window.__v102ToggleCamera=function(){var m=(window.V102&&V102.toggleCamera)?V102.toggleCamera():'close';window.__v102CameraMode=m;return m;};
 initWorld();
 /* fallback buttons */
 (function(){ const r=$("world-retry"),d=$("world-debug-btn");
@@ -10743,6 +11716,786 @@ $("reset-btn").addEventListener("click",()=>{
   renderToday();renderMore();refreshAIStatus();
   toast("Reset. Both counters back to Day 276.");
 });
+
+/* ===== V10.2 PATCH B: voice + tap interactions ===== */
+/* ================================================================
+   THE OTHER IZAN V10.2 — WORKSTREAM B
+   4. HIS VOICE (speechSynthesis, tap-to-speak only)
+   5. TAP INTERACTIONS (raycast popovers) + camera toggle button
+
+   INTEGRATION: paste this whole block INSIDE the main app <script>
+   (it reads same-scope globals: W, cv, store, saveStore, live,
+   currentActivity, currentSceneInfo, updateThought, toast,
+   spawnSparkles, $). It will NOT work as a separate <script> —
+   those are const/let, not window properties. See patchB-notes.md
+   for exact anchors. Safe to paste before the START section;
+   world-dependent init polls until W.ready, then registers taps.
+   Pure functions are exported for Node tests (module.exports).
+   ================================================================ */
+(function () {
+  "use strict";
+
+  /* ============================================================
+     4. HIS VOICE
+     Calm, serious young man. Default: voice ON but tap-to-speak
+     ONLY — nothing ever speaks on load, on a timer, or on scene
+     change. Mute persists in store.settings.voiceMuted (the app's
+     existing settings object, saved by saveStore() into
+     localStorage "other-izan-v4"). Standalone fallback key is
+     only used if the app store is absent (tests / preview).
+     ============================================================ */
+  var VOICE_PITCH = 0.88, VOICE_RATE = 0.92, VOICE_VOLUME = 1;
+  var VOICE_MAX_CHARS = 220;
+  var VOICE_FALLBACK_KEY = "other-izan-voice-muted";
+
+  /* Known calm male English voices across macOS/iOS, Windows,
+     Chrome/Android. Matched as whole name tokens / substrings. */
+  var MALE_VOICE_NAMES = [
+    "daniel", "alex", "aaron", "fred", "tom", "arthur", "george",
+    "oliver", "jamie", "gordon", "rishi", "ravi", "prabhat",
+    "google uk english male", "google us english male",
+    "microsoft guy", "microsoft christopher", "microsoft eric",
+    "microsoft roger", "microsoft steffan", "microsoft brian",
+    "microsoft andrew", "microsoft david", "microsoft mark",
+    "microsoft ryan", "microsoft thomas", "microsoft william",
+    "microsoft prabhat"
+  ];
+
+  var FEMALE_VOICE_NAMES = [
+    "samantha", "karen", "moira", "tessa", "fiona", "serena", "kate",
+    "susan", "zira", "aria", "jenny", "michelle", "ana", "emma",
+    "joanna", "salli", "kendra", "kimberly", "amy", "nicole", "veena",
+    "priya", "heera", "neerja", "lekha", "google uk english female",
+    "google us english female", "microsoft aria", "microsoft jenny",
+    "microsoft michelle", "microsoft zira", "microsoft sonia",
+    "microsoft libby", "microsoft maisie", "allison", "ava", "catherine",
+    "joelle", "nicky", "siri"
+  ];
+  var KID_VOICE_HINTS = ["kid", "child", "junior", "young girl", "young boy",
+    "bubbles", "princess", "cartoon", "chipmunk"];
+
+  function voiceNameHas(name, list) {
+    for (var i = 0; i < list.length; i++) {
+      var n = list[i];
+      if (n.indexOf(" ") >= 0) { if (name.indexOf(n) >= 0) return true; }
+      else if (new RegExp("(^|[^a-z])" + n + "([^a-z]|$)").test(name)) return true;
+    }
+    return false;
+  }
+
+  /* Pure: score one voice-like {name, lang, localService, default}. */
+  function scoreVoice(v) {
+    if (!v || !v.name) return -Infinity;
+    var name = String(v.name).toLowerCase();
+    var lang = String(v.lang || "").toLowerCase().replace("_", "-");
+    var s = 0;
+    if (/^en($|-)/.test(lang)) s += 30; else s -= 45;
+    if (lang === "en-gb" || lang === "en-us") s += 6;
+    if (lang === "en-in") s += 4;
+    /* "female" contains "male" — check it FIRST and hard. */
+    if (name.indexOf("female") >= 0) s -= 90;
+    else if (/(^|[^a-z])male([^a-z]|$)/.test(name)) s += 55;
+    if (voiceNameHas(name, MALE_VOICE_NAMES)) s += 60;
+    if (voiceNameHas(name, FEMALE_VOICE_NAMES)) s -= 80;
+    if (voiceNameHas(name, KID_VOICE_HINTS)) s -= 70;
+    if (/neural|natural|premium|enhanced|wavenet|studio/.test(name)) s += 8;
+    if (v.localService) s += 4;           /* no network, no stall */
+    if (v.default) s += 2;
+    return s;
+  }
+
+  /* Pure: pick the best voice, or null for an empty list. A lone
+     female English voice still wins over silence (pitch 0.88
+     carries it); only a truly empty list returns null. */
+  function selectVoice(voices) {
+    if (!voices || !voices.length) return null;
+    var best = null, bestScore = -Infinity;
+    for (var i = 0; i < voices.length; i++) {
+      var sc = scoreVoice(voices[i]);
+      if (sc > bestScore) { bestScore = sc; best = voices[i]; }
+    }
+    return best;
+  }
+
+  /* Pure: make a thought speakable — strip markdown, links, URLs,
+     emoji/symbols, collapse whitespace, cap length at a sentence
+     or word boundary. Returns "" for nothing-speakable input. */
+  function cleanLine(text, maxChars) {
+    var cap = maxChars || VOICE_MAX_CHARS;
+    var t = String(text == null ? "" : text);
+    t = t.replace(/!\[[^\]]*\]\([^)]*\)/g, " ");          /* images */
+    t = t.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");        /* links -> label */
+    t = t.replace(/https?:\/\/\S+/g, " ");                /* bare URLs */
+    t = t.replace(/`{1,3}([^`]*)`{1,3}/g, "$1");          /* code spans */
+    t = t.replace(/^\s{0,3}#{1,6}\s+/gm, "");             /* headings */
+    t = t.replace(/^\s*[-*+>]\s+/gm, "");                 /* bullets/quotes */
+    t = t.replace(/(\*\*|__|\*|_|~~)/g, "");              /* emphasis */
+    t = t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, " ");
+    t = t.replace(/[•·|_~^<>{}[\]\\]/g, " ");
+    t = t.replace(/\s+/g, " ").trim();
+    t = t.replace(/\s+([,.!?;:])/g, "$1");
+    if (t.length > cap) {
+      var cut = t.slice(0, cap);
+      var lastStop = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "),
+        cut.lastIndexOf("? "));
+      if (lastStop > cap * 0.45) t = cut.slice(0, lastStop + 1);
+      else {
+        var lastSpace = cut.lastIndexOf(" ");
+        t = (lastSpace > 0 ? cut.slice(0, lastSpace) : cut).trim();
+        if (!/[.!?]$/.test(t)) t += ".";
+      }
+    }
+    return t;
+  }
+
+  /* ---- mute state (persisted) ---- */
+  function appStore() {
+    try { return (typeof store !== "undefined" && store) ? store : null; }
+    catch (e) { return null; }
+  }
+  function voiceMuted() {
+    var st = appStore();
+    if (st && st.settings && typeof st.settings.voiceMuted === "boolean")
+      return st.settings.voiceMuted;
+    try {
+      if (typeof localStorage !== "undefined")
+        return localStorage.getItem(VOICE_FALLBACK_KEY) === "1";
+    } catch (e) {}
+    return false; /* default: on, tap-to-speak only */
+  }
+  function setVoiceMuted(muted) {
+    var st = appStore();
+    if (st) {
+      st.settings = st.settings || {};
+      st.settings.voiceMuted = !!muted;
+      try { if (typeof saveStore === "function") saveStore(); } catch (e) {}
+    }
+    try {
+      if (typeof localStorage !== "undefined")
+        localStorage.setItem(VOICE_FALLBACK_KEY, muted ? "1" : "0");
+    } catch (e) {}
+    if (muted) stopSpeaking();
+    syncVoiceUI();
+    return !!muted;
+  }
+
+  /* ---- synthesis ---- */
+  var _voice = null, _voicesReady = false;
+  function synth() {
+    try {
+      return (typeof window !== "undefined" && "speechSynthesis" in window)
+        ? window.speechSynthesis : null;
+    } catch (e) { return null; }
+  }
+  function refreshVoices() {
+    var sy = synth(); if (!sy) return null;
+    var list = [];
+    try { list = sy.getVoices() || []; } catch (e) {}
+    if (list.length) { _voice = selectVoice(list); _voicesReady = true; }
+    syncVoiceUI();
+    return _voice;
+  }
+  function stopSpeaking() {
+    var sy = synth();
+    if (sy) { try { sy.cancel(); } catch (e) {} }
+  }
+  /* Speak one line. Cancels whatever came before. Returns true if
+     an utterance was actually queued; false when muted, unsupported,
+     or nothing speakable — callers never need to care. */
+  function speakLine(text) {
+    if (voiceMuted()) return false;
+    var sy = synth(); if (!sy) return false;
+    var line = cleanLine(text);
+    if (!line) return false;
+    if (!_voicesReady) refreshVoices(); /* voices may load late */
+    try {
+      sy.cancel();
+      var u = new SpeechSynthesisUtterance(line);
+      if (_voice) { u.voice = _voice; u.lang = _voice.lang || "en-GB"; }
+      else u.lang = "en-GB";
+      u.pitch = VOICE_PITCH; u.rate = VOICE_RATE; u.volume = VOICE_VOLUME;
+      sy.speak(u);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ============================================================
+     5. TAP INTERACTIONS — pure content builders first.
+     stats shape (all fields optional; builders never invent):
+       { thought, caption, label, scene, eraDay, outfit,
+         completed:{calls,convs,appts,meetings,followups,prep,
+                    quranNew,quranRev,workout,deeds,sleep,...},
+         plan:{same keys}, goals:[{text,done}], catLine }
+     completed = done so far today, plan = full intended day
+     (exactly currentActivity()'s .completed / .plan semantics).
+     ============================================================ */
+  function num(v) { var n = parseFloat(v); return isNaN(n) || n < 0 ? 0 : n; }
+  function fmtNum(v) {
+    var n = num(v);
+    return (Math.round(n * 10) / 10).toString().replace(/\.0$/, "");
+  }
+  function plural(n, one, many) { return fmtNum(n) + " " + (num(n) === 1 ? one : many); }
+
+  var OUTFIT_LABELS = {
+    formal: "Dust-rose shirt, black vest, black tie — locked-in formal",
+    shirt: "Warm brown shirt, dark trousers",
+    hoodie: "Olive hoodie, dark trousers",
+    maroon: "Maroon hoodie, dark trousers",
+    mustard: "Mustard hoodie, dark trousers",
+    black: "Black hoodie, black trousers",
+    athletic: "Maroon training top, shorts",
+    workout: "Maroon training top, shorts",
+    prayer: "Cream kurta and cap",
+    quran: "Cream kurta and cap",
+    school: "School uniform — cream shirt, tie",
+    sleep: "Sleep clothes, barefoot",
+    swim: "Swim shorts",
+    towel: "Just out of the shower",
+    apron: "Apron over home clothes",
+    home: "Olive tee and shorts, barefoot",
+    wedding: "Cream shirt, black coat and tie"
+  };
+  function outfitLabel(outfit) {
+    return OUTFIT_LABELS[outfit] || "His everyday fit";
+  }
+
+  var CAT_LINES = [
+    "She runs this house. He just pays the rent in fish.",
+    "One slow blink. That's cat for: approved.",
+    "She checked his work. No notes.",
+    "Fed on schedule, like everything else in this house.",
+    "She's not impressed by the grind. She's proud anyway."
+  ];
+  function catLineFor(seed) {
+    var n = Math.abs(Math.floor(num(seed))) % CAT_LINES.length;
+    return CAT_LINES[n];
+  }
+
+  function buildTapContent(kind, stats) {
+    var s = stats || {};
+    var c = s.completed || {}, p = s.plan || {};
+    var out = { kind: kind, title: "", headline: "", lines: [], voiceLine: null };
+    switch (kind) {
+      case "hero": {
+        out.title = "Other Izan";
+        out.headline = s.thought || "Locked in. One thing at a time.";
+        if (s.label) out.lines.push("Right now: " + s.label.toLowerCase());
+        if (s.eraDay) out.lines.push("Day " + s.eraDay + " · earned, not wished");
+        out.voiceLine = out.headline;
+        break;
+      }
+      case "desk": {
+        out.title = "The desk";
+        if (num(c.calls) > 0) {
+          out.headline = plural(c.calls, "cold call", "cold calls") + " done today";
+          if (num(p.calls) > num(c.calls))
+            out.lines.push(fmtNum(p.calls) + " planned for the day");
+        } else if (num(p.calls) > 0) {
+          out.headline = "No calls yet";
+          out.lines.push(fmtNum(p.calls) + " dials planned tonight");
+        } else {
+          out.headline = "No calls today";
+          out.lines.push("Rest day for the phone — prep and follow-ups instead");
+        }
+        if (num(c.convs) > 0)
+          out.lines.push(plural(c.convs, "conversation", "conversations") + " with owners");
+        var meets = num(c.appts) + num(c.meetings);
+        if (meets > 0) out.lines.push(plural(meets, "meeting", "meetings") + " on the board");
+        if (num(c.followups) > 0)
+          out.lines.push(plural(c.followups, "follow-up", "follow-ups") + " sent");
+        if (num(c.prep) >= 15)
+          out.lines.push(fmtNum(c.prep) + " min of prospect research done");
+        break;
+      }
+      case "quran": {
+        out.title = "Quran";
+        var newDone = num(c.quranNew), revDone = num(c.quranRev);
+        if (newDone > 0 || revDone > 0) {
+          out.headline = (newDone > 0
+            ? fmtNum(newDone) + (newDone === 1 ? " page" : " pages") + " memorized"
+            : "Revision done") +
+            (revDone > 0 ? " · " + fmtNum(revDone) + " revised" : "");
+        } else {
+          out.headline = "Today's page is still ahead";
+        }
+        if (num(p.quranNew) > newDone || num(p.quranRev) > revDone)
+          out.lines.push("Planned: " + fmtNum(p.quranNew) + " new · " +
+            fmtNum(p.quranRev) + " revision");
+        out.lines.push("Slowly. It'll stay.");
+        break;
+      }
+      case "bed": {
+        out.title = "Sleep";
+        if (num(c.sleep) > 0) {
+          out.headline = fmtNum(c.sleep) + " hours last night";
+        } else if (num(p.sleep) > 0) {
+          out.headline = fmtNum(p.sleep) + " hours planned tonight";
+        } else {
+          out.headline = "Early to bed, up for Fajr";
+        }
+        out.lines.push("Lights out 10:30 · up for Fajr");
+        out.lines.push("Tomorrow's version of him is built here.");
+        break;
+      }
+      case "wardrobe": {
+        out.title = "Wardrobe";
+        out.headline = outfitLabel(s.outfit);
+        out.lines.push("Fresh fit, fresh focus.");
+        break;
+      }
+      case "cat": {
+        out.title = "The cat";
+        out.headline = s.catLine || CAT_LINES[0];
+        break;
+      }
+      case "whiteboard": {
+        out.title = s.eraDay ? "Day " + s.eraDay + " · goals" : "Today's goals";
+        out.headline = "No zero days";
+        var goals = Array.isArray(s.goals) ? s.goals : [];
+        out.lines = goals.map(function (g) {
+          return (g.done ? "✓ " : "○ ") + g.text;
+        });
+        if (!out.lines.length) out.lines.push("Fajr + 1 page Quran");
+        break;
+      }
+      default:
+        out.title = "His world";
+        out.headline = s.caption || "He's in there, living it.";
+    }
+    return out;
+  }
+
+  /* Goals exactly as painted on the 3D whiteboard (boardDraw,
+     ~line 6988), with done-state read honestly from completed
+     stats instead of the canvas's hardcoded first tick. */
+  function goalsFromStats(completed) {
+    var c = completed || {};
+    return [
+      { text: "Fajr + 1 page Quran",
+        done: num(c.quranNew) > 0 || num(c.quranRev) > 0 },
+      { text: fmtNum(c.calls) + " cold calls", done: num(c.calls) > 0 },
+      { text: "Train + dead hang", done: num(c.workout) > 0 },
+      { text: "Family time, no phone", done: num(c.deeds) > 0 },
+      { text: "Sleep by 10:30", done: false }
+    ];
+  }
+
+  /* Pure tap-vs-drag test: short, near-still press = tap. */
+  function isTap(down, up) {
+    if (!down || !up) return false;
+    var dx = up.x - down.x, dy = up.y - down.y;
+    return (dx * dx + dy * dy) <= 144 && (up.t - down.t) <= 500 &&
+      (up.t - down.t) >= 0;
+  }
+
+  /* Tag a group (and every descendant) as tappable. Pure enough
+     to unit-test with fake {userData, traverse} objects. */
+  function tagTapTarget(root, kind) {
+    if (!root) return null;
+    root.userData = root.userData || {};
+    root.userData.tap = { kind: kind };
+    if (typeof root.traverse === "function") {
+      root.traverse(function (o) {
+        o.userData = o.userData || {};
+        o.userData.tap = { kind: kind };
+      });
+    }
+    return root;
+  }
+  function tapKindOf(object) {
+    var o = object;
+    while (o) {
+      if (o.userData && o.userData.tap && o.userData.tap.kind)
+        return o.userData.tap.kind;
+      o = o.parent;
+    }
+    return null;
+  }
+
+  /* ============================================================
+     Browser-only wiring below. Everything is guarded so this
+     file also loads cleanly in Node for the pure-function tests.
+     ============================================================ */
+  var inBrowser = typeof window !== "undefined" &&
+    typeof document !== "undefined";
+  var tapRoots = [];        /* [{root, kind}] currently registered */
+  var popEl = null, popKind = null;
+
+  function el(id) { return inBrowser ? document.getElementById(id) : null; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  /* Real data, from the app's own accessors — nothing invented.
+     currentActivity() already returns completed vs plan, the live
+     thought and label; W.hero.outfit is set by setOutfit();
+     store.eraDay is the earned-day counter. */
+  function collectTapStats() {
+    var now = new Date(), stats = { completed: {}, plan: {} };
+    try {
+      if (typeof currentActivity === "function") {
+        var a = currentActivity(now);
+        stats.completed = a.completed || {};
+        stats.plan = a.plan || {};
+        stats.thought = a.thought || "";
+        stats.caption = a.caption || "";
+        stats.label = a.label || "";
+        stats.scene = a.scene || "";
+      }
+    } catch (e) {}
+    try {
+      if (typeof currentSceneInfo === "function")
+        stats.scene = currentSceneInfo().scene || stats.scene;
+    } catch (e) {}
+    try {
+      if (typeof W !== "undefined" && W.hero) stats.outfit = W.hero.outfit;
+    } catch (e) {}
+    var st = appStore();
+    if (st) stats.eraDay = st.eraDay || null;
+    stats.goals = goalsFromStats(stats.completed);
+    /* Cat line rotates by day + 6h block — deterministic, not random. */
+    var seed = now.getFullYear() * 372 + (now.getMonth() + 1) * 31 +
+      now.getDate() + Math.floor(now.getHours() / 6);
+    stats.catLine = catLineFor(seed);
+    return stats;
+  }
+
+  /* Register tappable roots from the live world. Anchors are the
+     W.anim registry the home builder fills (deskGroup, rehal,
+     quranBook, prayerMat, bed, wardrobe, board, catBowl, catBed)
+     plus W.hero.group and W.cat.group. Re-callable: safe after a
+     GLB avatar load (W.anim.glbAvatar) or env rebuild. */
+  function registerTapTargets() {
+    tapRoots = [];
+    if (typeof W === "undefined" || !W) return tapRoots;
+    var A = W.anim || {};
+    var map = [
+      [W.hero && W.hero.group, "hero"],
+      [A.glbAvatar, "hero"],
+      [A.deskGroup, "desk"],
+      [A.rehal, "quran"], [A.quranBook, "quran"], [A.prayerMat, "quran"],
+      [A.bed, "bed"],
+      [A.wardrobe, "wardrobe"],
+      [A.board, "whiteboard"],
+      [W.cat && W.cat.group, "cat"],
+      [A.catBowl, "cat"], [A.catBed, "cat"]
+    ];
+    map.forEach(function (pair) {
+      if (pair[0]) { tagTapTarget(pair[0], pair[1]); tapRoots.push(pair[0]); }
+    });
+    return tapRoots;
+  }
+
+  function chainVisible(o) {
+    while (o) { if (o.visible === false) return false; o = o.parent; }
+    return true;
+  }
+  /* Raycast a client point; returns tap kind or null. Invisible
+     envs are filtered by hand — THREE's Raycaster ignores
+     .visible, so without this the home furniture would block
+     taps in the river/forest/bath envs. */
+  function pickTapKind(clientX, clientY) {
+    try {
+      if (typeof W === "undefined" || !W.ready || !W.T || !W.camera)
+        return null;
+      var canvas = (typeof cv !== "undefined" && cv) ? cv : el("scene-canvas");
+      if (!canvas) return null;
+      if (!tapRoots.length) registerTapTargets();
+      var r = canvas.getBoundingClientRect();
+      if (!r.width || !r.height) return null;
+      var nd = new W.T.Vector2(((clientX - r.left) / r.width) * 2 - 1,
+        -((clientY - r.top) / r.height) * 2 + 1);
+      var ray = new W.T.Raycaster();
+      ray.setFromCamera(nd, W.camera);
+      var roots = tapRoots.filter(chainVisible);
+      var hits = ray.intersectObjects(roots, true);
+      for (var i = 0; i < hits.length; i++) {
+        if (!chainVisible(hits[i].object)) continue;
+        var kind = tapKindOf(hits[i].object);
+        if (kind) return kind;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  /* ---- popover card ---- */
+  function ensurePopover() {
+    popEl = el("tap-pop");
+    if (popEl) return popEl;
+    var host = el("screen-today") || document.body;
+    popEl = document.createElement("div");
+    popEl.id = "tap-pop";
+    popEl.setAttribute("role", "dialog");
+    popEl.setAttribute("aria-live", "polite");
+    popEl.hidden = true;
+    host.appendChild(popEl);
+    return popEl;
+  }
+  function hidePopover() {
+    if (popEl) popEl.hidden = true;
+    popKind = null;
+  }
+  function showPopover(content, clientX, clientY) {
+    var pop = ensurePopover();
+    popKind = content.kind;
+    var lines = content.lines.map(function (l) {
+      return '<div class="tap-pop-line">' + esc(l) + "</div>";
+    }).join("");
+    var voiceBtn = content.voiceLine
+      ? '<button type="button" class="tap-pop-voice" id="tap-pop-voice">' +
+        (voiceMuted() ? "Voice is muted" : "Hear him say it") + "</button>"
+      : "";
+    pop.innerHTML =
+      '<button type="button" class="tap-pop-close" id="tap-pop-close" ' +
+        'aria-label="Close">×</button>' +
+      '<div class="tap-pop-eyebrow">' + esc(content.title) + "</div>" +
+      '<div class="tap-pop-head">' + esc(content.headline) + "</div>" +
+      lines + voiceBtn;
+    pop.hidden = false;
+    /* Anchor near the tap, clamped inside the scene. */
+    var host = el("screen-today");
+    var hr = host ? host.getBoundingClientRect()
+      : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+    var pw = pop.offsetWidth || 300, ph = pop.offsetHeight || 160;
+    var x = clientX - hr.left - pw / 2;
+    var y = clientY - hr.top - ph - 18;
+    x = Math.max(12, Math.min(x, hr.width - pw - 12));
+    if (y < 76) y = clientY - hr.top + 22; /* flip below near the top */
+    y = Math.max(12, Math.min(y, hr.height - ph - 120));
+    pop.style.left = x + "px";
+    pop.style.top = y + "px";
+    var close = el("tap-pop-close");
+    if (close) close.addEventListener("click", hidePopover);
+    var vb = el("tap-pop-voice");
+    if (vb) vb.addEventListener("click", function () {
+      if (voiceMuted()) { setVoiceMuted(false); }
+      speakLine(content.voiceLine);
+      vb.textContent = "Hear him say it";
+    });
+  }
+
+  var LOCKED_SCENES = ["calls", "build", "quran", "study", "school"];
+  function handleTapKind(kind, clientX, clientY) {
+    var stats = collectTapStats();
+    var content = buildTapContent(kind, stats);
+    showPopover(content, clientX, clientY);
+    if (kind === "hero") {
+      /* Same reaction the old pointerdown handler (~3498) gave —
+         integrator should DELETE that handler, see notes. */
+      var locked = LOCKED_SCENES.indexOf(stats.scene) >= 0;
+      try {
+        if (typeof live !== "undefined") {
+          live.reaction = 1.7;
+          live.reactionKind = locked ? "glare" : "wave";
+        }
+        if (locked) { if (typeof toast === "function") toast("He's locked in. Respect the grind."); }
+        else if (typeof spawnSparkles === "function") spawnSparkles();
+        if (typeof updateThought === "function" &&
+            typeof currentSceneInfo === "function")
+          updateThought(currentSceneInfo(), true);
+      } catch (e) {}
+      /* Tap-to-speak: only here, only on his tap, never automatic.
+         Locked-in scenes stay silent until he taps "Hear him". */
+      if (!locked && content.voiceLine) speakLine(content.voiceLine);
+    }
+    return content;
+  }
+
+  /* ---- pointer wiring: tap vs drag/scroll, hover cursor ---- */
+  function wireCanvas() {
+    var canvas = (typeof cv !== "undefined" && cv) ? cv : el("scene-canvas");
+    if (!canvas || canvas._v102TapWired) return;
+    canvas._v102TapWired = true;
+    var down = null;
+    canvas.addEventListener("pointerdown", function (e) {
+      if (e.isPrimary === false) return;
+      down = { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId };
+    });
+    canvas.addEventListener("pointercancel", function () { down = null; });
+    canvas.addEventListener("pointerup", function (e) {
+      if (!down || e.pointerId !== down.id) { down = null; return; }
+      var up = { x: e.clientX, y: e.clientY, t: Date.now() };
+      var wasTap = isTap(down, up);
+      down = null;
+      if (!wasTap) return; /* drag / scroll / parallax — not a tap */
+      var kind = pickTapKind(e.clientX, e.clientY);
+      if (kind) handleTapKind(kind, e.clientX, e.clientY);
+      else hidePopover();  /* tap elsewhere dismisses */
+    });
+    /* Desktop hover: throttled raycast, pointer cursor over taps. */
+    var lastHover = 0;
+    canvas.addEventListener("pointermove", function (e) {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      var now = Date.now();
+      if (now - lastHover < 90) return;
+      lastHover = now;
+      canvas.style.cursor = pickTapKind(e.clientX, e.clientY) ? "pointer" : "";
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") hidePopover();
+    });
+  }
+
+  /* ---- More-screen voice toggle + camera button ---- */
+  function syncVoiceUI() {
+    if (!inBrowser) return;
+    var btn = el("voice-toggle"), note = el("voice-note");
+    var muted = voiceMuted();
+    if (btn) {
+      btn.setAttribute("aria-checked", muted ? "false" : "true");
+      btn.classList.toggle("on", !muted);
+      btn.textContent = muted ? "His voice: muted" : "His voice: on";
+    }
+    if (note) {
+      if (!synth()) note.textContent =
+        "This browser has no speech voice — his thoughts stay on screen.";
+      else if (muted) note.textContent =
+        "Muted. He'll never speak until you turn this back on.";
+      else note.textContent = "Tap him in his world and he'll say his thought" +
+        (_voice ? " — voice: " + _voice.name + "." : ".") +
+        " He never speaks on his own.";
+    }
+  }
+  function ensureVoiceCard() {
+    if (el("voice-toggle")) return;
+    var more = el("screen-more");
+    if (!more) return;
+    var card = document.createElement("div");
+    card.className = "card"; card.id = "voice-card";
+    card.innerHTML = "<h3>His voice</h3>" +
+      '<div class="row">' +
+      '<button type="button" class="btn ghost" id="voice-toggle" ' +
+        'role="switch" aria-checked="true">His voice: on</button>' +
+      '<button type="button" class="btn" id="voice-test">Hear him</button>' +
+      "</div>" +
+      '<p class="note" id="voice-note" style="margin-top:10px"></p>';
+    /* Before the final version note, after the other cards. */
+    var last = more.querySelector("p.note:last-of-type");
+    if (last && last.parentNode === more) more.insertBefore(card, last);
+    else more.appendChild(card);
+  }
+  function wireVoiceUI() {
+    ensureVoiceCard();
+    var btn = el("voice-toggle"), test = el("voice-test");
+    if (btn && !btn._v102Wired) {
+      btn._v102Wired = true;
+      btn.addEventListener("click", function () {
+        setVoiceMuted(!voiceMuted());
+        if (typeof toast === "function")
+          toast(voiceMuted() ? "His voice is muted" : "His voice is on — tap him");
+      });
+    }
+    if (test && !test._v102Wired) {
+      test._v102Wired = true;
+      test.addEventListener("click", function () {
+        if (voiceMuted()) setVoiceMuted(false);
+        var stats = collectTapStats();
+        speakLine(stats.thought || "One page. One call. One day at a time.");
+      });
+    }
+    syncVoiceUI();
+  }
+
+  /* Camera wide/close button (logic is workstream A's).
+     Contract: A defines window.__v102ToggleCamera() returning
+     "wide" | "close" (or true = close), and may set
+     window.__v102CameraMode. B only renders + reflects state. */
+  function syncCameraBtn() {
+    var btn = el("cam-toggle");
+    if (!btn) return;
+    var mode = (typeof window !== "undefined" && window.__v102CameraMode) || "wide";
+    var close = mode === "close";
+    btn.setAttribute("aria-pressed", close ? "true" : "false");
+    btn.setAttribute("aria-label", close ? "Camera: close — tap for wide"
+                                         : "Camera: wide — tap for close");
+    var label = btn.querySelector(".cam-label");
+    if (label) label.textContent = close ? "Wide" : "Close";
+    btn.classList.toggle("cam-close", close);
+  }
+  function ensureCameraBtn() {
+    if (el("cam-toggle")) return;
+    var host = el("screen-today");
+    if (!host) return;
+    var btn = document.createElement("button");
+    btn.id = "cam-toggle"; btn.type = "button";
+    btn.innerHTML = '<span class="cam-ico">◎</span>' +
+      '<span class="cam-label">Close</span>';
+    host.appendChild(btn);
+  }
+  function wireCameraBtn() {
+    ensureCameraBtn();
+    var btn = el("cam-toggle");
+    if (!btn || btn._v102Wired) { syncCameraBtn(); return; }
+    btn._v102Wired = true;
+    btn.addEventListener("click", function () {
+      var fn = (typeof window !== "undefined") && window.__v102ToggleCamera;
+      if (typeof fn !== "function") {
+        if (typeof toast === "function") toast("Camera toggle is on its way");
+        return;
+      }
+      try {
+        var mode = fn();
+        if (mode === "wide" || mode === "close")
+          window.__v102CameraMode = mode;
+        else if (typeof mode === "boolean")
+          window.__v102CameraMode = mode ? "close" : "wide";
+      } catch (e) {}
+      syncCameraBtn();
+    });
+    syncCameraBtn();
+  }
+
+  /* ---- init ---- */
+  var _initDone = false;
+  function initV102B() {
+    if (!inBrowser || _initDone) return;
+    _initDone = true;
+    refreshVoices();
+    var sy = synth();
+    if (sy && typeof sy.addEventListener === "function")
+      sy.addEventListener("voiceschanged", refreshVoices);
+    else if (sy) sy.onvoiceschanged = refreshVoices;
+    wireVoiceUI();
+    wireCameraBtn();
+    wireCanvas();
+    /* World builds async (initWorld): register taps once ready,
+       and keep re-registering cheaply in case envs/avatar swap. */
+    var tries = 0;
+    (function waitWorld() {
+      try {
+        if (typeof W !== "undefined" && W.ready) {
+          registerTapTargets();
+          return;
+        }
+      } catch (e) {}
+      if (++tries < 120) setTimeout(waitWorld, 500); /* up to 60s */
+    })();
+  }
+  if (inBrowser) {
+    if (document.readyState === "loading")
+      document.addEventListener("DOMContentLoaded", initV102B);
+    else initV102B();
+  }
+
+  var api = {
+    /* pure, unit-tested */
+    selectVoice: selectVoice, scoreVoice: scoreVoice, cleanLine: cleanLine,
+    buildTapContent: buildTapContent, goalsFromStats: goalsFromStats,
+    outfitLabel: outfitLabel, catLineFor: catLineFor, isTap: isTap,
+    tagTapTarget: tagTapTarget, tapKindOf: tapKindOf,
+    /* runtime */
+    speakLine: speakLine, stopSpeaking: stopSpeaking,
+    voiceMuted: voiceMuted, setVoiceMuted: setVoiceMuted,
+    refreshVoices: refreshVoices, collectTapStats: collectTapStats,
+    registerTapTargets: registerTapTargets, pickTapKind: pickTapKind,
+    handleTapKind: handleTapKind, hidePopover: hidePopover,
+    syncCameraBtn: syncCameraBtn, init: initV102B,
+    VOICE_PITCH: VOICE_PITCH, VOICE_RATE: VOICE_RATE
+  };
+  if (typeof window !== "undefined") window.__v102B = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})();
 
 /* ================================================================
    START — he's already mid-something when you open it.
