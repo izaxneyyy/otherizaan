@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Other Izan · V10</title>
+<title>The Other Izan · V10.1</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='30' fill='%23f3e9d2'/%3E%3Ccircle cx='39' cy='42' r='6' fill='%232a1a0e'/%3E%3Ccircle cx='61' cy='42' r='6' fill='%232a1a0e'/%3E%3Crect x='28' y='68' width='44' height='26' rx='12' fill='%23d97742'/%3E%3C/svg%3E">
 <style>
 /* ============ V9: ultimate parallel life, a living 3D figure, almost no text. ============ */
@@ -193,7 +193,7 @@ textarea{min-height:110px;resize:vertical}
 .wl.D{background:rgba(227,168,43,.16);color:var(--mustard)} .wl.none{background:#2e2015;color:var(--mut)}
 .pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;color:var(--mut)}
 .dot{width:8px;height:8px;border-radius:50%;background:#5a4632}.dot.live{background:var(--mustard)}
-.toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;
+.toast{position:fixed;left:50%;transform:translate(-50%,-16px);top:calc(78px + env(safe-area-inset-top));bottom:auto;z-index:60;max-width:min(92vw,560px);text-align:center;
  background:rgba(46,30,18,.94);border:1px solid rgba(255,226,190,.18);color:var(--ink);border-radius:999px;
  padding:11px 20px;font-size:14px;opacity:0;pointer-events:none;transition:all .35s;max-width:88vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -231,7 +231,7 @@ textarea{min-height:110px;resize:vertical}
 @media(max-width:560px){.caption{white-space:normal;text-align:center;width:92vw}.thought{font-size:13.5px;padding:9px 14px}.day-num{font-size:38px}.ring svg{width:54px;height:54px}.ring .val{margin-top:-40px;font-size:16px}.ring .who{margin-top:13px}#wake-chip{bottom:calc(226px + env(safe-area-inset-bottom))}}
 .panel-scroll{min-height:0;padding-top:calc(64px + env(safe-area-inset-top))}
 .caption{max-width:94vw;overflow:hidden;text-overflow:ellipsis}
-.toast{bottom:calc(176px + env(safe-area-inset-bottom))}
+.toast{top:calc(84px + env(safe-area-inset-top));bottom:auto}
 @media(max-width:560px){#wake-chip{max-width:calc(100vw - 124px)}#mind-tab{padding-left:14px;padding-right:14px;font-size:10px}.today-top{padding-top:calc(66px + env(safe-area-inset-top))}}
 
 /* ===== V10C: header, unclipped text, narrative record ===== */
@@ -318,7 +318,7 @@ textarea{min-height:110px;resize:vertical}
       <div class="v10-date" id="v10-date">December 26, 2026</div>
       <div class="v10-era"><span id="day-num">Day 276</span> · earned business days</div>
       <div class="v10-now" id="v10-now"></div>
-      <button id="v10-done-toggle" aria-expanded="false" aria-controls="v10-done-list">Today's completed work ▾</button>
+      <button id="v10-done-toggle" aria-expanded="false" aria-controls="v10-done-list">Today's completed business work ▾</button>
       <div id="v10-done-list" hidden></div>
     </div>
     <div class="rings">
@@ -382,7 +382,7 @@ textarea{min-height:110px;resize:vertical}
   <div class="chart-grid">
     <div class="chart-card"><h3>Where he beats you</h3><canvas id="radar" height="300"></canvas>
       <div class="legend"><span><i style="background:var(--terra)"></i>Him</span><span><i style="background:var(--amber)"></i>You</span></div></div>
-    <div class="chart-card"><h3>Your points, by source</h3><canvas id="donut" height="300"></canvas>
+    <div class="chart-card"><h3 id="donut-title">His points, by source</h3><canvas id="donut" height="300"></canvas>
       <div class="legend" id="donut-legend"></div></div>
   </div>
   <div class="chart-card" style="margin-top:14px"><h3>Last 7 days</h3><canvas id="line7" height="220"></canvas>
@@ -468,7 +468,7 @@ textarea{min-height:110px;resize:vertical}
     </div>
     <div class="row" style="margin-top:26px"><button class="btn danger small" id="reset-btn">Reset everything</button></div>
   </div>
-  <p class="note" style="text-align:center;margin-top:24px">The Other Izan · V10 — if you see V10 here, the new build loaded</p>
+  <p class="note" style="text-align:center;margin-top:24px">The Other Izan · V10.1 — if you see V10.1 here, the new build loaded</p>
 </section>
 </div>
 
@@ -509,7 +509,7 @@ const $ = id => document.getElementById(id);
 const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
 const round1 = n=>Math.round(n*10)/10;
 /* ===== V9.2 production diagnostics: never blank, always explain ===== */
-const APP_VERSION="V10";
+const APP_VERSION="V10.1";
 const DEBUG_ON=/[?&]debug=1/.test(location.search||"");
 const DBG={steps:[],errors:[],fps:0,frames:0,lastRenderAt:0,ai:"off",startedAt:Date.now()};
 function dbgStep(m){DBG.steps.push(((Date.now()-DBG.startedAt)/1000).toFixed(1)+"s "+m);if(DBG.steps.length>40)DBG.steps.shift();renderDebug();}
@@ -1364,31 +1364,27 @@ function currentActivity(now){
     meaningful:def.meaningful.slice(),info:sim.info,
     stats:sim.completed,completed:sim.completed,plan:sim.plan,sim:sim};
 }
-/* Completed-only meaningful items for today. Planned work never appears. */
+/* Completed BUSINESS EXECUTION only (V10.1): calls, conversations,
+   meetings, proposals, client work, content, follow-ups, research/
+   outreach. Fajr/Quran/training/family/study/learning live in
+   Compare/Life — never in this bookmark. Planned never appears. */
 function completedMeaningfulToday(now){
   now=now||new Date();
   const st=(typeof store!=="undefined")?store:null;
-  const sim=v10SimulateDay(now,now,st),c=sim.completed,info=sim.info;
-  const h=now.getHours()+now.getMinutes()/60,out=[];
-  if(h>=5.05)out.push("Fajr prayer");
-  if(c.quranNew>0||c.quranRev>0)out.push("Quran — "+c.quranNew+" new page, "+c.quranRev+" revised so far");
-  if(c.workout>=10)out.push("Training — "+c.workout+" min");
-  if(info.schoolDay&&h>=16.5)out.push("School day completed");
-  if(c.study>=20)out.push("Study — "+c.study+" min");
-  if(c.calls>0)out.push(c.calls+" cold calls, "+c.convs+" conversations");
-  if(c.appts>0)out.push(c.appts+" meeting booked");
-  if(c.meetings>0)out.push(c.meetings+" meeting attended");
-  if(c.followups>0)out.push(c.followups+" follow-ups sent");
-  if(c.prep>=20)out.push("Research / outreach — "+c.prep+" min");
-  if(c.clientMin>0)out.push("Client work — "+c.clientMin+" min");
-  if(c.proposals>0)out.push("Proposal sent");
+  const sim=v10SimulateDay(now,now,st),c=sim.completed,out=[];
+  if(c.calls>0)out.push(c.calls+" cold calls completed");
+  if(c.convs>0)out.push(c.convs+" conversation"+(c.convs===1?"":"s"));
+  if(c.appts>0)out.push(c.appts+" meeting"+(c.appts===1?"":"s")+" booked");
+  if(c.meetings>0)out.push(c.meetings+" meeting"+(c.meetings===1?"":"s")+" attended");
+  if(c.proposals>0)out.push(c.proposals+" proposal"+(c.proposals===1?"":"s")+" sent");
+  if(c.clientMin>0)out.push("Client work — "+c.clientMin+" min completed");
+  if(c.followups>0)out.push(c.followups+" follow-up"+(c.followups===1?"":"s")+" sent");
+  if(c.prep>=15)out.push("Prospect research / outreach — "+c.prep+" min completed");
   if(Math.max(c.contentMin,c.longFormMin)>=20)
     out.push("Content — "+Math.max(c.contentMin,c.longFormMin)+" min filmed / edited");
-  if(c.reels>0)out.push(c.reels+" meaningful reel completed");
+  if(c.reels>0)out.push(c.reels+" meaningful reel"+(c.reels===1?"":"s")+" completed");
   if(c.published>0)out.push("Content published");
-  if(c.deals>0||c.revenue>0)out.push("Deal / revenue — $"+c.revenue);
-  if(c.learningMin>=20)out.push("Business learning — "+c.learningMin+" min (tracked, not day-earning alone)");
-  if(c.deeds>0)out.push("Family / good deeds — "+c.deeds);
+  if(c.deals>0||c.revenue>0)out.push(c.deals+" deal"+(c.deals===1?"":"s")+" · $"+c.revenue+" revenue");
   return out;
 }
 if(typeof window!=="undefined"){
@@ -1496,7 +1492,9 @@ function compareV10Html(data){
     '<p class="note">Where you are falling behind: '+
     data.gaps.map(g=>v10Esc(g.label)+" (him "+g.him+", you "+g.me+")").join("; ")+'.</p>':
     '<p class="note">No clear area where he is pulling away this period.</p>';
-  return '<div class="day-row"><div>Business-day counter</div><div>him <b>Day '+
+  return '<p class="note">'+v10Esc(new Date().toLocaleDateString("en-IN",{month:"long",day:"numeric",year:"numeric"}))+' — Day '+data.otherDay+
+    ' is earned business days, not the day of the year. The counter only moves on execution.</p>'+
+    '<div class="day-row"><div>Earned business days</div><div>him <b>Day '+
     data.otherDay+'</b> · you <b>Day '+data.realDay+'</b></div></div>'+
     data.rows.map(row).join("")+planned+
     '<p class="verdict" style="margin-top:14px">'+v10Esc(data.verdict)+'</p>'+behind+
@@ -3101,41 +3099,48 @@ function v10PipelineLine(){
   return "No era funnel restored yet — restore your backup in More and the pipeline numbers appear here.";
 }
 function beatPlan(){
-  const now=new Date(), sim=simulateDay(now), s=sim.stats;
+  const now=new Date(), sim=simulateDay(now), c=sim.completed||sim.stats||{}, p=sim.plan||sim.stats||{};
   const mine=v10MyToday(now), myScoreNow=myScore(dateKey(now),sim.info);
-  const done=(typeof v10CompletedItems==="function")?v10CompletedItems(now,sim):[];
+  ["calls","convs","appts","meetings","followups","prep","clientMin","contentMin","longFormMin"].forEach(k=>{c[k]=c[k]||0;p[k]=p[k]||0;});
+  const dow=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][now.getDay()];
+  const myCalls=mine?(mine.calls||0):0, myConvs=mine?(mine.convs||0):0;
   const lines=[];
-  lines.push("Straight answer: you beat him by out-executing the plan, not by feeling ready. Here's the receipt.");
-  lines.push("Date: "+v10FullDate(now)+" · Day "+(store.eraDay||276)+" earned business days · "+sim.info.label+".");
-  lines.push("Already completed by him so far: "+(done.length?done.join("; "):"nothing meaningful yet — the day is still his to lose")+".");
+  lines.push("Business first. Everything else is decoration until this moves.");
+  lines.push(dow+", "+v10FullDate(now)+" · "+sim.info.label+" · Day "+(store.eraDay||276)
+    +" earned business days (you) vs Day "+(store.otherEraDay||276)+" (him). Next earned day is Day "
+    +((store.eraDay||276)+1)+".");
+  lines.push("Completed business execution so far — him: "+c.calls+" calls, "+c.convs
+    +" conversations, "+c.appts+" booked, "+c.meetings+" attended, "+c.followups
+    +" follow-ups, "+c.prep+" min research/outreach, "+c.clientMin+" min client work, "
+    +Math.max(c.contentMin,c.longFormMin)+" min content. You: "+myCalls+" calls, "+myConvs
+    +" conversations"+(mine?"":" (nothing logged — on paper that's a zero)")+".");
   if(sim.info.noCall){
-    lines.push("Today is a no-call day ("+sim.info.label+"), so calls are not the weapon. His full planned day: "
-      +s.prep+" min prep/list/scripts, "+s.followups+" follow-ups, "+(s.bizLearn||0)
-      +" min building, "+s.quranNew+" new Quran page + "+s.quranRev+" revised, "+s.workout+" min training.");
-    const myPrep=mine?((mine.prep||0)+(mine.bizLearn||0)+(mine.contentLongformMin||0)+(mine.clientWorkMin||0)):0;
-    const need=Math.max(0,(s.prep+(s.bizLearn||0))+1-myPrep);
-    lines.push("Exact move: do "+need+" more minutes of real prep/building/content than you've logged"
-      +(mine?" ("+myPrep+" min so far)":" (you've logged nothing yet)")
-      +", send "+Math.max(0,s.followups+1-(mine?mine.followups||0:0))+" follow-up(s), then Quran and training. Prep you can point to — a list, a script, a published video. 'Research' with nothing shipped doesn't count and you know it.");
+    lines.push("0 calls today — his and yours. No-call context ("+sim.info.label+"), so Day "+((store.eraDay||276)+1)
+      +" is earned another way: one substantial execution block — a serious long-form video filmed+edited, "
+      +"1–2 meaningful reels completed, a proposal sent, client work delivered, or 60+ min of real prospect "
+      +"research/outreach with follow-ups sent. Learning, Quran, training and family time are good — they do "
+      +"not earn the day alone. Or ignore the Saturday script and make 20 more calls — that earns it outright. "
+      +"Don't manufacture busywork; ship one real thing or rest honestly.");
+    lines.push("His planned block: "+p.prep+" min research/outreach, "+p.followups+" follow-ups, "
+      +Math.max(p.contentMin,p.longFormMin)+" min content, "+p.clientMin+" min client work (planned, not done). "
+      +"Beat it by finishing yours first and logging it.");
   }else{
-    lines.push("His full planned day today: "+s.calls+" calls, "+s.convs+" conversations, "+s.appts
-      +" appointment(s), "+s.meetings+" meeting(s), "+s.quranNew+" new Quran page + "+s.quranRev
-      +" revised, "+s.workout+" min training, scrolling kept to "+s.wasted+" min.");
-    const myCalls=mine?mine.calls||0:0, myConvs=mine?mine.convs||0:0;
-    lines.push("Exact move: make "+Math.max(0,s.calls+1-myCalls)+" more calls"
-      +(mine?" (you're on "+myCalls+")":" (you're on 0 logged — default loss territory)")
-      +" and get "+Math.max(0,s.convs+1-myConvs)+" more real conversation(s). Evening IST is US daytime; owners answer then, not when you feel brave. Dial first, script second, feelings last.");
-    lines.push("If a meeting or proposal lands, that jumps the queue: one booked meeting beats ten almost-conversations. Follow up every warm reply the same day — silence is where deals go to die.");
+    const needCalls=Math.max(0,Math.max(20,c.calls+1)-myCalls);
+    lines.push("To earn Day "+((store.eraDay||276)+1)+" today: "+needCalls+" more calls (genuine cold calls; "
+      +"20 minimum, 30 is a strong day)"+(c.calls>=20?", because he's already past 20":"")
+      +", or equivalent execution — a booked meeting, proposal, client delivery, or substantial published content. "
+      +"His plan is "+p.calls+" calls / "+p.convs+" conversations (planned, not done). "
+      +"Evening IST is US daytime. Owners answer then. Dial first, feelings last.");
+    if(myCalls===0)lines.push("Zero calls logged is the whole problem. Not your script, not your niche — zero. "
+      +"First 5 dials are the hardest; after that it's just volume.");
   }
-  lines.push("Non-negotiables that stack the score: "+s.quranNew+" new page + "+s.quranRev
-    +" revised (20% of the day), "+s.workout+"+ min training, study done before the evening block, scrolling under 30 min, sleep near 7.5h. Miss the Quran and training and even a big call block barely saves you.");
   lines.push(myScoreNow
-    ?"Score right now: you "+myScoreNow.total+" vs him "+sim.score.total+". "
-      +(myScoreNow.total>sim.score.total?"You're ahead — protect it. The classic choke is celebrating with two hours of reels."
-        :myScoreNow.total===sim.score.total?"Dead even. One category flips it — pick calls/prep and Quran, in that order."
-        :"You're "+(sim.score.total-myScoreNow.total+1)+" points behind. Business and Quran move points fastest; everything else is decoration until those move.")
-    :"You haven't logged today, so on paper he's winning by default — the dumbest way to lose. Do the work, then log it honestly tonight in Log, story-style.");
-  lines.push("Order for the rest of today: 1) Quran page/revision if not done. 2) Training. 3) The business block above, phone on the list, no 'one quick scroll'. 4) Follow-ups. 5) Log the day before sleep. That's the whole plan — boring, exact, beatable only if you actually do it.");
+    ?"Score: you "+myScoreNow.total+" vs him "+sim.score.total+" (completed work only). "
+      +(myScoreNow.total>sim.score.total?"You're ahead — protect it, don't celebrate with reels."
+        :"Close it with execution, not commentary.")
+    :"You haven't logged today, so he's winning by default — the dumbest way to lose. Do the work, log it tonight.");
+  lines.push("After the business block: Quran page, training, family, sleep ~10:30. In that order of honesty — "
+    +"business earns the day, the rest makes it a life.");
   return lines.join("\n");
 }
 function localAnswer(qRaw){
@@ -3338,7 +3343,8 @@ function currentSceneInfo(){
   const now=new Date();
   if(live.preview&&Date.now()<live.previewUntil){
     const base=sceneAt(now);
-    return {scene:live.preview,act:base.act,info:base.info,mood:SCENE_MOOD[live.preview]||"calm"};
+    return {scene:live.preview,act:live.preview,info:base.info,mood:SCENE_MOOD[live.preview]||"calm",
+      replay:true,replayLabel:live.replayLabel||null};
   }
   live.preview=null;
   return sceneAt(now);
@@ -3422,10 +3428,31 @@ function syncReplayBtn(){
   b.setAttribute("aria-label",on?"Back to now — live scene":"Replay a moment from his day");
   b.title=on?"Back to now":"Replay a moment from his day";
 }
+/* V10.1: snap hero to a scene instantly (used under the rewind
+   overlay) so label/caption never show while he is still walking
+   across the room from the previous scene. */
+function snapHeroToScene(scene){
+  try{
+    if(typeof W==="undefined"||!W.ready||!W.hero)return;
+    const plan=scenePlan(scene,new Date(),W.sub||0);
+    const spot=SPOTS[plan.spot];
+    if(spot.env!==W.envName)setEnv(spot.env,true);
+    placeHeroAt(plan.spot);
+    W.sceneName=scene; W.plan=plan;
+    applyPlan(plan);
+    if(W.hero._v10Pending)W.hero._v10Pending=null;
+    if(typeof setOutfit==="function"&&typeof __v10OutfitFor==="function")
+      setOutfit(W.hero,__v10OutfitFor(scene,W.sub||0,new Date()));
+    live.scene=scene;
+  }catch(e){ if(typeof dbgError==="function")dbgError(e,"snapHeroToScene"); }
+}
 function endReplay(silent){
   live.preview=null; live.previewUntil=0; live.replayLabel=null;
+  snapHeroToScene(sceneAt(new Date()).scene);
   syncReplayBtn();
   if(typeof renderCaption==="function")renderCaption();
+  if(typeof renderToday==="function")renderToday();
+  updateThought(currentSceneInfo(),true);
   if(!silent)toast("Back to now — "+captionFor(sceneAt(new Date())));
 }
 $("shuffle-btn").addEventListener("click",()=>{
@@ -3443,18 +3470,26 @@ $("shuffle-btn").addEventListener("click",()=>{
   rewinding=true;
   const ov=$("rewind-overlay"), tm=$("rewind-time");
   if(ov)ov.classList.add("on");
-  const t0=performance.now(), DUR=950;
+  const t0=performance.now(), DUR=1100;
+  let snapped=false;
   const step=(ts)=>{
     const p=clamp((ts-t0)/DUR,0,1), e=1-Math.pow(1-p,2);
     if(tm)tm.textContent=fmtHour(nowH+(targetH-nowH)*e);
+    if(p>=0.45&&!snapped){ snapped=true;
+      /* move him NOW, under the overlay — reveal shows him already
+         in place, in the replay outfit, at the replay spot */
+      live.preview=scene;
+      live.previewUntil=Date.now()+25000;
+      live.replayLabel=fmtHour(targetH)+" — "+label;
+      snapHeroToScene(scene);
+    }
     if(p<1){requestAnimationFrame(step);return;}
     if(ov)ov.classList.remove("on");
     rewinding=false;
-    live.preview=scene;
-    live.previewUntil=Date.now()+25000;
-    live.replayLabel=fmtHour(targetH)+" — "+label;
     syncReplayBtn();
     if(typeof renderCaption==="function")renderCaption();
+    if(typeof renderToday==="function")renderToday();
+    updateThought(currentSceneInfo(),true);
     toast("Replaying "+live.replayLabel+" · tap Back to now anytime");
   };
   requestAnimationFrame(step);
@@ -4378,7 +4413,7 @@ function scenePlan(scene,now,sub){
     case "workout": return {spot:"gym",pose:sub%4===0?"hang":(sub%4===1?"pushup":(sub%4===2?"curls":"boxing")),
       outfit:"athletic",db:sub%4===2};
     case "family": return {spot:"table",pose:"family",
-      outfit:friday?"wedding":"shirt",family:1};
+      outfit:(friday||now.getHours()>=17)?"formal":"shirt",family:1};
     case "kitchen": return {spot:"kitchen",pose:"cook",outfit:"apron",pan:1,family:1};
     case "school": return {spot:"desk",pose:"school",outfit:"school",book:1};
     case "study": return {spot:"desk",pose:sub%2?"study":"sitDesk",outfit:"hoodie",
@@ -4392,7 +4427,7 @@ function scenePlan(scene,now,sub){
     case "prayer": return {spot:"prayer",pose:"prayer",outfit:"prayer",cap:1};
     case "boxing": return {spot:"gym",pose:"boxing",outfit:"athletic"};
     case "feedCat": return {spot:"catBowl",pose:"feedCat",outfit:"hoodie"};
-    case "eat": return {spot:"table",pose:"eat",outfit:"shirt",family:1};
+    case "eat": return {spot:"table",pose:"eat",outfit:now.getHours()>=17?"formal":"shirt",family:1};
     case "help": return {spot:"kitchen",pose:"help",outfit:"apron",family:1};
     case "garden": return {spot:"garden",pose:"water",outfit:"hoodie",can:1};
     case "river": return {spot:"riverSwim",pose:"swim",outfit:"swim",goggles:1,oldman:1};
@@ -4576,11 +4611,12 @@ function __v10OutfitFor(scene, sub, now) {
     case "bathroom": case "shower": return "towel";
     case "workout": case "boxing": case "cycle": case "football":
     case "shuttle": case "run": return "athletic";
-    case "family": return friday ? "wedding" : "shirt";
+    case "family": return (friday || now.getHours() >= 17) ? "formal" : "shirt";
     case "kitchen": case "help": return "apron";
     case "school": return "school";
     case "calls": case "content": return "formal";
-    case "build": case "whiteboard": case "eat": case "friends":
+    case "eat": return now.getHours() >= 17 ? "formal" : "shirt";
+    case "build": case "whiteboard": case "friends":
       return "shirt";
     case "river": return "swim";
     case "study": case "tea": case "feedCat": case "garden":
@@ -4796,9 +4832,13 @@ function _v9BuildHead(p, o) {
   var reg = p._v9, mats = p.mats;
   var skin = reg.hero ? reg.faceMat : mats.skin, skinDark = reg.skinDark, hair = mats.hair;
 
-  var neck = _v9Group(p.hips, 0, 0.50, 0);          // world y ~1.48
-  reg.neckMesh = _v9Cyl(neck, 0.038, 0.047, 0.14, mats.skin, 0, -0.015, 0);
+  var neck = _v9Group(p.hips, 0, reg.hero ? 0.545 : 0.50, 0);
+  reg.neckMesh = _v9Cyl(neck, reg.hero ? 0.044 : 0.038, reg.hero ? 0.056 : 0.047, 0.16, mats.skin, 0, -0.020, 0);
   _v9Sph(neck, 0.045, mats.skin, 0, 0.005, 0.030, 0.8, 0.9, 0.7); // pale defined neck
+  if (reg.hero) [-1, 1].forEach(function (sd) {                        // traps into shoulders
+    var trap = _v9Capsule(neck, 0.034, 0.13, mats.skin, sd * 0.085, -0.055, -0.012);
+    trap.rotation.z = sd * 1.05;
+  });
   var headG = _v9Group(neck, 0, 0.085, 0);          // world y ~1.565
   p.neck = neck;
   p.headG = headG;
@@ -4811,6 +4851,14 @@ function _v9BuildHead(p, o) {
     reg.hero ? 0.82 : 0.88, 1.0, 0.90);                             // face / jaw mass
   _v9Sph(headG, 0.052, skin, 0, -0.098, 0.038,
     reg.hero ? 0.82 : 0.95, 0.82, 0.85);                            // subtle jaw/chin
+  if (reg.hero) {                                                      // angular jaw planes
+    [-1, 1].forEach(function (sd) {
+      var jaw = _v9Box(headG, 0.030, 0.105, 0.075, skin, sd * 0.062, -0.062, 0.028);
+      jaw.rotation.set(0.10, sd * 0.22, sd * 0.16);
+    });
+    var chin = _v9Box(headG, 0.052, 0.030, 0.045, skin, 0, -0.122, 0.052);
+    chin.rotation.x = 0.22;
+  }
   _v9Sph(headG, 0.040, skin, -0.058, -0.038, 0.062, 0.85, 0.75, 0.75); // cheek L
   _v9Sph(headG, 0.040, skin,  0.058, -0.038, 0.062, 0.85, 0.75, 0.75); // cheek R
   _v9Sph(headG, 0.075, skin, 0, 0.062, 0.045, 1.05, 0.72, 0.80);    // forehead / brow ridge
@@ -4834,7 +4882,8 @@ function _v9BuildHead(p, o) {
 
   } // end !hero nose/ears
   // --- eyes: hero = pale cream half-lid ellipses, calm/serious ---
-  var whiteMat = _v9Mat(reg.hero ? 0xf3e9d2 : 0xf7f3ea, 0.35);
+  var whiteMat = _v9Mat(reg.hero ? 0xf7ecd4 : 0xf7f3ea, 0.3);
+  if (reg.hero && whiteMat.emissive) whiteMat.emissive.set(0x554a36);
   var irisMat = _v9Mat(reg.hero ? 0xf3e9d2 : (o.eyeColor || 0x4a2c17), 0.3);
   var pupilMat = _v9Mat(reg.hero ? 0xf3e9d2 : 0x0a0705, 0.3);
   var glintMat = _v9Mat(reg.hero ? 0xf3e9d2 : 0xffffff, 0.2);
@@ -4846,9 +4895,9 @@ function _v9BuildHead(p, o) {
   p.eyelids = [];
   reg.irisGroups = [];
   [-1, 1].forEach(function (s, i) {
-    var eye = _v9Group(headG, s * 0.046, 0.018, 0.098);
-    var sclera = _v9Sph(eye, reg.hero ? 0.0235 : 0.0215, whiteMat, 0, 0, 0,
-      reg.hero ? 1.30 : 1.18, reg.hero ? 0.72 : 0.88, 0.55);
+    var eye = _v9Group(headG, s * (reg.hero ? 0.051 : 0.046), 0.018, reg.hero ? 0.104 : 0.098);
+    var sclera = _v9Sph(eye, reg.hero ? 0.029 : 0.0215, whiteMat, 0, 0, 0,
+      reg.hero ? 1.48 : 1.18, reg.hero ? 0.74 : 0.88, 0.55);
     sclera.castShadow = false;
     var irisG = _v9Group(eye, 0, 0, 0.0105);                          // moves for gaze
     var iris = _v9Mesh(irisG, new W.T.CircleGeometry(0.0098, 28), irisMat, 0, 0, 0.0015);
@@ -5000,12 +5049,12 @@ function _v9BuildHair(p, o) {
           [0.045, 0.175, 0.075, -0.35], [-0.055, 0.170, 0.070, 0.60]
         ];
         spikes.forEach(function (sp) {
-          var cone = _v9Cone(g, 0.034, 0.115, hair, sp[0], sp[1], sp[2]);
+          var cone = _v9Cone(g, 0.044, 0.155, hair, sp[0], sp[1] + 0.018, sp[2]);
           cone.rotation.set(-0.28, 0, sp[3]);
           cone.scale.set(1, 1, 0.62);
         });
-        var fringeMass = _v9Sph(g, 0.085, hair, 0.012, 0.135, 0.062,
-          1.22, 0.52, 0.78);
+        var fringeMass = _v9Sph(g, 0.092, hair, 0.012, 0.142, 0.064,
+          1.30, 0.56, 0.82);
         fringeMass.rotation.z = -0.16;                                 // swept fringe
       }
       // side fade: thin lighter panels hugging the skull above the ears
@@ -5053,22 +5102,25 @@ function _v9BuildTorso(p, o) {
   var torso = mats.torso;
 
   // pelvis (pants / shorts colour via mats.thigh)
-  reg.pelvis = _v9Sph(hips, 0.140, mats.thigh, 0, 0.005, 0, 1.06, 0.74, 0.80);
+  reg.pelvis = _v9Sph(hips, 0.140, mats.thigh, 0, 0.005, 0, reg.hero ? 0.98 : 1.06, 0.74, 0.80);
   _v9Sph(hips, 0.105, mats.thigh, 0, -0.055, 0, 1.02, 0.72, 0.78);    // seat / upper thigh join
 
   // torso mass: tapered trunk + chest + abdomen (slim athletic)
-  reg.torsoMesh = _v9Cyl(hips, reg.hero ? 0.146 : 0.138,
-    reg.hero ? 0.104 : 0.112, 0.44, torso, 0, 0.270, 0, 36);
-  reg.torsoMesh.scale.set(reg.hero ? 1.16 : 1.10, 1, 0.76);           // athletic taper
-  _v9Sph(hips, 0.140, torso, 0, 0.405, 0.004,
-    reg.hero ? 1.22 : 1.14, 0.82, 0.78);                              // broad chest
-  _v9Sph(hips, 0.118, torso, 0, 0.185, 0.006,
-    reg.hero ? 0.98 : 1.06, 0.95, 0.72);                              // tapered waist
-  _v9Sph(hips, 0.125, torso, 0, 0.478, -0.006,
-    reg.hero ? 1.42 : 1.28, 0.52, 0.72);                              // shoulder yoke / traps
+  reg.torsoMesh = _v9Cyl(hips, reg.hero ? 0.158 : 0.138,
+    reg.hero ? 0.098 : 0.112, reg.hero ? 0.50 : 0.44, torso, 0, reg.hero ? 0.295 : 0.270, 0, 36);
+  reg.torsoMesh.scale.set(reg.hero ? 1.24 : 1.10, 1, 0.78);           // athletic taper
+  _v9Sph(hips, 0.148, torso, 0, reg.hero ? 0.435 : 0.405, 0.004,
+    reg.hero ? 1.36 : 1.14, 0.84, 0.80);                              // broad chest
+  [-1, 1].forEach(function (s) {                                       // pec masses
+    if (reg.hero) _v9Sph(hips, 0.082, torso, s * 0.082, 0.428, 0.052, 1.05, 0.78, 0.72);
+  });
+  _v9Sph(hips, 0.112, torso, 0, 0.185, 0.006,
+    reg.hero ? 0.90 : 1.06, 0.98, 0.70);                              // narrow waist
+  _v9Sph(hips, 0.130, torso, 0, reg.hero ? 0.512 : 0.478, -0.006,
+    reg.hero ? 1.62 : 1.28, 0.54, 0.74);                              // shoulder yoke / traps
   [-1, 1].forEach(function (s) {                                       // deltoid caps (sleeve colour)
-    var d = _v9Sph(hips, reg.hero ? 0.072 : 0.066, torso,
-      s * (reg.hero ? 0.205 : 0.188), 0.438, 0, 0.92, 1.05, 0.95);
+    var d = _v9Sph(hips, reg.hero ? 0.086 : 0.066, torso,
+      s * (reg.hero ? 0.238 : 0.188), reg.hero ? 0.472 : 0.438, 0, 0.95, 1.08, 0.98);
     reg[s < 0 ? 'deltoidL' : 'deltoidR'] = d;
   });
 
@@ -5109,17 +5161,17 @@ function _v9BuildTorso(p, o) {
 
   // --- shirt placket + buttons + tie (school / wedding / kurta) ---
   reg.placket = _v9Group(hips, 0, 0, 0);
-  _v9Box(reg.placket, 0.026, 0.36, 0.010, reg.placketMat, 0, 0.300, 0.104);
+  _v9Box(reg.placket, 0.034, 0.40, 0.010, reg.placketMat, 0, 0.320, 0.112);
   for (var i = 0; i < 5; i++) {
     _v9Sph(reg.placket, 0.006, reg.darkMat, 0, 0.445 - i * 0.072, 0.112, 1, 1, 0.55);
   }
   reg.tie = _v9Group(hips, 0, 0, 0);
   var tieMat = _v9Mat(0x5b2333, 0.7);
   reg.tieMat = tieMat;
-  _v9Box(reg.tie, 0.030, 0.038, 0.016, tieMat, 0, 0.472, 0.096);       // knot
-  var tieBlade = _v9Box(reg.tie, 0.038, 0.30, 0.009, tieMat, 0, 0.305, 0.108);
+  _v9Box(reg.tie, 0.040, 0.048, 0.020, tieMat, 0, 0.500, 0.104);       // knot
+  var tieBlade = _v9Box(reg.tie, 0.052, 0.34, 0.012, tieMat, 0, 0.318, 0.118);
   tieBlade.rotation.x = 0.03;
-  var tieTip = _v9Cone(reg.tie, 0.026, 0.055, tieMat, 0, 0.128, 0.110);
+  var tieTip = _v9Cone(reg.tie, 0.034, 0.062, tieMat, 0, 0.128, 0.120);
   tieTip.rotation.x = Math.PI;
   tieTip.scale.set(0.75, 1, 0.35);
 
@@ -5174,24 +5226,24 @@ function _v9BuildTorso(p, o) {
   reg.vest = _v9Group(hips, 0, 0, 0);
   /* open-front shell: theta gap at +Z leaves the V showing shirt+tie */
   var vestShell = _v9Mesh(reg.vest, new W.T.CylinderGeometry(
-    0.152, 0.120, 0.44, 36, 1, true, 0.55, Math.PI * 2 - 1.10),
-    reg.vestMat, 0, 0.275, -0.012);
-  vestShell.scale.set(1.14, 1, 0.78);
+    0.172, 0.126, 0.50, 36, 1, true, 0.52, Math.PI * 2 - 1.04),
+    reg.vestMat, 0, 0.300, -0.014);
+  vestShell.scale.set(1.20, 1, 0.80);
   if (W.T.DoubleSide) reg.vestMat.side = W.T.DoubleSide;
-  _v9Sph(reg.vest, 0.146, reg.vestMat, 0, 0.415, -0.034, 1.20, 0.78, 0.68);
+  _v9Sph(reg.vest, 0.156, reg.vestMat, 0, 0.448, -0.038, 1.34, 0.80, 0.70);
   [-1, 1].forEach(function (s) {                                       // V front panels
-    var panel = _v9Box(reg.vest, 0.105, 0.42, 0.016, reg.vestMat,
-      s * 0.088, 0.275, 0.098);
-    panel.rotation.set(-0.04, s * 0.30, s * 0.13);
-    var armhole = _v9Torus(reg.vest, 0.072, 0.009, reg.vestMat,
-      s * 0.178, 0.435, 0);
+    var panel = _v9Box(reg.vest, 0.132, 0.48, 0.020, reg.vestMat,
+      s * 0.102, 0.295, 0.104);
+    panel.rotation.set(-0.04, s * 0.32, s * 0.15);
+    var armhole = _v9Torus(reg.vest, 0.086, 0.011, reg.vestMat,
+      s * 0.212, 0.468, 0);
     armhole.rotation.y = Math.PI / 2;
   });
   for (var vb = 0; vb < 3; vb++)
-    _v9Sph(reg.vest, 0.0075, reg.darkMat, 0.052, 0.30 - vb * 0.085,
-      0.118, 1, 1, 0.55);                                             // vest buttons
-  var vestHem = _v9Torus(reg.vest, 0.122, 0.013, reg.vestMat, 0, 0.062, -0.006);
-  vestHem.rotation.x = Math.PI / 2; vestHem.scale.set(1.14, 0.78, 1);
+    _v9Sph(reg.vest, 0.0095, reg.darkMat, 0.060, 0.32 - vb * 0.090,
+      0.126, 1, 1, 0.55);                                             // vest buttons
+  var vestHem = _v9Torus(reg.vest, 0.126, 0.015, reg.vestMat, 0, 0.058, -0.006);
+  vestHem.rotation.x = Math.PI / 2; vestHem.scale.set(1.18, 0.80, 1);
   reg.vest.visible = false;
 
   /* V10A shirt collar (formal/shirt/school): band + two points */
@@ -5243,21 +5295,23 @@ function _v9BuildTorso(p, o) {
 
 function _v9BuildArm(p, side) {
   var reg = p._v9, mats = p.mats;
-  var arm = _v9Group(p.hips, side * 0.205, 0.435, 0);                 // shoulder pivot
+  var arm = _v9Group(p.hips, side * (reg.hero ? 0.238 : 0.205), reg.hero ? 0.468 : 0.435, 0); // shoulder pivot
   arm.group = arm;                                                     // V8 compat: armL.group
   arm.side = side;
 
-  _v9Capsule(arm, 0.047, 0.185, mats.skin, 0, -0.145, 0);              // upper arm (skin base)
-  var sleeve = _v9Capsule(arm, 0.056, 0.165, mats.torso, 0, -0.118, 0);
-  var sleeveCuff = _v9Torus(arm, 0.054, 0.013, mats.torso, 0, -0.225, 0);
+  _v9Capsule(arm, reg.hero ? 0.064 : 0.047, 0.185, mats.skin, 0, -0.145, 0); // upper arm
+  if (reg.hero) _v9Sph(arm, 0.070, mats.skin, 0, -0.095, 0.008, 0.95, 1.35, 0.95); // bicep mass
+  var sleeve = _v9Capsule(arm, reg.hero ? 0.074 : 0.056, 0.165, mats.torso, 0, -0.118, 0);
+  if (reg.hero) sleeve.scale.set(1, 1, 0.94);
+  var sleeveCuff = _v9Torus(arm, reg.hero ? 0.070 : 0.054, 0.014, mats.torso, 0, -0.225, 0);
   sleeveCuff.rotation.x = Math.PI / 2;
 
   var elbow = _v9Group(arm, 0, -0.290, 0);
-  _v9Sph(elbow, 0.043, mats.skin, 0, 0, 0, 0.95, 0.95, 0.95);         // elbow ball
-  _v9Capsule(elbow, 0.040, 0.170, mats.skin, 0, -0.118, 0);            // forearm (skin)
-  _v9Sph(elbow, 0.046, mats.skin, 0, -0.055, 0.004, 0.95, 1.25, 0.95); // forearm muscle
-  var longSleeve = _v9Capsule(elbow, 0.047, 0.165, mats.torso, 0, -0.112, 0);
-  var cuff = _v9Torus(elbow, 0.044, 0.012, mats.torso, 0, -0.222, 0);
+  _v9Sph(elbow, reg.hero ? 0.054 : 0.043, mats.skin, 0, 0, 0, 0.95, 0.95, 0.95); // elbow
+  _v9Capsule(elbow, reg.hero ? 0.054 : 0.040, 0.170, mats.skin, 0, -0.118, 0); // forearm
+  _v9Sph(elbow, reg.hero ? 0.060 : 0.046, mats.skin, 0, -0.055, 0.004, 0.95, 1.30, 0.95); // forearm muscle
+  var longSleeve = _v9Capsule(elbow, reg.hero ? 0.060 : 0.047, 0.165, mats.torso, 0, -0.112, 0);
+  var cuff = _v9Torus(elbow, reg.hero ? 0.056 : 0.044, 0.013, mats.torso, 0, -0.222, 0);
   cuff.rotation.x = Math.PI / 2;
   var cuffButton = _v9Sph(elbow, 0.006, reg.darkMat, side * 0.030,
     -0.222, 0.036, 1, 1, 0.6);                                         // shirt cuff button
@@ -5269,7 +5323,7 @@ function _v9BuildArm(p, side) {
   var hand = _v9Group(elbow, 0, -0.262, 0);                            // wrist
   var handMat = reg.hero ? reg.handMat : mats.skin;                    // pale elegant hands
   _v9Cyl(hand, 0.027, 0.032, 0.045, handMat, 0, -0.008, 0);           // tapered wrist
-  var palm = _v9Sph(hand, 0.043, handMat, 0, -0.054, 0,
+  var palm = _v9Sph(hand, reg.hero ? 0.047 : 0.043, handMat, 0, -0.054, 0,
     0.84, reg.hero ? 1.34 : 1.22, 0.44);
   palm.rotation.x = 0.06;
   _v9Sph(hand, 0.034, handMat, -side * 0.018, -0.058, 0.010, 0.85, 1.15, 0.55); // thumb mound
@@ -5345,22 +5399,22 @@ function setFingerCurl(p, side, amount) {
 
 function _v9BuildLeg(p, side) {
   var reg = p._v9, mats = p.mats;
-  var leg = _v9Group(p.hips, side * 0.095, -0.030, 0);                // hip pivot, world y .95
+  var leg = _v9Group(p.hips, side * (reg.hero ? 0.102 : 0.095), -0.030, 0); // hip pivot
   leg.group = leg;
   leg.side = side;
 
-  _v9Capsule(leg, 0.064, 0.270, mats.skin, 0, -0.205, 0);              // thigh (skin base)
-  _v9Sph(leg, 0.072, mats.skin, 0, -0.115, 0.006, 0.98, 1.30, 1.0);   // quad mass
-  var thighCloth = _v9Capsule(leg, 0.071, 0.275, mats.thigh, 0, -0.205, 0); // pants / shorts
-  var shortsHem = _v9Torus(leg, 0.068, 0.011, mats.thigh, 0, -0.268, 0);
+  _v9Capsule(leg, reg.hero ? 0.080 : 0.064, 0.270, mats.skin, 0, -0.205, 0); // thigh
+  _v9Sph(leg, reg.hero ? 0.090 : 0.072, mats.skin, 0, -0.115, 0.006, 0.98, 1.35, 1.0); // quad
+  var thighCloth = _v9Capsule(leg, reg.hero ? 0.088 : 0.071, 0.275, mats.thigh, 0, -0.205, 0);
+  var shortsHem = _v9Torus(leg, reg.hero ? 0.084 : 0.068, 0.012, mats.thigh, 0, -0.268, 0);
   shortsHem.rotation.x = Math.PI / 2;
   shortsHem.visible = false;
 
   var knee = _v9Group(leg, 0, -0.440, 0);                              // world y ~.51
-  _v9Sph(knee, 0.052, mats.shin, 0, 0, 0.004, 0.95, 0.95, 0.95);      // knee
-  var shinMesh = _v9Capsule(knee, 0.048, 0.265, mats.shin, 0, -0.200, 0);
+  _v9Sph(knee, reg.hero ? 0.062 : 0.052, mats.shin, 0, 0, 0.004, 0.95, 0.95, 0.95); // knee
+  var shinMesh = _v9Capsule(knee, reg.hero ? 0.058 : 0.048, 0.265, mats.shin, 0, -0.200, 0);
   shinMesh.scale.set(0.90, 1, 0.90);                                   // tapered shin
-  var calf = _v9Sph(knee, 0.055, mats.shin, 0, -0.115, -0.024, 0.92, 1.45, 0.95);
+  var calf = _v9Sph(knee, reg.hero ? 0.068 : 0.055, mats.shin, 0, -0.115, -0.026, 0.92, 1.50, 0.95);
   _v9Cyl(knee, 0.032, 0.038, 0.070, mats.shin, 0, -0.385, 0);          // ankle taper
 
   var foot = _v9Group(knee, 0, -0.430, 0);                             // ankle, world y ~.08
@@ -5829,8 +5883,8 @@ var _V9_OUTFITS = {
   oldman:  { torso: 0xe6ddc8, thigh: 0x8a7a5c, shin: 'pants', sleeves: 'long',  hood: 0, pocket: 0, strings: 0, hem: 0, coat: 0xe6ddc8, towel: 0, placket: 1, tie: 0, shoe: 0x6b4a2f, barefoot: 0, cap: 1, shorts: 0, kurta: 1 },
   /* V10A wardrobe: formal signature = dust-rose shirt, black
      vest with V opening, black tie, black trousers/shoes. */
-  formal:  { torso: 0xb98a7a, thigh: 0x141519, shin: 'pants', sleeves: 'long',  hood: 0, pocket: 0, strings: 0, hem: 0, coat: 0, towel: 0, placket: 1, tie: 1, shoe: 0x101012, barefoot: 0, cap: 0, shorts: 0, vest: 1, shirtCollar: 1, folds: 1 },
-  shirt:   { torso: 0xc4a58e, thigh: 0x2e2a28, shin: 'pants', sleeves: 'long',  hood: 0, pocket: 0, strings: 0, hem: 1, coat: 0, towel: 0, placket: 1, tie: 0, shoe: 0x3a2a1e, barefoot: 0, cap: 0, shorts: 0, shirtCollar: 1, folds: 1 },
+  formal:  { torso: 0xc08a76, thigh: 0x141519, shin: 'pants', sleeves: 'long',  hood: 0, pocket: 0, strings: 0, hem: 0, coat: 0, towel: 0, placket: 1, tie: 1, shoe: 0x101012, barefoot: 0, cap: 0, shorts: 0, vest: 1, shirtCollar: 1, folds: 1 },
+  shirt:   { torso: 0xb98a72, thigh: 0x2e2a28, shin: 'pants', sleeves: 'long',  hood: 0, pocket: 0, strings: 0, hem: 1, coat: 0, towel: 0, placket: 1, tie: 0, shoe: 0x3a2a1e, barefoot: 0, cap: 0, shorts: 0, shirtCollar: 1, folds: 1 },
   apron:   { torso: 0x8a6a52, thigh: 0x33302c, shin: 'pants', sleeves: 'short', hood: 0, pocket: 0, strings: 0, hem: 1, coat: 0, towel: 0, placket: 0, tie: 0, shoe: 0xe8e2d4, barefoot: 1, cap: 0, shorts: 0, apron: 1, folds: 1 },
   athletic:{ torso: 0x6e2434, thigh: 0x1f1d20, shin: 'skin',  sleeves: 'none',  hood: 0, pocket: 0, strings: 0, hem: 1, coat: 0, towel: 0, placket: 0, tie: 0, shoe: 0xd96a35, barefoot: 0, cap: 0, shorts: 1 },
   prayer:  { torso: 0xf2ead8, thigh: 0xe9e0cc, shin: 'pants', sleeves: 'long',  hood: 0, pocket: 0, strings: 0, hem: 0, coat: 0xf2ead8, towel: 0, placket: 1, tie: 0, shoe: 0x6b4a2f, barefoot: 1, cap: 1, shorts: 0, kurta: 1 }
@@ -9237,7 +9291,7 @@ async function initWorldInner(){
   dbgStep("envs built");
   Object.values(W.envs).forEach(e=>{e.visible=false;scene.add(e);});
   /* people */
-  W.hero=makePerson({scale:1,hero:1,shadowFace:1,outfit:"formal"});
+  W.hero=makePerson({scale:1.05,hero:1,shadowFace:1,outfit:"formal"});
   scene.add(W.hero.group);
   W.people={
     mom:makePerson({scale:.94,skin:0xd9a878,top:0x9c4038,bottom:0x7a4a3a,scarf:1,hairStyle:"scarf"}),
@@ -9791,7 +9845,8 @@ function maybeSelfTalk(){
   if(currentScreen!=="today"||Date.now()<nextSelfTalk)return;
   nextSelfTalk=Date.now()+32000+Math.random()*42000;
   const si=currentSceneInfo();
-  const pool=SELF_TALK[si.scene]||["We move.","One day at a time.","Alhamdulillah. Keep going."];
+  const pool=SELF_TALK[si.scene]||((typeof ACTIVITY_DEFS!=="undefined"&&ACTIVITY_DEFS[si.scene])
+    ?ACTIVITY_DEFS[si.scene].thoughts:["We move."]);
   saySelfTalk(pool[Math.floor(Math.random()*pool.length)]);
   qwenSelfTalk(si);   /* fresh line replaces the template if Qwen is awake */
 }
@@ -10090,8 +10145,9 @@ function qwenState(si){
   const t=store.legacy&&store.legacy.totals;
   return "Date "+v10FullDate(now)+". Day "+(store.eraDay||276)+" earned business days "
    +"(execution earns the day; learning/school/family alone do not). Time "+fmtTime(now)
-   +". Day type: "+sim.info.label+". Right now: "+si.scene+" ("+activityAt(now).label
-   +"), mood "+si.mood+". Completed so far: "+(done.length?done.join("; "):"nothing meaningful yet")
+   +". Day type: "+sim.info.label+". Right now: "+si.scene+" ("
+   +(((typeof ACTIVITY_DEFS!=="undefined")&&ACTIVITY_DEFS[si.scene])?ACTIVITY_DEFS[si.scene].label:si.scene)
+   +"), mood "+si.mood+". Completed business execution so far: "+(done.length?done.join("; "):"none yet")
    +". Full plan: "+sim.stats.calls+" calls, "+sim.stats.convs+" conversations, "
    +sim.stats.prep+" min prep, "+sim.stats.quranNew+" new Quran page, "+sim.stats.quranRev
    +" revised, "+sim.stats.workout+" min training, "+sim.stats.wasted+" min wasted budget. "
@@ -10105,19 +10161,22 @@ async function maybeQwenThought(si){
   if(Date.now()-qwen.lastThoughtAt<90000)return;
   qwen.lastThoughtAt=Date.now();
   const el=$("thought"); el.classList.add("thinking");
+  const sceneAtAsk=si.scene;
   const text=await qwenAsk("thought",
-    QWEN_PERSONA+" Write ONE inner thought, first person, present tense, max 18 words. Human, specific, no hashtags, no quotes.",
+    QWEN_PERSONA+" Write ONE inner thought about ONLY what you are doing right now ("+sceneAtAsk+"), first person, present tense, max 18 words. Do not mention any other activity. Human, specific, no hashtags, no quotes.",
     qwenState(si),40,.85,45000);
   el.classList.remove("thinking");
-  if(text){recordThought(text,"thought");
+  /* stale-thought guard: never land a Quran thought on family time */
+  if(text&&currentSceneInfo().scene===sceneAtAsk){recordThought(text,"thought");
     if(currentScreen==="today")el.textContent=text;}
 }
 async function qwenSelfTalk(si){
   if(qwen.status!=="ready"||Math.random()<.45)return;
+  const sceneAtAsk=si.scene;
   const text=await qwenAsk("thought",
-    QWEN_PERSONA+" Write ONE short line you mutter out loud to yourself right now, max 9 words. No quotes.",
+    QWEN_PERSONA+" Write ONE short line you mutter out loud about ONLY what you are doing right now ("+sceneAtAsk+"), max 9 words. No quotes.",
     qwenState(si),28,.9,40000);
-  if(text)saySelfTalk(text);
+  if(text&&currentSceneInfo().scene===sceneAtAsk)saySelfTalk(text);
 }
 async function qwenCoach(prompt,maxTokens){
   if(qwen.status!=="ready")return null;
@@ -10195,16 +10254,11 @@ function v10CompletedItems(now,simOpt){
   const sim=simOpt||simulateDay(now), s=sim.stats;
   const h=now.getHours()+now.getMinutes()/60, items=[];
   const frac=(a,b)=>Math.max(0,Math.min(1,(h-a)/(b-a)));
-  if(h>=6&&s.quranNew>0)items.push("Memorized "+s.quranNew+" Quran page"+(s.quranNew===1?"":"s"));
-  if(h>=7&&s.workout>0)items.push("Trained "+Math.round(s.workout*frac(6,7)||s.workout)+" min");
-  if(h>=16.5&&s.study>0)items.push("School + study "+s.study+" min");
   if(sim.info.noCall){
     const prepDone=Math.round((s.prep||0)*frac(19.25,21.5));
     if(prepDone>=10)items.push("Prep/list/scripts "+prepDone+" min");
     const fu=Math.round((s.followups||0)*frac(19.25,21.5));
     if(fu>=1)items.push(fu+" follow-up"+(fu===1?"":"s")+" sent");
-    const buildDone=Math.round((s.bizLearn||0)*frac(19.25,21.5));
-    if(buildDone>=10)items.push("Building automations "+buildDone+" min");
   }else{
     const callsDone=Math.round((s.calls||0)*frac(19.25,21.5));
     if(callsDone>=1){
@@ -10214,10 +10268,16 @@ function v10CompletedItems(now,simOpt){
     if(h>=21.5&&(s.appts||0)>=1)items.push(s.appts+" appointment"+(s.appts===1?"":"s")+" booked");
     if(h>=21.5&&(s.meetings||0)>=1)items.push(s.meetings+" meeting"+(s.meetings===1?"":"s")+" attended");
   }
-  if(h>=22.25&&s.quranRev>0)items.push("Revised "+s.quranRev+" Quran pages");
   return items;
 }
 function v10CurrentActivityLabel(now){
+  try{
+    if(typeof replayActive==="function"&&replayActive()){
+      const si=currentSceneInfo();
+      const def=(typeof ACTIVITY_DEFS!=="undefined")?ACTIVITY_DEFS[si.scene]:null;
+      return "↺ "+(live.replayLabel||"Replay")+(def?" · "+def.label:"");
+    }
+  }catch(e){}
   try{
     const a=(typeof window!=="undefined")?window.__v10Activity:null;
     const v=(typeof a==="function")?a(now):a;
@@ -10242,12 +10302,21 @@ function renderToday(){
       });
     }
     const items=v10CompletedItems(now,sim);
-    toggle.textContent="Today's completed work "+(v10DoneOpen?"▴":"▾");
+    toggle.textContent="Today's completed business work "+(v10DoneOpen?"▴":"▾");
     toggle.setAttribute("aria-expanded",v10DoneOpen?"true":"false");
     list.hidden=!v10DoneOpen;
-    list.innerHTML=items.length
+    const plannedBits=[];
+    if(sim.plan.calls>0)plannedBits.push(sim.plan.calls+" calls planned");
+    if(sim.plan.prep>=15)plannedBits.push(sim.plan.prep+" min research/outreach planned");
+    if(sim.plan.followups>0)plannedBits.push(sim.plan.followups+" follow-ups planned");
+    if(Math.max(sim.plan.contentMin||0,sim.plan.longFormMin||0)>=20)
+      plannedBits.push(Math.max(sim.plan.contentMin,sim.plan.longFormMin)+" min content planned");
+    if(sim.plan.clientMin>0)plannedBits.push(sim.plan.clientMin+" min client work planned");
+    list.innerHTML=(items.length
       ?"<ul>"+items.map(x=>"<li>"+v10EscC(x)+"</li>").join("")+"</ul>"
-      :'<div class="none">Nothing meaningful completed yet — the day is still open.</div>';
+      :'<div class="none">No business execution completed yet today.</div>')
+      +(plannedBits.length?'<div class="none" style="margin-top:8px;opacity:.85">Planned (not done): '
+        +v10EscC(plannedBits.join(" · "))+'</div>':"");
   }
   $("score-him").textContent=sim.score.total;
   $("score-me").textContent=mine?mine.total:"–";
@@ -10388,6 +10457,8 @@ async function renderCompare(){
   const sentences=local.roast.split(". ").filter(Boolean);
   $("roast").textContent=sentences.slice(0,2).join(". ")+(sentences.length>1?".":"");
   drawRadar(sim.score.cats,mine?mine.cats:null);
+  if($("donut-title"))$("donut-title").textContent=mine
+    ?"Your points, by source":"His points, by source — log today to see yours";
   drawDonut(mine||sim.score);
   drawLine7();
   $("cats").innerHTML=CATS.map(c=>{
@@ -10562,10 +10633,17 @@ const ASK_EXAMPLES=["What is he doing right now?","What are his plans tomorrow?"
 function v10ScrollChat(){
   const chat=$("chat"); if(chat)chat.scrollTop=chat.scrollHeight;
 }
+function stripMd(t){
+  return String(t==null?"":t)
+    .replace(/\*\*([^*]+)\*\*/g,"$1").replace(/__([^_]+)__/g,"$1")
+    .replace(/(^|\s)\*([^\s*][^*]*)\*/g,"$1$2")
+    .replace(/^#{1,6}\s+/gm,"").replace(/`([^`]+)`/g,"$1")
+    .replace(/^\s*[-*]\s+/gm,"• ");
+}
 function addMsg(text,who){
   const div=document.createElement("div");
   div.className="msg "+who;
-  div.textContent=String(text==null?"":text); /* full text, never clipped */
+  div.textContent=stripMd(text); /* full text, never clipped, no raw markdown */
   $("chat").appendChild(div);
   v10ScrollChat();
   requestAnimationFrame(v10ScrollChat);
@@ -10575,6 +10653,9 @@ async function ask(q){
   if(!q.trim())return;
   addMsg(q,"me");$("ask-input").value="";
   const local=localAnswer(q);
+  if(/beat|win today|how do i win|catch up|overtake|outwork/i.test(q)){
+    setTimeout(()=>addMsg(local,"him"),260); return; /* receipts, not vibes */
+  }
   if(qwen.status==="ready"){
     const bubble=addMsg("…","him");
     const text=await qwenAsk("ask",QWEN_PERSONA+
@@ -10583,11 +10664,11 @@ async function ask(q){
       +"name exact numbers, challenge excuses, end with the exact next action. Write as much as "
       +"the answer needs — do not truncate yourself.",
       qwenState(currentSceneInfo())+" Question: "+q,520,.75,90000);
-    bubble.textContent=text||local;v10ScrollChat();return;
+    bubble.textContent=stripMd(text||local);v10ScrollChat();return;
   }
   if(onlineReady()){
     const bubble=addMsg("…","him");
-    try{bubble.textContent=await onlineAI(q);}catch(e){bubble.textContent=local;}
+    try{bubble.textContent=stripMd(await onlineAI(q));}catch(e){bubble.textContent=stripMd(local);}
     v10ScrollChat();
   }else setTimeout(()=>addMsg(local,"him"),260);
 }
