@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Other Izan · V12.1</title>
+<title>The Other Izan · V12.4</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='30' fill='%23f3e9d2'/%3E%3Ccircle cx='39' cy='42' r='6' fill='%232a1a0e'/%3E%3Ccircle cx='61' cy='42' r='6' fill='%232a1a0e'/%3E%3Crect x='28' y='68' width='44' height='26' rx='12' fill='%23d97742'/%3E%3C/svg%3E">
 <style>
 /* ============ V9: ultimate parallel life, a living 3D figure, almost no text. ============ */
@@ -303,7 +303,7 @@ textarea{min-height:110px;resize:vertical}
  letter-spacing:-.015em;color:#ffe9c9;text-shadow:0 2px 18px rgba(40,18,4,.65)}
 .v12-activity:empty{display:none}
 .v10-now:empty{display:none}
-/* V12.1 live Palakkad clock: date, exact IST time, then activity. */
+/* V12.2 live Palakkad clock: date, exact IST time, then activity. */
 .v121-clock{margin-top:5px;font-size:clamp(14px,2vw,18px);font-weight:700;
  letter-spacing:.01em;color:#f0d9b8;font-variant-numeric:tabular-nums;
  white-space:nowrap;line-height:1.3;text-shadow:0 2px 18px rgba(40,18,4,.65)}
@@ -353,6 +353,20 @@ textarea{min-height:110px;resize:vertical}
 .v12-bars i.you{background:var(--amber)}
 details.v12-alltime summary{cursor:pointer;color:var(--mut);font-size:13.5px;padding:4px 0}
 .v12-step-done{color:var(--amber);font-weight:800}
+
+/* V12.3 log counter + documented days */
+.v122-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.v122-grid{grid-template-columns:1fr}}
+.v122-who{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);font-weight:800}
+.v122-day{font-size:34px;font-weight:850;letter-spacing:-.03em;margin:4px 0}
+.v122-badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:750;color:#f0d9b8}
+.v122-badge.earned{color:#ffd9a8;border-color:rgba(227,168,43,.55)}
+.v122-badge.rest{color:#d8c7ae}.v122-badge.unrecorded{color:var(--mut)}
+.v122-list{margin:10px 0 0;padding-left:18px;line-height:1.55;font-size:14px}
+.v122-note{color:#e6d3b8;font-size:13.5px;line-height:1.55}
+.v122-doc{border-top:1px solid var(--line);padding:14px 0}
+.v122-doc:first-of-type{border-top:0}
+.v122-doc h4{margin:0 0 4px;font-size:16px}
 </style>
 </head>
 <body>
@@ -424,6 +438,16 @@ details.v12-alltime summary{cursor:pointer;color:var(--mut);font-size:13.5px;pad
       <button class="btn ghost" id="clear-log">Clear</button>
     </div>
     <p class="note" id="save-note" style="margin-top:12px"></p>
+  </div>
+  <div class="card" id="v123-log-counter-card">
+    <div class="v122-who">Your day</div>
+    <div class="v122-day" id="v123-log-counter">Day 276</div>
+    <p class="v122-note" id="v123-log-counter-note">Log today below — an earned day settles tonight as your next day.</p>
+  </div>
+  <div class="card" id="v122-log-docs-card">
+    <h3>Your documented days</h3>
+    <p class="note">Your section only. Each day you log becomes a note here, stacking up as you progress.</p>
+    <div id="v122-log-docs"></div>
   </div>
 </section>
 
@@ -526,7 +550,7 @@ details.v12-alltime summary{cursor:pointer;color:var(--mut);font-size:13.5px;pad
     </div>
     <div class="row" style="margin-top:26px"><button class="btn danger small" id="reset-btn">Reset everything</button></div>
   </div>
-  <p class="note" style="text-align:center;margin-top:24px">The Other Izan · V12.1</p>
+  <p class="note" style="text-align:center;margin-top:24px">The Other Izan · V12.4</p>
 </section>
 </div>
 
@@ -567,7 +591,7 @@ const $ = id => document.getElementById(id);
 const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
 const round1 = n=>Math.round(n*10)/10;
 /* ===== V9.2 production diagnostics: never blank, always explain ===== */
-const APP_VERSION="V12.1";
+const APP_VERSION="V12.4";
 const DEBUG_ON=/[?&]debug=1/.test(location.search||"");
 const DBG={steps:[],errors:[],fps:0,frames:0,lastRenderAt:0,ai:"off",startedAt:Date.now()};
 function dbgStep(m){DBG.steps.push(((Date.now()-DBG.startedAt)/1000).toFixed(1)+"s "+m);if(DBG.steps.length>40)DBG.steps.shift();renderDebug();}
@@ -1651,7 +1675,7 @@ function v12SettleClosedDays(storeObj,now){
   Object.keys(logs).sort().forEach(k=>{
     if(k>=todayKey||!logs[k]||!logs[k].stats||
        k<((storeObj.v12&&storeObj.v12.startKey)||"2026-12-28"))return;
-    const r=applyBusinessDay({eraDay:storeObj.eraDay,
+    const r=v122ApplyProgress({eraDay:storeObj.eraDay,
       countedDates:storeObj.countedDates||{},
       businessDays:storeObj.businessDays||[]},k,logs[k].stats,
       {who:"real",narrative:logs[k].text});
@@ -1712,9 +1736,9 @@ function syncOtherBusinessDays(storeObj,now){
   /* V12-B: closed days only — today settles after it ends. */
   for(let d=v10ParseKey(start);v10DateKey(d)<todayKey&&guard<400;d=v10AddDays(d,1),guard++){
     const dk=v10DateKey(d),sim=v10SimulateDay(d,now,storeObj);
-    const r=applyBusinessDay({eraDay:storeObj.otherEraDay,
+    const r=v122ApplyProgress({eraDay:storeObj.otherEraDay,
       countedDates:storeObj.otherCountedDates,businessDays:storeObj.businessDays},
-      dk,sim.completed,{who:"other"});
+      dk,sim.completed,{who:"other",info:sim.info});
     if(r.changed||r.counted)changed=true;
     storeObj.otherEraDay=r.eraDay; storeObj.otherCountedDates=r.countedDates;
     storeObj.businessDays=r.businessDays;
@@ -4621,10 +4645,95 @@ function beatPlan(){
     +"business earns the day, the rest makes it a life.");
   return lines.join("\n");
 }
+
+/* ===== V12.4: factual schedule questions answered from the actual
+   schedule blocks, deterministically, BEFORE Qwen/online AI. ===== */
+const V124_TOPICS=[
+ ["lunch",b=>/lunch/i.test(b.label)],
+ ["breakfast",b=>/breakfast/i.test(b.label)],
+ ["dinner",b=>/dinner/i.test(b.label)],
+ ["river",b=>b.act==="river"||/river/i.test(b.label)],
+ ["school",b=>b.act==="school"||/at school|leaving for school/i.test(b.label)],
+ ["cold calls",b=>b.act==="calls"],
+ ["calls",b=>b.act==="calls"],
+ ["quran",b=>b.act==="quran"],
+ ["fajr",b=>/fajr/i.test(b.label)],
+ ["maghrib",b=>/maghrib/i.test(b.label)],
+ ["isha",b=>/isha/i.test(b.label)],
+ ["prayer",b=>b.act==="prayer"],
+ ["workout",b=>b.act==="workout"||b.act==="boxing"],
+ ["training",b=>b.act==="workout"||b.act==="boxing"],
+ ["exercise",b=>b.act==="workout"||b.act==="boxing"],
+ ["sleep",b=>b.act==="sleep"],
+ ["bed",b=>b.act==="sleep"],
+ ["family",b=>b.act==="family"||/family/i.test(b.label)],
+ ["content",b=>b.act==="content"],
+ ["reels",b=>b.act==="content"],
+ ["study",b=>b.act==="study"],
+ ["homework",b=>/homework/i.test(b.label)],
+ ["nap",b=>b.act==="nap"],
+ ["rest",b=>b.act==="nap"||b.kind==="rest"],
+ ["football",b=>b.act==="football"],
+ ["friends",b=>b.act==="friends"],
+ ["shower",b=>b.act==="shower"],
+ ["bath",b=>b.act==="shower"||b.act==="bathroom"]
+];
+function v124BlockText(b){
+  return b.label+" ("+v11FmtH(b.start)+"–"+v11FmtH(b.end)+")";
+}
+function v124ScheduleAnswer(qRaw,nowOpt){
+  const q=String(qRaw||"").toLowerCase();
+  const factual=/\b(has he|did he|already|will he|when|what time|after this|next|now|right now|doing|where is he|finished|done|eat|eaten|eating)\b/.test(q);
+  if(!factual)return null;
+  const now=nowOpt||((typeof istNow==="function")?istNow():new Date());
+  const tomorrow=/\btomorrow\b/.test(q);
+  const day=tomorrow?addDays(now,1):now;
+  const sim=simulateDay(day);
+  const blocks=(sim.schedule&&sim.schedule.length)?sim.schedule:((sim.info&&sim.info.schedule)||[]);
+  if(!blocks.length)return null;
+  const h=tomorrow?-1:now.getHours()+now.getMinutes()/60;
+  const cur=tomorrow?null:(blocks.find(b=>h>=b.start&&h<b.end)||null);
+  const next=tomorrow?blocks[0]:(blocks.find(b=>b.start>h+.001)||null);
+  const nowLine=cur?("Right now ("+v11FmtH(h)+") he's on: "+v124BlockText(cur)+"."):"";
+  const nextLine=next?("Next: "+v124BlockText(next)+"."):"";
+  const topic=V124_TOPICS.find(([name])=>q.includes(name));
+  if(topic){
+    const hits=blocks.filter(topic[1]);
+    const name=topic[0];
+    if(!hits.length){
+      return "No "+name+" on "+(tomorrow?"tomorrow's":"today's")+" schedule. "
+        +(tomorrow?"":nowLine+" "+nextLine).trim();
+    }
+    if(tomorrow){
+      return "Tomorrow: "+hits.map(v124BlockText).join(", then ")+".";
+    }
+    const done=hits.filter(b=>b.end<=h);
+    const active=hits.find(b=>h>=b.start&&h<b.end);
+    const upcoming=hits.find(b=>b.start>h);
+    if(active)return "He's on it right now: "+v124BlockText(active)+". "+nextLine;
+    if(done.length&&!upcoming)
+      return "Already done. "+hits.map(v124BlockText).join(", ")+". "+nowLine+" "+nextLine;
+    if(upcoming&&done.length)
+      return "Done once ("+v124BlockText(done[done.length-1])+"), again at "
+        +v11FmtH(upcoming.start)+". "+nowLine;
+    return "Not yet. "+name[0].toUpperCase()+name.slice(1)+" is at "
+      +v11FmtH(upcoming.start)+"–"+v11FmtH(upcoming.end)+". "+nowLine;
+  }
+  if(/\b(next|after this|after that)\b/.test(q))
+    return (nowLine+" "+nextLine).trim()||null;
+  if(/\b(doing|right now|where is he|now)\b/.test(q))
+    return (nowLine+" "+nextLine).trim()||null;
+  return null;
+}
+function v124IsScheduleQuestion(q){
+  try{ return !!v124ScheduleAnswer(q); }catch(e){ return false; }
+}
+
 function localAnswer(qRaw){
   const q=String(qRaw||"").toLowerCase(), now=new Date(), sim=simulateDay(now), s=sim.stats;
   const act=activityAt(now), mine=myScore(dateKey(now),sim.info), myToday=v10MyToday(now);
   const has=(...ws)=>ws.some(w=>q.includes(w));
+  const sched=v124ScheduleAnswer(qRaw); if(sched)return sched;
   const done=(typeof v10CompletedItems==="function")?v10CompletedItems(now,sim):[];
 
   if(has("beat","win today","how do i win","catch up","overtake","outwork"))return beatPlan();
@@ -13076,6 +13185,7 @@ function showScreen(name){
   window.scrollTo({top:0,behavior:"smooth"});
   if(name==="today"){fitCanvas();renderToday();}
   if(name==="compare")renderCompare();
+  if(name==="log")v122RenderLogDocs();
   if(name==="week")renderWeekScreen();
   if(name==="log"){const __ln=$("log-day-note");if(__ln)__ln.textContent=v12DayNote(new Date(),store);}
   if(name==="more")renderMore();
@@ -13148,7 +13258,7 @@ function v10CurrentActivityLabel(now){
 }
 /*V10C-HEADER-END*/
 let v10DoneOpen=false;
-/* V12.1: Palakkad time is the simulation clock. istNow() returns a
+/* V12.2: Palakkad time is the simulation clock. istNow() returns a
    Date whose local getters read Asia/Calcutta wall time, so the
    header clock, date, activity and caption all agree even if the
    device is travelling in another timezone. */
@@ -13336,6 +13446,191 @@ function renderWeekScreen(){
     $("week-root").innerHTML='<div class="card"><p class="note">Week hit an error: '+
       esc(String(e&&e.message||e))+'</p></div>'; }
 }
+
+/* ===== V12.3: his own day counter + documentation (Log only) =====
+   Same calendar dates, independent earned counters (baseline 276 each).
+   Other is classified from simulated completed work. Real is classified
+   ONLY from his actual log evidence — no log = Unrecorded, never
+   unproductive, never auto-scored. Rest is a real classification,
+   not a failure. Analytics below in Compare are unchanged. */
+function v122RestSignal(stats,text,info){
+  const t=String(text||"").toLowerCase(), s=stats||{};
+  if(s.sick||s.ill||s.restDay||s.familyEvent) return true;
+  if(/\b(sick|ill|fever|unwell|resting|rest day|recovery|recovering|family (day|event|occasion|visit)|cousins? (came|visited)|holiday|celebration|travel|travelling|traveling|unexpected)\b/.test(t)) return true;
+  if(info&&(info.mode==="sick"||info.special||info.holiday||info.keralaHoliday)) return true;
+  return false;
+}
+function v122Classify(stats,text,opts){
+  opts=opts||{};
+  if(opts.who==="real"&&!opts.logged){
+    return {kind:"unrecorded",label:"Unrecorded Day",qualifies:false,score:null,
+      reason:"No real-life information entered yet. Unrecorded is not unproductive — there is simply no evidence to judge."};
+  }
+  const n=v10NormalizeStats(stats,text);
+  const q=qualifiesBusinessDay(stats,text);
+  const score=v10ScoreDay(stats,opts.info||null);
+  const blocks=[];
+  if(n.quranNew>=1&&n.quranRev>=2)blocks.push("Quran page memorized with revision");
+  if(n.workout>=20)blocks.push(n.workout+" min training");
+  if(n.study>=30)blocks.push(n.study+" min focused study");
+  if(n.reading>=20)blocks.push(n.reading+" min reading");
+  if(n.deeds>=2)blocks.push("real family / good deeds");
+  if(Math.max(n.contentMin,n.longFormMin,n.filmMin+n.editMin)>=45||n.reels>=1||n.published>=1)blocks.push("substantial content work");
+  const personalEarned=blocks.length>=2&&score.total>=24;
+  if(q.qualifies||personalEarned){
+    return {kind:"earned",label:"Earned Day",qualifies:true,score:score.total,
+      reason:q.qualifies?("Meaningful execution completed — "+q.reasons[0]+".")
+        :("Meaningful progress completed — "+blocks.join(", ")+".")};
+  }
+  if(v122RestSignal(stats,text,opts.info)){
+    return {kind:"rest",label:"Rest / Recovery Day",qualifies:false,score:score.total,
+      reason:"Illness, family, holiday, planned rest or unexpected circumstances. The counter simply does not move; nothing is reset and it is not a failure."};
+  }
+  if(opts.who==="other"){
+    return {kind:"rest",label:"Rest / Recovery Day",qualifies:false,score:score.total,
+      reason:"A lighter simulated day without enough completed progress to earn the counter. Recorded honestly, not forced into productivity."};
+  }
+  return {kind:"rest",label:"Rest / Recovery Day",qualifies:false,score:score.total,
+    reason:"Logged honestly, but the completed work was not substantial enough to earn a progress day. That is information, not a verdict on you."};
+}
+function v122Activities(stats,text){
+  const n=v10NormalizeStats(stats,text),out=[];
+  if(n.calls)out.push(n.calls+" calls attempted · "+n.connected+" connected · "+n.convs+" conversations");
+  if(n.appts)out.push(n.appts+" meeting(s) booked");
+  if(n.meetings)out.push(n.meetings+" meeting(s) attended");
+  if(n.followups)out.push(n.followups+" follow-ups");
+  if(n.researchMin)out.push(n.researchMin+" min research / outreach");
+  if(n.clientMin+n.proposalMin)out.push((n.clientMin+n.proposalMin)+" min client / proposal work");
+  if(n.proposals)out.push(n.proposals+" proposal(s) sent");
+  const cm=Math.max(n.contentMin,n.longFormMin,n.filmMin+n.editMin);
+  if(cm)out.push(cm+" min content filmed / edited");
+  if(n.reels)out.push(n.reels+" reel(s) completed");
+  if(n.published)out.push("content published");
+  if(n.quranNew||n.quranRev)out.push("Quran: "+n.quranNew+" new page(s), "+n.quranRev+" revised");
+  if(n.prayer)out.push(n.prayer+" prayer(s) recorded");
+  if(n.workout)out.push(n.workout+" min training");
+  if(n.study)out.push(n.study+" min study");
+  if(n.reading)out.push(n.reading+" min reading");
+  if(n.learningTotal)out.push(n.learningTotal+" min business learning");
+  if(n.deeds)out.push(n.deeds+" family / good deed act(s)");
+  if(n.deals)out.push(n.deals+" deal(s) closed");
+  if(n.revenue)out.push("$"+n.revenue+" revenue recorded");
+  return out;
+}
+function v122Events(stats,text,cls){
+  const n=v10NormalizeStats(stats,text),out=[];
+  if(cls&&cls.kind==="rest"&&v122RestSignal(stats,text,null))out.push("Rest / recovery circumstances");
+  if(n.appts)out.push("Meeting booked");
+  if(n.meetings)out.push("Meeting attended");
+  if(n.published)out.push("Content published");
+  if(n.deals)out.push("Deal closed");
+  if(stats&&stats.familyEvent)out.push("Family occasion");
+  return out;
+}
+/* Independent settlement: each timeline has its own countedDates.
+   Settling one never touches the other. Closed days only. */
+function v122ApplyProgress(state,dateKeyStr,stats,opts){
+  opts=opts||{}; const who=opts.who==="other"?"other":"real";
+  const cls=v122Classify(stats,opts.narrative,{who:who,logged:true,info:opts.info});
+  let counted=Object.assign({},(state&&state.countedDates)||{});
+  let days=((state&&state.businessDays)||[]).slice();
+  const already=counted[dateKeyStr];
+  if(cls.qualifies){
+    if(!already)counted[dateKeyStr]=V10_BASE_DAY+Object.keys(counted).length+1;
+    const ren=v10Renumber(counted); counted=ren.countedDates;
+    days=v10UpsertArchive(days,dateKeyStr,who,counted[dateKeyStr],stats,[cls.reason],false);
+    return {eraDay:ren.eraDay,countedDates:counted,businessDays:days,counted:true,
+      changed:!already,dayNumber:counted[dateKeyStr],classification:cls,
+      message:"Day "+counted[dateKeyStr]+" earned — "+cls.reason};
+  }
+  if(already){
+    delete counted[dateKeyStr];
+    const ren=v10Renumber(counted); counted=ren.countedDates;
+    days=v10UpsertArchive(days,dateKeyStr,who,null,stats,[cls.reason],true);
+    return {eraDay:ren.eraDay,countedDates:counted,businessDays:days,counted:false,
+      changed:true,dayNumber:null,classification:cls,
+      message:"Reclassified — counter back to Day "+ren.eraDay+". "+cls.reason};
+  }
+  const ren0=v10Renumber(counted);
+  return {eraDay:ren0.eraDay,countedDates:counted,businessDays:days,counted:false,
+    changed:false,dayNumber:null,classification:cls,message:cls.reason};
+}
+function v122PeriodKeys(now,days){
+  const out=[]; for(let i=days-1;i>=0;i--)out.push(v10DateKey(v10AddDays(now,-i))); return out;
+}
+function v122MonthKeys(now){
+  const out=[],y=now.getFullYear(),m=now.getMonth();
+  for(let d=1;d<=now.getDate();d++)out.push(v10DateKey(new Date(y,m,d))); return out;
+}
+function v122Aggregate(storeObj,keys,now){
+  const start=(storeObj.v12&&storeObj.v12.startKey)||V12_START_KEY;
+  const him={earned:0,rest:0,calls:0,convs:0,meetings:0,content:0,quran:0,training:0,score:0,days:0};
+  const you={earned:0,rest:0,unrecorded:0,logged:0,calls:0,convs:0,meetings:0,content:0,quran:0,training:0,score:0};
+  keys.filter(k=>k>=start).forEach(k=>{
+    const d=v10ParseKey(k),sim=v10SimulateDay(d,now,storeObj);
+    const hc=v122Classify(sim.completed,"",{who:"other",logged:true,info:sim.info});
+    him.days++; if(hc.kind==="earned")him.earned++; else him.rest++;
+    const hn=v10NormalizeStats(sim.completed);
+    him.calls+=hn.calls;him.convs+=hn.convs;him.meetings+=hn.appts+hn.meetings;
+    him.content+=Math.max(hn.contentMin,hn.longFormMin)+hn.reels*30;
+    him.quran+=hn.quranNew;him.training+=hn.workout;him.score+=hc.score||0;
+    const log=(storeObj.logs||{})[k];
+    if(!log){ you.unrecorded++; return; }
+    you.logged++;
+    const yc=v122Classify(log.stats,log.text,{who:"real",logged:true});
+    if(yc.kind==="earned")you.earned++; else you.rest++;
+    const yn=v10NormalizeStats(log.stats,log.text);
+    you.calls+=yn.calls;you.convs+=yn.convs;you.meetings+=yn.appts+yn.meetings;
+    you.content+=Math.max(yn.contentMin,yn.longFormMin)+yn.reels*30;
+    you.quran+=yn.quranNew;you.training+=yn.workout;you.score+=yc.score||0;
+  });
+  return {him:him,you:you,from:keys[0],to:keys[keys.length-1]};
+}
+function v123RenderLogCounter(){
+  const c=document.getElementById("v123-log-counter"),
+        n=document.getElementById("v123-log-counter-note");
+  if(!c||!n)return;
+  const today=v10DateKey(new Date()),log=(store.logs||{})[today]||null;
+  const counter=store.eraDay||276;
+  c.textContent="Day "+counter;
+  if(!log){ n.textContent="Today is not logged yet — unrecorded, not unproductive. Log it below; an earned day settles tonight as your Day "+(counter+1)+"."; return; }
+  const cls=v122Classify(log.stats,log.text,{who:"real",logged:true});
+  n.textContent=cls.kind==="earned"
+    ?"Today is logged as an Earned Day — it settles tonight as your Day "+(counter+1)+"."
+    :"Today is logged as a "+cls.label+" — your counter stays at Day "+counter+". Nothing resets.";
+}
+function v122RenderLogDocs(){
+  v123RenderLogCounter();
+  const el=document.getElementById("v122-log-docs"); if(!el)return;
+  const start=(store.v12&&store.v12.startKey)||V12_START_KEY;
+  const today=v10DateKey(new Date());
+  const keys=Object.keys(store.logs||{}).filter(k=>k>=start).sort().reverse();
+  if(!keys.length){ el.innerHTML='<p class="note">No documented days yet. Your first note appears here after you log — starting '+v10Esc(start)+'.</p>'; return; }
+  let earnedBefore=0; const counterAfter={};
+  keys.slice().reverse().forEach(k=>{
+    const log=store.logs[k],cls=v122Classify(log.stats,log.text,{who:"real",logged:true});
+    if(cls.kind==="earned"&&k<today)earnedBefore++;
+    counterAfter[k]=276+earnedBefore+(cls.kind==="earned"&&k===today?1:0);
+  });
+  el.innerHTML=keys.map(k=>{
+    const log=store.logs[k],cls=v122Classify(log.stats,log.text,{who:"real",logged:true});
+    const acts=v122Activities(log.stats,log.text);
+    const summary=(log.text||"").trim().slice(0,220);
+    const head=cls.kind==="earned"
+      ?"Day "+counterAfter[k]+" — "+k
+      :k+" · "+cls.label;
+    return '<div class="v122-doc"><h4>'+v10Esc(head)+' <span class="v122-badge '+cls.kind+'">'+v10Esc(cls.label)+'</span></h4>'+
+     '<p class="v122-note">'+v10Esc(cls.reason)+'</p>'+
+     (summary?'<p class="v122-note">“'+v10Esc(summary)+(log.text.length>220?"…":"")+'”</p>':'')+
+     (acts.length?'<ul class="v122-list">'+acts.map(a=>'<li>'+v10Esc(a)+'</li>').join("")+'</ul>':'')+
+     '<p class="v122-note">Score <b>'+cls.score+'</b> · your counter '+
+     (k===today&&cls.kind==="earned"?'settles tonight at <b>Day '+counterAfter[k]+'</b>'
+       :'after this day: <b>Day '+counterAfter[k]+'</b>')+'</p></div>';
+  }).join("");
+}
+if(typeof window!=="undefined")window.__v122={classify:v122Classify,apply:v122ApplyProgress,
+  aggregate:v122Aggregate,periodKeys:v122PeriodKeys,monthKeys:v122MonthKeys};
+
 async function renderCompare(){
   const now=new Date(),key=dateKey(now);
   const sync=syncOtherBusinessDays(store,now); if(sync.changed)saveStore();
@@ -13477,19 +13772,23 @@ $("save-log").addEventListener("click",()=>{
      is calculated after the day ends, in v12SettleClosedDays.
      V12-C: day zero is a rest-day note and never counts. */
   const __v12Start=(store.v12&&store.v12.startKey)||V12_START_KEY;
+  const __cls=v122Classify(stats,$("log-text").value.trim(),{who:"real",logged:true});
   const result={message:key<__v12Start
     ?"Day zero — saved as a rest-day note. Nothing counts "
       +"today; it starts "+v12FmtKey(__v12Start)+"."
-    :"Saved. Today is not counted yet — the day "
-      +"number is calculated after the day ends."};
+    :(__cls.kind==="earned"
+      ?"✓ Counted as an Earned Day — it settles tonight as your Day "+((store.eraDay||276)+1)+". "+__cls.reason
+      :"Saved as a "+__cls.label+". Your counter stays at Day "+(store.eraDay||276)+". "+__cls.reason)};
   const rec=(typeof v10ReadRecord==="function")?v10ReadRecord():null;
   store.logs[key]={stats,text:$("log-text").value.trim(),
     events:rec?rec.events:[],planned:rec?rec.planned:[],
     familyEvent:!!(stats.familyEvent),workoutType:stats.workoutType||"",
-    savedAt:new Date().toISOString(),eraDay:null};
+    savedAt:new Date().toISOString(),eraDay:null,
+    classification:__cls.kind,classificationReason:__cls.reason};
   saveStore();
   $("save-note").textContent=result.message;
   toast(result.message);
+  v122RenderLogDocs();
   renderToday();
 });
 $("clear-log").addEventListener("click",()=>{
@@ -13531,7 +13830,7 @@ async function ask(q){
   if(!q.trim())return;
   addMsg(q,"me");$("ask-input").value="";
   const local=localAnswer(q);
-  if(/beat|win today|how do i win|catch up|overtake|outwork/i.test(q)){
+  if(/beat|win today|how do i win|catch up|overtake|outwork/i.test(q)||v124IsScheduleQuestion(q)){
     setTimeout(()=>addMsg(local,"him"),260); return; /* receipts, not vibes */
   }
   if(qwen.status==="ready"){
@@ -13600,7 +13899,7 @@ $("restore-file").addEventListener("change",e=>{
         const conv=convertLegacyBackup(data),existingLogs=store.logs;
         restoreV10Legacy(store,conv,existingLogs,dateKey(new Date()));
         store.life=null; lifeImport(store,data); /* reseed from restored funnel */
-        saveStore();preloadTodayLog();renderToday();renderMore();
+        saveStore();preloadTodayLog(); v122RenderLogDocs();renderToday();renderMore();
         const msg="History restored — both counters at Day 276"+
           (store.eraDay>276?", your qualifying logged days since the backup take you to Day "+store.eraDay:"");
         $("restore-note").textContent=msg+". Next earned business day becomes Day "+(store.eraDay+1)+".";
