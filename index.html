@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Other Izan · V12.5</title>
+<title>The Other Izan · V13</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='30' fill='%23f3e9d2'/%3E%3Ccircle cx='39' cy='42' r='6' fill='%232a1a0e'/%3E%3Ccircle cx='61' cy='42' r='6' fill='%232a1a0e'/%3E%3Crect x='28' y='68' width='44' height='26' rx='12' fill='%23d97742'/%3E%3C/svg%3E">
 <style>
 /* ============ V9: ultimate parallel life, a living 3D figure, almost no text. ============ */
@@ -550,7 +550,7 @@ details.v12-alltime summary{cursor:pointer;color:var(--mut);font-size:13.5px;pad
     </div>
     <div class="row" style="margin-top:26px"><button class="btn danger small" id="reset-btn">Reset everything</button></div>
   </div>
-  <p class="note" style="text-align:center;margin-top:24px">The Other Izan · V12.5</p>
+  <p class="note" style="text-align:center;margin-top:24px">The Other Izan · V13</p>
 </section>
 </div>
 
@@ -591,7 +591,7 @@ const $ = id => document.getElementById(id);
 const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
 const round1 = n=>Math.round(n*10)/10;
 /* ===== V9.2 production diagnostics: never blank, always explain ===== */
-const APP_VERSION="V12.5";
+const APP_VERSION="V13";
 const DEBUG_ON=/[?&]debug=1/.test(location.search||"");
 const DBG={steps:[],errors:[],fps:0,frames:0,lastRenderAt:0,ai:"off",startedAt:Date.now()};
 function dbgStep(m){DBG.steps.push(((Date.now()-DBG.startedAt)/1000).toFixed(1)+"s "+m);if(DBG.steps.length>40)DBG.steps.shift();renderDebug();}
@@ -930,7 +930,14 @@ function v12WeekHtml(data){
     fRow("Proposals sent",a.him.proposals,a.you.proposals)+
     fRow("Clients",a.him.clients,a.you.clients)+
     "</table></details></div>";
-  return glance+goals+days+allTime;
+  const qDays=Math.max(0,Math.floor((Date.now()-new Date(2026,11,28))/864e5));
+  const quran="<div class='card'><h3>Quran — round one</h3>"+
+    "<p style='margin:0 0 4px'><b>Surah An-Nahl</b> — 2 pages (sides) left in the surah, "+
+    "memorizing backwards, Al-Ikhlas \u2192 Al-Baqarah. About 16 juz done.</p>"+
+    "<p class='note' style='margin:0'>1 new page a day (half morning, half evening) + 5 pages revision; "+
+    "Sundays/vacations more new + 10 pages revision. At this pace round one finishes "+
+    "<b>June\u2013July 2027</b>, inshallah. Pages since 28 Dec: ~"+qDays+" new.</p></div>";
+  return glance+quran+goals+days+allTime;
 }
 function v12ArchiveHtml(storeObj,now){
   now=now||new Date();
@@ -1042,7 +1049,7 @@ function v10NormalizeStats(stats,narrative){
   n.learningMin=Math.max(v10Num(s.learningMin),v10Num(s.bizLearn));
   n.podcastMin=v10Num(s.podcastMin); n.reading=v10Num(s.reading); n.study=v10Num(s.study);
   n.workout=v10Num(s.workout); n.quranNew=v10Num(s.quranNew); n.quranRev=v10Num(s.quranRev);
-  n.deeds=v10Num(s.deeds); n.wasted=v10Num(s.wasted); n.sleep=v10Num(s.sleep);
+  n.deeds=v10Num(s.deeds); n.wasted=v10Num(s.wasted); n.sleep=v10Num(s.sleep); n.schoolDay=s.schoolDay?1:0;
   n.learningTotal=n.learningMin+n.podcastMin;
   if(text){
     if(/\b(booked|scheduled)\b[^.]{0,30}\b(meeting|call|appointment)\b/.test(text)&&!n.appts)n.appts=1;
@@ -1091,19 +1098,20 @@ function qualifiesBusinessDay(stats,narrative){
   if(n.study)learning.push(n.study+" min school study");
   let qualifies=false,strong=false;
   const earn=(cond,reason,isStrong)=>{ if(cond){ qualifies=true; reasons.push(reason); if(isStrong)strong=true; } };
-  earn(n.calls>=20,n.calls+" cold calls — real outreach volume",n.calls>=30);
+  earn(n.calls>30,n.calls+" cold calls — more than 30, day earned",n.calls>=40);
   earn(n.convs>=2&&n.calls>=10,n.convs+" real conversations from "+n.calls+" calls");
   earn(n.appts>=1||n.meetings>=1,"a meeting was booked or attended",n.meetings>=1);
   earn(n.clientMin>=30||n.proposalMin>=30||n.proposals>=1,"client work, delivery or a proposal moved forward",n.clientMin>=90);
   earn(n.researchMin>=90,n.researchMin+" min of research / outreach execution");
   earn(n.followups>=15,n.followups+" follow-ups — serious outreach");
   earn(n.calls>=10&&n.researchMin>=60,"calls plus substantial research / outreach");
-  earn(n.calls>=15&&(n.convs>=1||n.followups>=5),"solid calls with conversations or follow-ups behind them");
+  earn(n.calls>30&&(n.convs>=1||n.followups>=5),"30+ calls with conversations or follow-ups behind them");
   earn(n.longFormMin>=120||(n.filmMin+n.editMin)>=120,"long-form content filmed and edited ("+Math.max(n.longFormMin,n.filmMin+n.editMin)+" min)");
   earn(n.contentMin>=150,"a substantial content session ("+n.contentMin+" min)");
   earn(n.published>=1,"content actually published, not just planned");
   earn(n.reels>=1,n.reels+" meaningful reel"+(n.reels===1?"":"s")+" completed");
   earn(n.deals>=1||n.revenue>0,"revenue / a deal landed",true);
+  earn(!n.schoolDay&&n.learningMin>=150,n.learningMin+" min substantial AI / business learning (non-school day)");
   if(!qualifies&&points>=48&&execution.length){ qualifies=true;
     reasons.push("enough combined execution across outreach and business work"); }
   if(!qualifies){
@@ -2300,113 +2308,152 @@ function v11Adherence(r,info){
   if(roll<.89)return {kind:"relaxed",f:.6};
   return {kind:"disrupted",f:.42};
 }
+function v13Subject(dow){ return ["Accountancy","Economics","Computer Applications","English","Statistics","Hindi","Business Studies"][dow%7]; }
 function v11Schedule(info,s){
-  const ctx=info.context||{},r=v10Rng("v11sched:"+info.key);
+  /* V13 timing rebuild — Izaan's real day. No filler: family is tea +
+     dinner + small moments (<=15min blocks), every hour purposeful,
+     no block >90min except school/sleep/session-2/content/urgency. */
+  const ctx=info.context||{},r=v10Rng("v13sched:"+info.key);
   const B=[],add=(a,b,act,label,kind,sub)=>{ if(b>a+.01)B.push(v11Block(a,b,act,label,kind,sub)); };
-  const wake=s.wakeHour,bed=s.bedHour;
+  const wake=s.wakeHour||5,bed=s.bedHour||22.5;
+  const sick=info.mode==="sick"||(info.event&&info.event.type==="minor-illness");
+  const major=info.event&&(info.event.type==="celebration"||info.event.type==="visit"||info.event.type==="cousins");
+  const urgent=!!(info.urgency||info.examMode);
   add(0,wake,"sleep","Sleeping","sleep");
   add(wake,wake+.17,"wake","Waking up — Fajr first","wake");
   add(wake+.17,wake+.42,"prayer","Fajr prayer","prayer");
-  const quranEnd=Math.min(wake+1.35,6.6);
-  add(wake+.42,quranEnd,"quran","Quran — new page + revision","quran");
   if(info.schoolDay){
-    if(s.workout>=18)add(quranEnd,Math.min(quranEnd+.45,7.0),"workout","Calisthenics + hanging","workout");
-    add(Math.min(quranEnd+.45,7.0),7.08,"study","Morning study","study");
-    add(7.08,7.5,"eat","Breakfast with family","eat");
-    add(7.5,8,"wardrobe","Getting ready — bag, uniform","prep-school",
-      "Prep from 7:30, out the door at 8.");
-    add(8,8.25,"cycle","Leaving for school","travel-school","Away from home — school hours.");
+    add(wake+.42,6.17,"quran","Quran — half page new + revision","quran",
+      "Surah An-Nahl, backwards toward Al-Baqarah. Other half this evening.");
+    add(6.17,6.42,"workout","Hanging, stretching, calisthenics","workout");
+    add(6.42,7.42,"study","Morning study — "+v13Subject(info.dow)+" class (1 hour)","study",
+      "One subject class every school morning. Homework is done at school.");
+    add(7.42,7.58,"eat","Breakfast with family","eat");
+    add(7.58,8,"wardrobe","Getting ready — bag, uniform","prep-school","Out the door at 8.");
+    add(8,8.25,"cycle","Leaving for school","travel-school");
     add(8.25,17,"school","At school","school",
-      "Plus One, Commerce with Computer Applications. No calls, no content, no projects.");
-    add(17,17.35,"cycle","Coming home","travel-home");
-    add(17.35,18,"shower","Home — freshen up, snack, reset","fresh","Fresh by 6 pm.");
-    add(18,18.5,"quran","Maghrib + Quran revision","quran","Quran done by about 6:30 pm.");
+      "Plus One, Commerce with Computer Applications. Homework done here, not at home.");
+    add(17,17.3,"cycle","Coming home","travel-home","Home 5:15–5:30 (missed bus = 5:30).");
+    add(17.3,18,"shower","Home — freshen up, Asr, reset","fresh","Fresh by 6 pm.");
+    add(18,18.17,"tea","Tea with Mom and family","family","Five to ten minutes. That's the real amount.");
+    add(18.17,18.33,"prayer","Maghrib — brother leads as imam","prayer");
+    add(18.33,18.75,"quran","Quran — other half page + revision","quran",
+      "1 new page today, 5 pages revision. Done before calls.");
+  }else if(sick){
+    add(wake+.42,6.5,"quran","Quran — light revision","quran");
+    add(6.5,8,"nap","Resting — recovering","rest");
+    add(8,8.5,"bathroom","Bathroom, fluids, slow morning","rest");
+    add(8.5,8.83,"eat","Breakfast with family","eat");
+    add(8.83,10.17,"rest","Rest, fluids, light revision","rest");
+    add(10.17,11.5,"reading","Light reading in bed","reading");
+    add(11.5,12.5,"nap","Nap — recovering","rest");
+    add(12.5,12.83,"eat","Lunch with family","eat");
+    add(12.83,14.33,"nap","Sleeping it off","rest");
+    add(14.33,15.5,"rest","Rest — no forcing it","rest");
+    add(15.5,16.5,"reading","Light reading, sitting up","reading");
+    add(16.5,17,"garden","Fresh air, garden, slow walk","garden");
+    add(17,17.17,"tea","Tea with family","family");
+    add(17.17,18,"shower","Shower, freshen up","fresh");
+    add(18,18.17,"prayer","Maghrib prayer","prayer");
+    add(18.17,18.75,"quran","Quran — light revision","quran");
   }else{
-    const sick=info.mode==="sick"||(info.event&&info.event.type==="minor-illness");
-    if(sick){
-      add(quranEnd,8.5,"nap","Resting — recovering","rest");
-      add(8.5,9.2,"eat","Breakfast with family","eat");
-      add(9.2,12.5,"rest","Rest, tea, light revision","rest");
-      add(12.5,13.3,"eat","Lunch with family","eat");
-      add(13.3,16.5,"nap","Sleeping it off","rest");
-      add(16.5,18,"family","Family time — phone away","family");
-      add(18,18.5,"quran","Maghrib + light Quran","quran");
-    }else{
-      if(s.workout>=15)add(quranEnd,quranEnd+.75,"workout","Training — calisthenics, hanging, stretching","workout");
-      add(quranEnd+.75,8.6,"eat","Breakfast with family","eat");
-      const dayAct=info.event&&info.event.type==="friends"?"football":
-        info.event&&(info.event.type==="cousins"||info.event.type==="visit"||info.event.type==="celebration")?"friends":
-        info.event&&info.event.type==="travel"?"family":
-        info.workMode==="content"?"content":info.workMode==="prep"?"prep":
-        info.workMode==="client"?"client":info.workMode==="study"?"study":
-        info.workMode==="family"?"family":info.workMode==="rest"?"river":"build";
-      const dayLabel={content:"Making content — shorts / long-form",
-        prep:info.dow===0?"Light prep for Monday":"Research, lists, follow-ups",
-        client:"Client work",study:info.dow===0?"Light prep / reading":"Studying",
-        family:"Family time — phone away",
-        river:"River, garden, reset",build:"Learning automations",football:"Football with friends",
-        friends:info.event?info.event.label:"Cousins and tea"}[dayAct];
-      add(8.6,12.5,dayAct,dayLabel,dayAct==="content"?"content":dayAct==="prep"?"prep":"day");
-      add(12.5,13.3,"eat","Lunch with family","eat");
-      add(13.3,14.1,"nap","Rest / power nap","rest");
-      const aft=info.dow===0?v10Pick(r,["river","family","garden","football","friends"]):
-        info.workMode==="content"?"content":info.workMode==="family"?"family":
-        info.workMode==="rest"?"garden":"study";
-      add(14.1,16.6,aft,{river:"River time",family:"Family time",garden:"Garden + helping at home",
-        football:"Football with friends",friends:"Cousins and tea",content:"Editing content",
-        study:"Light study / reading"}[aft],aft==="content"?"content":"day");
-      add(16.6,18,"family","Family, tea, helping at home","family");
-      add(18,18.5,"quran","Maghrib + Quran revision","quran","Quran done by about 6:30 pm.");
-    }
+    add(wake+.42,6.42,"quran","Quran — new page(s) + 10 pages revision","quran",
+      "Non-school day: more than one page, 10 pages revision. Surah An-Nahl, backwards.");
+    add(6.42,7.12,"workout","Calisthenics, hanging, stretching","workout");
+    add(7.12,7.37,"eat","Breakfast with family","eat");
+    add(7.37,9.07,"study","Study — "+v13Subject(info.dow)+" class + reading (1.5 hours)","study");
+    add(9.07,9.32,"help","Helping at home — watering, cleaning, errands","help");
+    const mainAct=major?"friends":info.event&&info.event.type==="friends"?"football":
+      info.workMode==="content"?"content":info.workMode==="client"?"client":
+      info.workMode==="prep"?"prep":info.workMode==="family"?"garden":
+      info.workMode==="rest"?"river":"build";
+    const mainLabel={content:"Making content — filming / editing",client:"Client work",
+      prep:info.dow===0?"Light prep for Monday — call list, scripts":"Research, lists, follow-ups",
+      garden:"Garden + helping at home",river:"River, garden, reset",
+      build:"Learning AI automations — building, not scrolling",
+      football:"Football with friends",friends:(info.event?info.event.label:"Cousins and tea")}[mainAct];
+    add(9.32,10.82,mainAct,mainLabel,mainAct==="content"?"content":"day");
+    add(10.82,11.07,"help","Helping at home — short real tasks","help");
+    add(11.07,12.5,mainAct==="garden"?"build":mainAct,
+      mainAct==="garden"?"Learning AI automations — building":mainLabel,
+      mainAct==="content"?"content":"day");
+    add(12.5,12.83,"eat","Lunch with family","eat");
+    add(12.83,13.58,"nap","Rest / power nap","rest");
+    const aft=major?"friends":info.dow===0?v10Pick(r,["river","football","garden","friends"]):
+      info.workMode==="content"?"content":info.workMode==="rest"?"garden":"build";
+    const aftLabel={river:"River time — swim, reset",football:"Football with friends",
+      garden:"Garden + helping at home",friends:(info.event?info.event.label:"Cousins and tea"),
+      content:"Editing content",build:"Learning AI automations — building"}[aft];
+    add(13.58,15.08,aft,aftLabel,aft==="content"?"content":"day");
+    const aft2=aft==="river"?"garden":aft==="garden"?"build":aft;
+    add(15.08,16.58,aft2,aft==="river"?"Garden + helping at home":
+      aft==="garden"?"Learning AI automations — building":aftLabel,
+      aft2==="content"?"content":"day");
+    add(16.58,16.83,"help","Helping at home — short real tasks","help");
+    add(16.83,17,"tea","Tea with Mom and family","family","Five to ten minutes, phone away.");
+    add(17,17.33,"workout","Hanging + stretching","workout");
+    add(17.33,18,"shower","Shower, freshen up","fresh");
+    add(18,18.17,"prayer","Maghrib — brother leads as imam","prayer");
+    add(18.17,18.75,"quran","Quran — evening revision","quran");
   }
-  /* Evening: calls only when the day truly allows them. IST evening is
-     US morning — owners are starting work. Opt-outs are respected and
-     noted; a dead platform ends the session honestly. */
+  /* Evening. Calls only on call days; Sunday/US holiday = none. */
   const plat=info.platform||{state:"none"};
-  if(!info.noCall&&s.calls>0||(!info.noCall&&info.callTarget>0)){
+  const canCall=!info.noCall&&!sick&&(s.calls>0||info.callTarget>0);
+  if(urgent){
+    add(18.75,20.25,info.examMode?"study":"client",
+      info.examMode?"Exam study — urgent block":"Urgent client project — deadline work","urgency",
+      "Rare urgency mode: this genuinely cannot wait.");
+    add(20.25,20.5,"eat","Dinner with family","eat");
+    add(20.5,22,info.examMode?"study":"client",
+      info.examMode?"Exam study — through the evening":"Urgent client project — through the evening","urgency");
+    add(22,24,info.examMode?"study":"client",
+      info.examMode?"Exam study — night block, sleep after":"Client deadline — night block, sleep after","urgency",
+      "Only when truly needed. Recovery tomorrow.");
+    B.sort((a,b)=>a.start-b.start);
+    for(let i=0;i<B.length-1;i++)if(B[i].end<B[i+1].start)B[i].end=B[i+1].start;
+    return B;
+  }
+  if(canCall){
     if(plat.state==="failure"){
-      add(18.5,plat.endsAt||18.85,"calls","Cold calling — session 1 (Fanytel failing)","calls",
+      add(18.75,plat.endsAt||19.1,"calls","Cold calling — session 1 (Fanytel failing)","calls",
         "Platform kept dropping. Session ended early — no pretend calls.");
-      add(plat.endsAt||18.85,19.5,"prep","Follow-ups + list work instead","prep");
+      add(plat.endsAt||19.1,19.75,"prep","Follow-ups + list work instead","prep");
     }else{
-      add(18.5,19.5,"calls","Cold calling — session 1","calls",
+      add(18.75,19.75,"calls","Cold calling — session 1","calls",
         "US morning. Legitimate calls only; opt-outs respected and noted.");
     }
-    add(19.5,20.5,"eat","Break — Isha, dinner, family","break");
+    add(19.75,20,"eat","Dinner with family","eat","Ten to fifteen minutes, together.");
+    add(20,20.17,"prayer","Isha prayer","prayer");
+    add(20.17,20.75,"prep","Break — notes, follow-ups, reset","prep");
     if(plat.state==="failure"){
-      add(20.5,21.3,"family","Family / learning — calls off tonight","family",
+      add(20.75,21.75,"build","Learning automations — calls off tonight","learning",
         "Fanytel failure recorded honestly. Tomorrow's list gets built instead.");
     }else if(plat.state==="degraded"){
-      add(20.5,21.1,"calls","Cold calling — session 2 (Fanytel shaky)","calls",
+      add(20.75,21.5,"calls","Cold calling — session 2 (Fanytel shaky)","calls",
         "Shorter session; platform unreliable tonight.");
-      add(21.1,21.5,"prep","Notes, follow-ups, opt-outs logged","prep");
-    }else if(info.event&&(info.event.type==="cousins"||info.event.type==="visit")){
-      add(20.5,21.05,"calls","Cold calling — session 2 (shorter, guests home)","calls");
-      add(21.05,21.5,"friends","Back to family / cousins","family");
+      add(21.5,21.75,"prep","Notes, follow-ups, opt-outs logged","prep");
     }else{
-      add(20.5,21.5,"calls","Cold calling — session 2","calls",
-        "Second session. Respect every opt-out; note it and move on.");
+      add(20.75,21.75,"calls","Cold calling — session 2","calls",
+        "Second session, an hour-plus. Respect every opt-out; note it and move on.");
     }
   }else{
-    const eve=info.workMode==="content"?"content":info.workMode==="prep"?"prep":
-      info.workMode==="client"?"client":info.workMode==="study"?"study":
-      info.mode==="sick"?"rest":"family";
-    add(18.5,19.5,eve,{content:"Making content",
-      prep:info.dow===0?"Light prep for Monday":"List building + follow-ups",
-      client:"Client work",study:info.dow===0?"Light prep / reading":"Studying",
-      rest:"Resting",family:"Family time — phone away"}[eve],
-      eve==="content"?"content":eve==="prep"?"prep":"evening");
-    add(19.5,20.5,"eat","Isha, dinner, family","break");
-    add(20.5,21.4,info.workMode==="content"?"content":"reading",
-      info.workMode==="content"?"Editing / publishing":"Learning + reading","learning");
+    const eve=sick?"rest":info.workMode==="content"?"content":
+      info.workMode==="client"?"client":info.dow===0?"prep":"build";
+    add(18.75,19.75,eve,{content:"Making content",client:"Client work",
+      prep:"Light prep for Monday — call list ready",rest:"Resting",
+      build:"Learning AI automations — building"}[eve],
+      eve==="content"?"content":"evening");
+    add(19.75,20,"eat","Dinner with family","eat");
+    add(20,20.17,"prayer","Isha prayer","prayer");
+    add(20.17,21.17,info.workMode==="content"?"content":"reading",
+      info.workMode==="content"?"Editing / publishing":"Reading — business, deen, school","learning");
+    add(21.17,21.75,"prep",info.dow===0?"Bag + uniform ready, plan the week":"Plan tomorrow","prep");
   }
-  add(21.5,Math.max(21.5,bed-.25),"study",
-    info.dow===0?"Bag + uniform ready, plan the week"
-      :(ctx.tomorrowSchool?"Homework, bag + uniform for tomorrow"
-        :"Reading, plan tomorrow"),"winddown");
-  add(Math.max(21.5,bed-.25),bed,"prayer","Night prayer, wind down","prayer");
+  add(21.75,Math.max(21.75,bed-.17),"prep",
+    ctx.tomorrowSchool?"Bag + uniform for tomorrow":"Plan tomorrow, wind down","winddown");
+  add(Math.max(21.75,bed-.17),bed,"prayer","Night prayer, wind down","prayer");
   add(bed,24,"sleep","Sleeping","sleep",
-    ctx.tomorrowSchool?"Early night — school tomorrow.":"Tomorrow is planned, not done.");
+    ctx.tomorrowSchool?"Early night — school tomorrow, up at 5.":"Tomorrow is planned, not done.");
   B.sort((a,b)=>a.start-b.start);
   for(let i=0;i<B.length-1;i++)if(B[i].end<B[i+1].start)B[i].end=B[i+1].start;
   return B;
@@ -2421,11 +2468,18 @@ function v10PlanDay(d,storeObj){
   s.sleep=v10Round1(v10Clamp((s.sleep||7.2)+(adh.kind==="strong"?.25:adh.kind==="disrupted"||adh.kind==="relaxed"?-.55:0)+
     (info.mode==="sick"?.7:0),5.6,8.6));
   const sufficient=s.sleep>=6.9&&info.mode!=="sick";
-  s.wakeHour=info.mode==="sick"?5.6+r()*.7:
-    sufficient?4.5+r()*.5:5.05+r()*.45;
+  /* V13: wake goal 5:00, sleep 22:00-23:00 (usually ~22:30). */
+  s.wakeHour=info.mode==="sick"?5.6+r()*.7:5;
   s.wakeHour=Math.round(s.wakeHour*100)/100;
-  s.bedHour=ctx.tomorrowSchool?21.9+r()*.35:22.15+r()*.5;
+  s.bedHour=ctx.tomorrowSchool?22+r()*.5:22.15+r()*.6;
   if(info.mode==="sick")s.bedHour=21.4+r()*.4;
+  /* Rare urgency: big client deadline / exam study. Flag ready;
+     exam timetable to be supplied near exams. */
+  info.examMode=!!(info.event&&info.event.type==="exam");
+  info.urgency=!info.examMode&&info.workMode==="client"&&r()<.04;
+  if(info.urgency||info.examMode)s.bedHour=24;
+  s.schoolDay=info.schoolDay?1:0;
+  s.wasted=Math.min(s.wasted||0,10); /* disciplined: no scrolling filler */
   s.bedHour=Math.round(s.bedHour*100)/100;
   info.wakeHour=s.wakeHour; info.bedHour=s.bedHour; info.sleepSufficient=sufficient;
   /* Content: some content days are 5-6 shorts days. Shorts feed the
@@ -2455,7 +2509,7 @@ function v10PlanDay(d,storeObj){
     info.callTarget=target;
     const pr=r();
     if(pr<.1){ const done=Math.floor(r()*9);
-      info.platform={state:"failure",endsAt:18.72+r()*.25,
+      info.platform={state:"failure",endsAt:18.95+r()*.25,
         note:"Fanytel failed — session ended early after "+done+" real calls. Recorded honestly; no pretend calls."};
       s.calls=done;
     }else if(pr<.3){ const done=Math.round(target*(.45+r()*.25));
@@ -2480,8 +2534,8 @@ function v10PlanDay(d,storeObj){
     s.meetings=Math.min(s.meetings||0,fn.attended+1); /* +1: prior-pipeline meeting */
     if(info.platform.state==="failure"){ s.appts=0; s.meetings=0; s.deals=0; s.revenue=0; }
     s.optOuts=s.calls>18&&r()<.5?1:0;
-    info.callSessions=[{n:1,start:18.5,end:19.5,calls:Math.ceil(s.calls*.55)},
-      {n:2,start:20.5,end:info.platform.state==="failure"?20.5:21.5,
+    info.callSessions=[{n:1,start:18.75,end:19.75,calls:Math.ceil(s.calls*.55)},
+      {n:2,start:20.75,end:info.platform.state==="failure"?20.75:21.75,
        calls:s.calls-Math.ceil(s.calls*.55)}];
   }else{
     s.calls=0; s.connected=0; s.convs=0; s.interested=0; s.qualified=0;
@@ -2505,21 +2559,26 @@ function v10PlanDay(d,storeObj){
     s.shorts=f<.6?Math.min(s.shorts,2):s.shorts;
     s.wasted=Math.round(s.wasted*(2-f));
   }
-  if(info.schoolDay){ s.study=Math.max(s.study,45+Math.round(r()*45)); s.workout=Math.min(s.workout,42); }
+  if(info.schoolDay){ s.study=60; s.workout=Math.min(Math.max(s.workout,20),30); }
   /* V12-B: Sunday is family/Quran/rest/light-prep — no content, client
      work or school study hiding in the plan; Saturday stays light. */
-  if(info.dow===0){ s.shorts=0; s.contentMin=0; s.longFormMin=0; s.reels=0;
-    s.published=0; s.clientMin=0; s.study=Math.min(s.study,15);
+  if(info.dow===0){ s.study=75+Math.round(r()*15); /* 1-1.5h non-school study */
     s.prep=Math.min(s.prep,60); s.researchMin=s.prep;
     s.followups=Math.min(s.followups,5); }
   if(info.dow===6){ s.prep=Math.min(s.prep,90); s.researchMin=s.prep;
     s.study=Math.min(s.study,30); }
   if(!info.schoolDay&&info.dow>=1&&info.dow<=5)
-    s.study=Math.min(s.study,60); /* vacation: light study only */
+    s.study=75+Math.round(r()*15); /* vacation: 1-1.5h study */
   /* Disciplined days complete substantial blocks, not fragments. */
-  if((adh.kind==="strong"||adh.kind==="solid")&&info.mode!=="sick"){
-    s.quranNew=Math.max(s.quranNew,1); s.quranRev=Math.max(s.quranRev,3);
-    s.workout=Math.max(s.workout,25); }
+  /* V13 Quran system: An-Nahl, backwards Ikhlas->Baqarah, round 1 by
+     June-July 2027. School: 1 new + 5 revision. Non-school: more
+     new + 10 revision. Sick: light. */
+  if(info.mode==="sick"){ s.quranNew=.5; s.quranRev=3; }
+  else if(info.schoolDay){ s.quranNew=1; s.quranRev=5; }
+  else { s.quranNew=1.5; s.quranRev=10; }
+  if(adh.kind==="disrupted"&&info.mode!=="sick")s.quranNew=Math.max(.5,s.quranNew-.5);
+  if((adh.kind==="strong"||adh.kind==="solid")&&info.mode!=="sick")
+    s.workout=Math.max(s.workout,25);
   s.prayers=info.mode==="sick"?4:(adh.kind==="strong"||adh.kind==="solid"?5:
     adh.kind==="relaxed"?4:3+Math.floor(r()*2));
   info.schedule=v11Schedule(info,s);
