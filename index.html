@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Other Izan · V12.4</title>
+<title>The Other Izan · V12.5</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='30' fill='%23f3e9d2'/%3E%3Ccircle cx='39' cy='42' r='6' fill='%232a1a0e'/%3E%3Ccircle cx='61' cy='42' r='6' fill='%232a1a0e'/%3E%3Crect x='28' y='68' width='44' height='26' rx='12' fill='%23d97742'/%3E%3C/svg%3E">
 <style>
 /* ============ V9: ultimate parallel life, a living 3D figure, almost no text. ============ */
@@ -550,7 +550,7 @@ details.v12-alltime summary{cursor:pointer;color:var(--mut);font-size:13.5px;pad
     </div>
     <div class="row" style="margin-top:26px"><button class="btn danger small" id="reset-btn">Reset everything</button></div>
   </div>
-  <p class="note" style="text-align:center;margin-top:24px">The Other Izan · V12.4</p>
+  <p class="note" style="text-align:center;margin-top:24px">The Other Izan · V12.5</p>
 </section>
 </div>
 
@@ -591,7 +591,7 @@ const $ = id => document.getElementById(id);
 const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
 const round1 = n=>Math.round(n*10)/10;
 /* ===== V9.2 production diagnostics: never blank, always explain ===== */
-const APP_VERSION="V12.4";
+const APP_VERSION="V12.5";
 const DEBUG_ON=/[?&]debug=1/.test(location.search||"");
 const DBG={steps:[],errors:[],fps:0,frames:0,lastRenderAt:0,ai:"off",startedAt:Date.now()};
 function dbgStep(m){DBG.steps.push(((Date.now()-DBG.startedAt)/1000).toFixed(1)+"s "+m);if(DBG.steps.length>40)DBG.steps.shift();renderDebug();}
@@ -5282,7 +5282,7 @@ function setOutfit(p,name){
     workout:{top:0xc25a36,bottom:0x2e2118,shin:0xf3e3c2},
     quran:{top:0xf3ead2,bottom:0xf3ead2,shin:0xf3ead2},
     school:{top:0xf7efdc,bottom:0x5a4632,shin:0x5a4632},
-    swim:{top:0xf3e3c2,bottom:0x3d4a52,shin:0xf3e3c2},
+    swim:{top:0x7a3b2e,bottom:0x2e3a34,shin:0xf3e3c2} /* V12.5 rash tee + swim shorts */,
     wedding:{top:0xf0e2c4,bottom:0xf0e2c4,shin:0xf0e2c4},
     sleep:{top:0xe8dcc0,bottom:0xe8dcc0,shin:0xe8dcc0}};
   const o=O[name]||O.hoodie;
@@ -6142,26 +6142,27 @@ function lightingFor(h, scene){
     sunCol:0xcfc4ae,hemi:.11,sky:"#17130f",mid:"#241c14",bot:"#1d1a12",
     stars:1,sunY:null,lamp:.10,desk:0,fill:.05,exposure:.82,bg:0x120d09};
   if(scene==="sleep"||scene==="nap")return{mode:"nap-dim",sun:.16,
-    sunCol:0xe8d9b8,hemi:.26,sky:"#4a3d2c",mid:"#5e4c36",bot:"#3d3826",
-    stars:0,sunY:null,lamp:.22,desk:0,fill:.14,exposure:.92,bg:0x1a130d};
+    sunCol:0xe8d9b8,hemi:.26,sky:"#c9ae84",mid:"#e2cda4",bot:"#8a945f",
+    stars:0,sunY:null,lamp:.22,desk:0,fill:.14,exposure:.92,bg:0x9a7f5e,fog:0xcbb28a};
   if(night&&work)return{mode:"night-work",sun:.10,sunCol:0xcfc4ae,
     hemi:.20,sky:"#1c1712",mid:"#2c2118",bot:"#26221a",stars:1,
     sunY:null,lamp:.30,desk:2.4,fill:.16,exposure:.96,bg:0x17110c};
   if(night)return{mode:"night",sun:.13,sunCol:0xcfc4ae,hemi:.24,
     sky:"#1e1812",mid:"#2e2318",bot:"#2a281c",stars:1,sunY:null,
     lamp:1.15,desk:.12,fill:.20,exposure:.98,bg:0x1a130d};
+  /* V12.5: warm blue-free daylight — pale sky, never near-black at 2pm */
   if(h<7.2)return{mode:"dawn",sun:1.05,sunCol:0xffc98a,hemi:.62,
-    sky:"#f2b98a",mid:"#f7d9ae",bot:"#8a945f",stars:0,sunY:.62,
-    lamp:.35,desk:work?.8:.1,fill:.5,exposure:1.12,bg:0x2a1d12};
+    sky:"#f6c48f",mid:"#f9dcb2",bot:"#9aa468",stars:0,sunY:.62,
+    lamp:.35,desk:work?.8:.1,fill:.5,exposure:1.12,bg:0xe9bd8d,fog:0xf0cfa3};
   if(h<16.8)return{mode:"day",sun:2.0,sunCol:0xfff0d0,hemi:1.0,
-    sky:"#e8e4c8",mid:"#f4ecd2",bot:"#8a945f",stars:0,sunY:.3,
-    lamp:0,desk:work?.35:0,fill:.85,exposure:1.22,bg:0x2e2115};
+    sky:"#f7e8c8",mid:"#fbf0d2",bot:"#a8ad72",stars:0,sunY:.3,
+    lamp:0,desk:work?.35:0,fill:.85,exposure:1.22,bg:0xf3e5c3,fog:0xe9dcb8};
   if(h<18.6)return{mode:"evening",sun:1.25,sunCol:0xffb070,hemi:.68,
-    sky:"#e89a6a",mid:"#f7c98e",bot:"#7a8552",stars:0,sunY:.72,
-    lamp:.55,desk:work?1.1:.15,fill:.45,exposure:1.1,bg:0x2a1a10};
+    sky:"#eda26e",mid:"#f8cd94",bot:"#8a945f",stars:0,sunY:.72,
+    lamp:.55,desk:work?1.1:.15,fill:.45,exposure:1.1,bg:0xe0a06e,fog:0xeab98a};
   return{mode:"dusk",sun:.42,sunCol:0xe88a5a,hemi:.40,
-    sky:"#5e4636",mid:"#c97a5a",bot:"#4c5238",stars:1,sunY:.88,
-    lamp:.95,desk:work?1.6:.2,fill:.28,exposure:1.0,bg:0x1d140e};
+    sky:"#7a5540",mid:"#c97a5a",bot:"#5c6244",stars:1,sunY:.88,
+    lamp:.95,desk:work?1.6:.2,fill:.28,exposure:1.0,bg:0x8a5f4a,fog:0xa87a5c};
 }
 let lastLightKey="";
 function applyLighting(now,scene){
@@ -6172,7 +6173,7 @@ function applyLighting(now,scene){
   W.sun.color.setHex(L.sunCol);
   W.hemi.intensity=L.hemi;
   W.scene.background.setHex(L.bg);
-  if(W.scene.fog)W.scene.fog.color.setHex(L.bg);
+  if(W.scene.fog)W.scene.fog.color.setHex(L.fog||L.bg); /* V12.5 horizon fog */
   if(W.anim.lampLight)W.anim.lampLight.intensity=L.lamp;
   if(W.anim.lampShade)W.anim.lampShade.material.emissiveIntensity=
     Math.min(1,L.lamp)*.9+.03;
@@ -6183,6 +6184,7 @@ function applyLighting(now,scene){
   if(W.renderer&&L.exposure)W.renderer.toneMappingExposure=L.exposure;
   if(key!==lastLightKey){
     lastLightKey=key;
+    if(W.skyGradientDraw)W.skyGradientDraw(L); /* V12.5 sky dome, all envs */
     if(W.anim.skyDraw)W.anim.skyDraw(L.sky,L.mid,L.bot,L.sunY,L.stars);
     if(W.anim.bathWin)W.anim.bathWin.material.color.set(
       L.mode==="night"?"#3a2e22":L.mode==="day"?"#fff3d8":"#ffd9a8");
@@ -7599,7 +7601,7 @@ var _V9_OUTFITS = {
   sleep:   { torso: 0x9a8874, thigh: 0x6a5844, shin: 'pants', sleeves: 'short', hood: 0, pocket: 0, strings: 0, hem: 1, coat: 0, towel: 0, placket: 0, tie: 0, shoe: 0x9a8874, barefoot: 1, cap: 0, shorts: 0 },
   quran:   { torso: 0xf2ead8, thigh: 0xe9e0cc, shin: 'pants', sleeves: 'long',  hood: 0, pocket: 0, strings: 0, hem: 0, coat: 0xf2ead8, towel: 0, placket: 1, tie: 0, shoe: 0x6b4a2f, barefoot: 0, cap: 1, shorts: 0, kurta: 1 },
   school:  { torso: 0xf0e8d8, thigh: 0x3a3a40, shin: 'pants', sleeves: 'long',  hood: 0, pocket: 0, strings: 0, hem: 1, coat: 0, towel: 0, placket: 1, tie: 1, shoe: 0x22242c, barefoot: 0, cap: 0, shorts: 0 },
-  swim:    { torso: 'skin',   thigh: 0x1d1f24, shin: 'skin',  sleeves: 'none',  hood: 0, pocket: 0, strings: 0, hem: 0, coat: 0, towel: 0, placket: 0, tie: 0, shoe: 0xe8e6df, barefoot: 1, cap: 0, shorts: 1 },
+  swim:    { torso: 0x7a3b2e, thigh: 0x2e3a34, shin: 'skin',  sleeves: 'short', hood: 0, pocket: 0, strings: 0, hem: 1, coat: 0, towel: 0, placket: 0, tie: 0, shoe: 0xe8e6df, barefoot: 1, cap: 0, shorts: 1 }, /* V12.5 rash tee + swim shorts, no kurta/coat/cap */
   towel:   { torso: 'skin',   thigh: 'skin',   shin: 'skin',  sleeves: 'none',  hood: 0, pocket: 0, strings: 0, hem: 0, coat: 0, towel: 1, placket: 0, tie: 0, shoe: 0xe8e6df, barefoot: 1, cap: 0, shorts: 1 },
   wedding: { torso: 0xf5f2ea, thigh: 0x1c1e26, shin: 'pants', sleeves: 'long',  hood: 0, pocket: 0, strings: 0, hem: 0, coat: 0x1c1e26, towel: 0, placket: 1, tie: 1, shoe: 0x141519, barefoot: 0, cap: 0, shorts: 0 },
   home:    { torso: 0x8a9a5b, thigh: 0x3a4152, shin: 'skin',  sleeves: 'short', hood: 0, pocket: 0, strings: 0, hem: 1, coat: 0, towel: 0, placket: 0, tie: 0, shoe: 0xe8e6df, barefoot: 1, cap: 0, shorts: 1 },
@@ -7718,6 +7720,15 @@ function ensureTopVisible(person, outfit, scene) {
   var exempt = /^(river|shower|bathroom|swim)$/.test(scene);
   if (exempt) {
     if (reg.v12Top) reg.v12Top.visible = false;
+    /* V12.5: at the river the hero always wears swim shorts + rash
+       tee — never a long kurta/coat, and the prayer cap comes off. */
+    if ((scene === "river" || scene === "swim") && reg.hero) {
+      if (outfit !== "swim" && typeof _v12SetOutfitRaw === "function") {
+        _v12SetOutfitRaw(p, "swim"); p.outfit = "swim";
+      }
+      if (reg.coat) reg.coat.visible = false;
+      if (p.attach && p.attach.cap) p.attach.cap.visible = false;
+    }
     return "exempt";
   }
   var cfg = (typeof _V9_OUTFITS !== "undefined" && _V9_OUTFITS[outfit]) || null;
@@ -11234,9 +11245,30 @@ async function initWorldInner(){
   if(T.SRGBColorSpace)renderer.outputColorSpace=T.SRGBColorSpace;
   W.renderer=renderer;
   const scene=new T.Scene();
-  scene.background=new T.Color(0x2e2115);
-  scene.fog=new T.Fog(0x2e2115,16,52); /* V11 subtle depth, synced in applyLighting */
+  scene.background=new T.Color(0xf3e5c3); /* V12.5 pale warm daylight default */
+  scene.fog=new T.Fog(0xe9dcb8,16,52); /* synced in applyLighting */
   W.scene=scene;
+  /* V12.5: time-of-day sky gradient dome behind every environment
+     (home/bath/river/forest) — dawn/day/evening/dusk/night. */
+  try{
+    const skyCv=document.createElement("canvas"); skyCv.width=16; skyCv.height=256;
+    const skyCtx=skyCv.getContext("2d");
+    const skyTexD=new T.CanvasTexture(skyCv);
+    if(T.SRGBColorSpace)skyTexD.colorSpace=T.SRGBColorSpace;
+    W.skyGradientDraw=function(L){
+      const gr=skyCtx.createLinearGradient(0,0,0,256);
+      gr.addColorStop(0,L.sky||"#f7e8c8");
+      gr.addColorStop(.55,L.mid||"#fbf0d2");
+      gr.addColorStop(1,L.bot||"#a8ad72");
+      skyCtx.fillStyle=gr; skyCtx.fillRect(0,0,16,256);
+      skyTexD.needsUpdate=true;
+    };
+    W.skyGradientDraw({sky:"#f7e8c8",mid:"#fbf0d2",bot:"#a8ad72"});
+    const dome=new T.Mesh(new T.SphereGeometry(60,24,16),
+      new T.MeshBasicMaterial({map:skyTexD,side:T.BackSide,fog:false,depthWrite:false}));
+    dome.renderOrder=-1; dome.frustumCulled=false;
+    scene.add(dome); W.skyDome=dome;
+  }catch(e){ /* solid background colour still applies */ }
   const camera=new T.PerspectiveCamera(42,1,.1,80);
   camera.position.set(0,4.3,11.4);
   W.camera=camera;
@@ -13992,7 +14024,7 @@ $("reset-btn").addEventListener("click",()=>{
     quran: "Cream kurta and cap",
     school: "School uniform — cream shirt, tie",
     sleep: "Sleep clothes, barefoot",
-    swim: "Swim shorts",
+    swim: "Swim shorts and rash tee, barefoot",
     towel: "Just out of the shower",
     apron: "Apron over home clothes",
     home: "Olive tee and shorts, barefoot",
