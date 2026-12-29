@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Other Izan · V13</title>
+<title>The Other Izan · V13.2</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='30' fill='%23f3e9d2'/%3E%3Ccircle cx='39' cy='42' r='6' fill='%232a1a0e'/%3E%3Ccircle cx='61' cy='42' r='6' fill='%232a1a0e'/%3E%3Crect x='28' y='68' width='44' height='26' rx='12' fill='%23d97742'/%3E%3C/svg%3E">
 <style>
 /* ============ V9: ultimate parallel life, a living 3D figure, almost no text. ============ */
@@ -550,7 +550,7 @@ details.v12-alltime summary{cursor:pointer;color:var(--mut);font-size:13.5px;pad
     </div>
     <div class="row" style="margin-top:26px"><button class="btn danger small" id="reset-btn">Reset everything</button></div>
   </div>
-  <p class="note" style="text-align:center;margin-top:24px">The Other Izan · V13</p>
+  <p class="note" style="text-align:center;margin-top:24px">The Other Izan · V13.2</p>
 </section>
 </div>
 
@@ -591,7 +591,7 @@ const $ = id => document.getElementById(id);
 const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
 const round1 = n=>Math.round(n*10)/10;
 /* ===== V9.2 production diagnostics: never blank, always explain ===== */
-const APP_VERSION="V13";
+const APP_VERSION="V13.2";
 const DEBUG_ON=/[?&]debug=1/.test(location.search||"");
 const DBG={steps:[],errors:[],fps:0,frames:0,lastRenderAt:0,ai:"off",startedAt:Date.now()};
 function dbgStep(m){DBG.steps.push(((Date.now()-DBG.startedAt)/1000).toFixed(1)+"s "+m);if(DBG.steps.length>40)DBG.steps.shift();renderDebug();}
@@ -875,7 +875,11 @@ function v12WeekHtml(data){
     row("Training (min)",w.him.trainingMin,w.you.trainingMin)+
     row("Content (min)",w.him.contentMin,w.you.contentMin)+
     row("Family / good deeds",w.him.familyActs,w.you.familyActs)+
-    "</table><p class='note' style='margin-top:10px'>His numbers count "+
+    "</table><p class='note' style='margin-top:10px'><b>Call target: ~425 this week</b> "+
+    "(school week: 5 days × ~85 — three 30–40 min sessions a day with long "+
+    "40–90 min gaps between them; Sunday zero). Target, not a promise — "+
+    "platform failures and lighter days are recorded honestly.</p>"+
+    "<p class='note' style='margin-top:10px'>His numbers count "+
     "only work completed so far today. Yours count only what you log — "+
     "unlogged is pending, never guessed.</p></div>";
   const pct=n=>Math.min(100,Math.round(n/data.callsGoal.target*1000)/10);
@@ -1660,7 +1664,8 @@ function v12PlainActivity(now,sim){
     shower:"Freshening up",wake:"Waking up",bathroom:"Getting ready",
     wardrobe:"Getting ready",mirror:"Getting ready",
     whiteboard:"Sending follow-ups"};
-  if(act==="calls")return h<19.75?"Cold call session 1":"Cold call session 2";
+  if(act==="calls"){ const m=/session (\d)/i.exec(label);
+    return "Cold call session "+(m?m[1]:(h<19.75?1:2)); }
   if(act==="prep"){
     const dow=now.getDay();
     return (dow===0||dow===6)?"Light prep":"Research & follow-ups";
@@ -1763,11 +1768,15 @@ function v10CapCalls(now,c,p,info){
   const plat=info&&info.platform;
   if(plat&&plat.state==="failure")
     return "Fanytel failed — session ended early, "+c.calls+" real calls done. No pretend calls.";
+  const sess=(info&&info.callSessions)||[];
+  const sessText=sess.length?sess.map(x=>"session "+x.n+" "+
+    v11FmtH(x.start)).join(", "):"two sessions with a long gap";
   return c.calls>0
   ?"Cold calling — "+c.calls+" done, "+c.convs+" conversation"+(c.convs===1?"":"s")+
-    (target>c.calls?" · "+target+" planned across two sessions":"")
-  :"Cold calling — session 1 at 6:30 pm, session 2 at 8:30 pm · "+target+
-    " planned, none done yet. US morning; opt-outs respected."; }
+    (target>c.calls?" · "+target+" planned across "+sess.length+" sessions":"")
+  :"Cold calling — "+sessText+" · "+target+
+    " planned, none done yet. Long gap between sessions resets the "+
+    "Fanytel limit. US morning; opt-outs respected."; }
 const ACTIVITY_DEFS={
   sleep:{scene:"sleep",env:"bedroom",pose:"lying",objects:["bed"],label:"Sleeping",
     sub:"Lights out. Tomorrow's version of him is being built right now.",
@@ -2148,7 +2157,8 @@ if(typeof module!=="undefined"&&module.exports){
    (separate from the earned business Day), continuity-aware simulation.
    Wraps the V10 functions (renamed *V10 by patchC); data, legacy era and
    Day 276 are untouched. Planned work is never shown as completed. */
-const V11_CALL_CAP=45;
+const V11_CALL_CAP=100; /* multi-session day cap (3 sessions, ~95 max) */
+const V11_SESSION_CALL_CAP=35; /* per-session: stay under Fanytel limit */
 const V11_SCHOOL_RESUMES="2026-12-28"; /* Christmas vacation ends; Mon */
 const V11_KERALA_HOLIDAYS={"2027-01-01":"New Year's Day","2027-01-26":"Republic Day",
   "2027-04-14":"Vishu","2027-05-01":"May Day","2027-08-15":"Independence Day",
@@ -2219,8 +2229,8 @@ function v10DayInfo(d){
     keralaHoliday:V11_KERALA_HOLIDAYS[k]||v11SchoolBreak(k)||null,
     schoolResumes:k===V11_SCHOOL_RESUMES,
     context:ctx,event:ctx.event,
-    callStart:18.5,callEnd:21.5,
-    session1:[18.5,19.5],session2:[20.5,21.5]});
+    callStart:18.67,callEnd:21.5,
+    session1:[18.67,19.25],session2:[20.75,21.5]});
   if(info.schoolResumes)info.label="School resumes · "+base.label;
   else if(schoolDate&&absent)info.label=base.label+" · home from school";
   else if(!schoolDate&&info.keralaHoliday&&d.getDay()>=1&&d.getDay()<=5)
@@ -2255,7 +2265,7 @@ function v10DayInfo(d){
     "holiday":"Holiday — family first, no calls",
     "eid":"Eid — family first, no calls",
     "sick":"Sick day — recovery first"}[info.dayType]||"";
-  info.callCap=info.noCall?0:(info.ramadan?30:V11_CALL_CAP);
+  info.callCap=info.noCall?0:(info.ramadan?55:V11_CALL_CAP);
   info.lighter=!!info.ramadan;
   return info;
 }
@@ -2337,11 +2347,12 @@ function v11Schedule(info,s){
     add(17.3,18,"shower","Home — freshen up, Asr, reset","fresh","Fresh by 6 pm.");
     add(18,18.17,"tea","Tea with Mom and family","family","Five to ten minutes. That's the real amount.");
     add(18.17,18.33,"prayer","Maghrib — brother leads as imam","prayer");
-    add(18.33,18.75,"quran","Quran — other half page + revision","quran",
-      "1 new page today, 5 pages revision. Done before calls.");
+    add(18.33,(info.callSessions&&info.callSessions[0])?
+      info.callSessions[0].start:18.67,"prep","Call list ready — session 1 next","prep",
+      "Quran other half-page sits in the long gap between sessions.");
   }else if(sick){
     add(wake+.42,6.5,"quran","Quran — light revision","quran");
-    add(6.5,8,"nap","Resting — recovering","rest");
+    add(Math.max(6.5,wake+.42),8,"nap","Resting — recovering","rest");
     add(8,8.5,"bathroom","Bathroom, fluids, slow morning","rest");
     add(8.5,8.83,"eat","Breakfast with family","eat");
     add(8.83,10.17,"rest","Rest, fluids, light revision","rest");
@@ -2370,7 +2381,7 @@ function v11Schedule(info,s){
     const mainLabel={content:"Making content — filming / editing",client:"Client work",
       prep:info.dow===0?"Light prep for Monday — call list, scripts":"Research, lists, follow-ups",
       garden:"Garden + helping at home",river:"River, garden, reset",
-      build:"Learning AI automations — building, not scrolling",
+      build:"Learning AI automations — building, phone away",
       football:"Football with friends",friends:(info.event?info.event.label:"Cousins and tea")}[mainAct];
     add(9.32,10.82,mainAct,mainLabel,mainAct==="content"?"content":"day");
     add(10.82,11.07,"help","Helping at home — short real tasks","help");
@@ -2389,12 +2400,15 @@ function v11Schedule(info,s){
     add(15.08,16.58,aft2,aft==="river"?"Garden + helping at home":
       aft==="garden"?"Learning AI automations — building":aftLabel,
       aft2==="content"?"content":"day");
-    add(16.58,16.83,"help","Helping at home — short real tasks","help");
-    add(16.83,17,"tea","Tea with Mom and family","family","Five to ten minutes, phone away.");
-    add(17,17.33,"workout","Hanging + stretching","workout");
-    add(17.33,18,"shower","Shower, freshen up","fresh");
-    add(18,18.17,"prayer","Maghrib — brother leads as imam","prayer");
-    add(18.17,18.75,"quran","Quran — evening revision","quran");
+    const nsCallDay=!info.noCall&&(s.calls>0||info.callTarget>0);
+    if(!nsCallDay)add(16.58,16.83,"help","Helping at home — short real tasks","help");
+    if(!nsCallDay){
+      add(16.83,17,"tea","Tea with Mom and family","family","Five to ten minutes, phone away.");
+      add(17,17.33,"workout","Hanging + stretching","workout");
+      add(17.33,18,"shower","Shower, freshen up","fresh");
+      add(18,18.17,"prayer","Maghrib — brother leads as imam","prayer");
+      add(18.17,18.75,"quran","Quran — evening revision","quran");
+    }
   }
   /* Evening. Calls only on call days; Sunday/US holiday = none. */
   const plat=info.platform||{state:"none"};
@@ -2414,28 +2428,56 @@ function v11Schedule(info,s){
     return B;
   }
   if(canCall){
-    if(plat.state==="failure"){
-      add(18.75,plat.endsAt||19.1,"calls","Cold calling — session 1 (Fanytel failing)","calls",
-        "Platform kept dropping. Session ended early — no pretend calls.");
-      add(plat.endsAt||19.1,19.75,"prep","Follow-ups + list work instead","prep");
-    }else{
-      add(18.75,19.75,"calls","Cold calling — session 1","calls",
-        "US morning. Legitimate calls only; opt-outs respected and noted.");
-    }
-    add(19.75,20,"eat","Dinner with family","eat","Ten to fifteen minutes, together.");
-    add(20,20.17,"prayer","Isha prayer","prayer");
-    add(20.17,20.75,"prep","Break — notes, follow-ups, reset","prep");
-    if(plat.state==="failure"){
-      add(20.75,21.75,"build","Learning automations — calls off tonight","learning",
-        "Fanytel failure recorded honestly. Tomorrow's list gets built instead.");
-    }else if(plat.state==="degraded"){
-      add(20.75,21.5,"calls","Cold calling — session 2 (Fanytel shaky)","calls",
-        "Shorter session; platform unreliable tonight.");
-      add(21.5,21.75,"prep","Notes, follow-ups, opt-outs logged","prep");
-    }else{
-      add(20.75,21.75,"calls","Cold calling — session 2","calls",
-        "Second session, an hour-plus. Respect every opt-out; note it and move on.");
-    }
+    /* V13.2 multi-session: 30-40min sessions, 45-90min purposeful
+       gaps. The long gap resets the Fanytel ~45 limit (tested
+       2026-12-28: 35 + gap + 30 = 65, no limit hit). */
+    const sess=(info.callSessions&&info.callSessions.length)?info.callSessions:
+      [{n:1,start:18.67,end:19.25,calls:30},{n:2,start:20.75,end:21.5,calls:30}];
+    const gapBlocks=(a,b,idx)=>{
+      if(b-a<.08)return;
+      if(info.schoolDay&&idx===0){
+        /* dinner, Isha, Quran other half + revision, notes */
+        const d1=Math.min(a+.25,b),d2=Math.min(d1+.17,b),d3=Math.min(d2+.75,b);
+        add(a,d1,"eat","Dinner with family","eat","Ten to fifteen minutes, together.");
+        add(d1,d2,"prayer","Isha prayer","prayer");
+        add(d2,d3,"quran","Quran — other half page + revision","quran",
+          "1 new page today, 5 pages revision — done in the gap.");
+        add(d3,b,"prep","Notes, follow-ups, brush, reset","prep",
+          "Gap is the system: it resets the Fanytel limit.");
+      }else if(idx===0){
+        const t1=Math.min(a+.17,b),t2=Math.min(t1+.5,b),t3=Math.min(t2+.17,b),
+          t4=Math.min(t3+.58,b),t5=Math.min(t4+.25,b);
+        add(a,t1,"tea","Tea with Mom and family","family","Five to ten minutes, phone away.");
+        add(t1,t2,"shower","Shower, freshen up, hanging + stretching","fresh");
+        add(t2,t3,"prayer","Maghrib — brother leads as imam","prayer");
+        add(t3,t4,"quran","Quran — evening new + revision","quran",
+          "Non-school day: more new, 10 pages revision across the day.");
+        add(t4,t5,"eat","Dinner with family","eat","Ten to fifteen minutes, together.");
+        add(t5,b,"prayer","Isha prayer, notes, reset","prayer",
+          "Long gap between sessions resets the Fanytel limit.");
+      }else{
+        const m=a+(b-a)*.55;
+        add(a,m,"prep","Notes, follow-ups, opt-outs logged","prep",
+          "Gap is the system: 45+ min resets the Fanytel limit.");
+        add(m,b,"reading","Reading — business, deen, school","learning",
+          "Purposeful gap — phone away, mind on the next session.");
+      }
+    };
+    sess.forEach((x,idx)=>{
+      if(idx>0)gapBlocks(sess[idx-1].end,x.start,idx-1);
+      if(x.status==="cancelled"){
+        add(x.start,x.end,"build","Learning automations — calls off tonight","learning",
+          "Fanytel failure recorded honestly. Tomorrow's list gets built instead.");
+      }else{
+        add(x.start,x.end,"calls",
+          "Cold calling — session "+x.n+(plat.state==="failure"&&idx===0?" (Fanytel failing)":
+            plat.state==="degraded"?" (Fanytel shaky)":""),"calls",
+          (x.calls?x.calls+" calls this session. ":"")+
+          "US morning. Legitimate calls only; opt-outs respected and noted.");
+      }
+    });
+    const lastEnd=sess[sess.length-1].end;
+    if(lastEnd<21.75)add(lastEnd,21.75,"prep","Notes, follow-ups, opt-outs logged","prep");
   }else{
     const eve=sick?"rest":info.workMode==="content"?"content":
       info.workMode==="client"?"client":info.dow===0?"prep":"build";
@@ -2447,9 +2489,12 @@ function v11Schedule(info,s){
     add(20,20.17,"prayer","Isha prayer","prayer");
     add(20.17,21.17,info.workMode==="content"?"content":"reading",
       info.workMode==="content"?"Editing / publishing":"Reading — business, deen, school","learning");
-    add(21.17,21.75,"prep",info.dow===0?"Bag + uniform ready, plan the week":"Plan tomorrow","prep");
+    add(21.17,Math.min(21.75,Math.max(21.17,bed-.17)),"prep",
+      info.dow===0?"Bag + uniform ready, plan the week":"Plan tomorrow","prep");
   }
-  add(21.75,Math.max(21.75,bed-.17),"prep",
+  const windStart=Math.max(21.75,((info.callSessions&&info.callSessions.length)?
+    info.callSessions[info.callSessions.length-1].end+.08:21.75));
+  add(windStart,Math.max(windStart,bed-.17),"prep",
     ctx.tomorrowSchool?"Bag + uniform for tomorrow":"Plan tomorrow, wind down","winddown");
   add(Math.max(21.75,bed-.17),bed,"prayer","Night prayer, wind down","prayer");
   add(bed,24,"sleep","Sleeping","sleep",
@@ -2479,7 +2524,7 @@ function v10PlanDay(d,storeObj){
   info.urgency=!info.examMode&&info.workMode==="client"&&r()<.04;
   if(info.urgency||info.examMode)s.bedHour=24;
   s.schoolDay=info.schoolDay?1:0;
-  s.wasted=Math.min(s.wasted||0,10); /* disciplined: no scrolling filler */
+  s.wasted=0; /* disciplined version: never gaming/scrolling; phone purposeful only */
   s.bedHour=Math.round(s.bedHour*100)/100;
   info.wakeHour=s.wakeHour; info.bedHour=s.bedHour; info.sleepSufficient=sufficient;
   /* Content: some content days are 5-6 shorts days. Shorts feed the
@@ -2493,32 +2538,95 @@ function v10PlanDay(d,storeObj){
   }else if((info.workMode==="light"||info.workMode==="family")&&r()<.22){
     s.shorts=1+Math.floor(r()*3); s.contentMin=Math.max(s.contentMin,s.shorts*16);
   }
-  /* Calling: target ~45 max, two sessions, Fanytel can fail. */
+  /* V13.2 calling: multi-session. Each session 30-40min, ~25-35
+     calls (under the per-session Fanytel limit); 45-90min purposeful
+     gap between sessions resets the limit (Izaan tested 2026-12-28:
+     35 + ~1.5h gap + 30 = 65, no limit). Good days now run 3
+     sessions, 75-95 calls (aim ~85); lower days 2 sessions, 45-65.
+     Non-school business days: same, up to ~95.
+     Sunday/US holiday: zero (noCall upstream). */
   info.callTarget=0; info.platform={state:"none",note:"No calling today."};
   const canCall=!info.noCall&&info.mode!=="sick"&&
     !(info.event&&(info.event.type==="celebration"||info.event.type==="travel"||info.event.type==="minor-illness"));
   if(canCall&&(info.workMode==="calls"||info.workMode==="mixed"||info.workMode==="light"||s.calls>0)){
-    let target=s.calls>0?s.calls:26+Math.round(r()*14);
-    if(info.workMode==="light")target=Math.min(target,12+Math.round(r()*13));
-    if(info.mode==="focused")target=40+Math.round(r()*5);
-    if(ctx.lighterAfterStreak)target=Math.round(target*.72);
-    if(info.event&&(info.event.type==="cousins"||info.event.type==="visit"))target=Math.round(target*.78);
-    target=v10Clamp(target,8,V11_CALL_CAP);
-    if(info.schoolResumes)target=Math.max(target,38);
-    if(info.ramadan)target=Math.min(target,30); /* Ramadan: lighter */
+    /* Good disciplined days: 3 sessions, 75-95 calls (aim ~85) —
+       above Izaan's tested 65. Hooked-up/lower days (light, relaxed,
+       disrupted, degraded platform): 2 sessions, 45-65. Almost
+       always a disciplined attempt; never max every day. */
+    const goodDay=info.workMode!=="light"&&
+      (adh.kind==="strong"||adh.kind==="solid"||info.mode==="focused");
+    const nSess=goodDay?3:2;
+    let target;
+    if(info.workMode==="light")target=45+Math.round(r()*16);
+    else if(info.mode==="focused")target=86+Math.round(r()*10);
+    else if(adh.kind==="strong")target=82+Math.round(r()*11);
+    else if(adh.kind==="solid")target=75+Math.round(r()*11);
+    else if(adh.kind==="relaxed")target=52+Math.round(r()*14);
+    else target=45+Math.round(r()*16); /* disrupted: honest low day */
+    if(ctx.lighterAfterStreak)target=Math.round(target*.85);
+    if(info.event&&(info.event.type==="cousins"||info.event.type==="visit"))
+      target=Math.round(target*.8);
+    if(info.schoolResumes)target=Math.max(target,75);
+    if(info.ramadan)target=Math.min(target,55); /* Ramadan: lighter */
+    target=Math.min(target,95); /* ceiling: ~95, never a grind-max */
+    target=v10Clamp(target,20,Math.min(V11_CALL_CAP,nSess*V11_SESSION_CALL_CAP));
     info.callTarget=target;
-    const pr=r();
-    if(pr<.1){ const done=Math.floor(r()*9);
-      info.platform={state:"failure",endsAt:18.95+r()*.25,
-        note:"Fanytel failed — session ended early after "+done+" real calls. Recorded honestly; no pretend calls."};
-      s.calls=done;
-    }else if(pr<.3){ const done=Math.round(target*(.45+r()*.25));
-      info.platform={state:"degraded",
-        note:"Fanytel unreliable — "+done+" of "+target+" planned calls got through."};
-      s.calls=done;
-    }else{ info.platform={state:"ok",note:"Fanytel held up. Opt-outs respected and noted."};
-      s.calls=Math.min(V11_CALL_CAP,Math.round(target*(adh.kind==="relaxed"?.78:adh.kind==="disrupted"?.6:.94+r()*.06)));
+    /* Session times (seeded variation, his own rhythm — not a copy). */
+    const mk=(n,start,dur)=>({n:n,start:Math.round(start*100)/100,
+      end:Math.round((start+dur)*100)/100,calls:0,status:"planned"});
+    let sess;
+    if(info.schoolDay&&nSess===3){
+      /* after Maghrib / after dinner-Isha-Quran gap / late session;
+         gaps 40-90min, sleep still 22:00-23:00 */
+      const s1=mk(1,18.58+r()*.12,.5+r()*.08);
+      const s2=mk(2,Math.max(20.17+r()*.17,s1.end+.67),.5+r()*.08);
+      const s3=mk(3,Math.max(21.33+r()*.17,s2.end+.67),.5+r()*.08);
+      sess=[s1,s2,s3];
+      s.bedHour=Math.min(23,Math.max(s.bedHour,s3.end+.42+r()*.25));
+      s.bedHour=Math.round(s.bedHour*100)/100; info.bedHour=s.bedHour;
+    }else if(info.schoolDay){
+      const s1=mk(1,18.58+r()*.17,.5+r()*.17);
+      sess=[s1,mk(2,Math.min(20.67+r()*.17,s1.end+1.5),.5+r()*.17)];
+    }else if(nSess===3){
+      sess=[mk(1,16.67+r()*.25,.5+r()*.17),mk(2,19.25+r()*.33,.5+r()*.17),
+        mk(3,20.92+r()*.25,.5+r()*.17)];
+    }else{
+      sess=[mk(1,17+r()*.33,.5+r()*.17),mk(2,20.5+r()*.33,.5+r()*.17)];
     }
+    const pr=r();
+    if(pr<.07){ const done=Math.floor(r()*13);
+      info.platform={state:"failure",endsAt:sess[0].start+.35+r()*.2,
+        note:"Fanytel failed — session 1 ended early after "+done+
+          " real calls, later sessions off. Recorded honestly; no pretend calls."};
+      s.calls=done;
+      sess[0].end=Math.round(info.platform.endsAt*100)/100;
+      sess[0].calls=done; sess[0].status="failed";
+      sess.slice(1).forEach(x=>{x.calls=0;x.status="cancelled";});
+    }else if(pr<.27){ const done=Math.round(target*(.68+r()*.2));
+      info.platform={state:"degraded",
+        note:"Fanytel unreliable — "+done+" of "+target+
+          " planned calls got through across "+nSess+" sessions."};
+      s.calls=done;
+    }else{ info.platform={state:"ok",
+        note:"Fanytel held up across "+nSess+" sessions — the long gap "+
+          "between sessions resets its limit. Opt-outs respected and noted."};
+      s.calls=Math.min(V11_CALL_CAP,Math.round(target*(.96+r()*.04)));
+    }
+    if(info.platform.state!=="failure"){
+      /* Split across sessions by duration, each under session cap. */
+      let left=s.calls;
+      sess.forEach((x,idx)=>{
+        if(idx===sess.length-1){ x.calls=Math.min(V11_SESSION_CALL_CAP,left); }
+        else{ const share=Math.round(s.calls*(x.end-x.start)/
+            sess.reduce((a,y)=>a+(y.end-y.start),0));
+          x.calls=Math.max(0,Math.min(V11_SESSION_CALL_CAP,share,left)); }
+        left-=x.calls;
+      });
+      s.calls=sess.reduce((a,x)=>a+x.calls,0);
+    }
+    info.callSessions=sess;
+    info.callGapMin=sess.length>1?Math.min(...sess.slice(1).map(
+      (x,i)=>Math.round((x.start-sess[i].end)*60))):0;
     /* Stage-separated funnel from the FINAL attempted count (post
        Fanytel failure/degraded/adherence): attempted >= connected >=
        conversations >= interested >= qualified >= booked, at B's
@@ -2534,11 +2642,9 @@ function v10PlanDay(d,storeObj){
     s.meetings=Math.min(s.meetings||0,fn.attended+1); /* +1: prior-pipeline meeting */
     if(info.platform.state==="failure"){ s.appts=0; s.meetings=0; s.deals=0; s.revenue=0; }
     s.optOuts=s.calls>18&&r()<.5?1:0;
-    info.callSessions=[{n:1,start:18.75,end:19.75,calls:Math.ceil(s.calls*.55)},
-      {n:2,start:20.75,end:info.platform.state==="failure"?20.75:21.75,
-       calls:s.calls-Math.ceil(s.calls*.55)}];
+    /* info.callSessions set above (multi-session). */
   }else{
-    s.calls=0; s.connected=0; s.convs=0; s.interested=0; s.qualified=0;
+    s.calls=0; s.connected=0; s.convs=0; s.interested=0; s.qualified=0; s.appts=0;
     s.fanytelFailed=0;
     if(info.dow===0||info.holiday||info.special){ s.appts=0; s.meetings=0; s.deals=0; s.revenue=0; }
     info.callSessions=[];
@@ -2557,7 +2663,7 @@ function v10PlanDay(d,storeObj){
     if(info.workMode!=="content"){ s.contentMin=Math.round(s.contentMin*f);
       s.longFormMin=Math.round(s.longFormMin*f); }
     s.shorts=f<.6?Math.min(s.shorts,2):s.shorts;
-    s.wasted=Math.round(s.wasted*(2-f));
+    s.wasted=0; /* imperfect day = less done, never gaming/scrolling */
   }
   if(info.schoolDay){ s.study=60; s.workout=Math.min(Math.max(s.workout,20),30); }
   /* V12-B: Sunday is family/Quran/rest/light-prep — no content, client
@@ -2607,7 +2713,7 @@ function completedSoFar(plan,info,now,dateObj){
     out.optOuts=plan.optOuts||0; return out; }
   const h=now.getHours()+now.getMinutes()/60,sch=info.schedule||[];
   const fl=(v,frac)=>Math.floor((v||0)*v10Clamp(frac,0,1));
-  /* Session-based calls: nothing before 6:30 pm, break respected. */
+  /* Session-based calls: only inside sessions; gaps earn no calls. */
   const sess=info.callSessions||[];
   if(sess.length){
     let calls=0;
@@ -2621,7 +2727,7 @@ function completedSoFar(plan,info,now,dateObj){
     out.clientMin=0; out.prep=0; out.researchMin=0; out.followups=0;
     out.reels=0; out.published=0; out.shorts=0;
   }
-  const qf=Math.max(v11FracOfBlocks(sch,["quran"],h),h>=18.5?1:0);
+  const qf=v11FracOfBlocks(sch,["quran"],h);
   out.quranNew=v10Round1((plan.quranNew||0)*Math.max(v10Frac(h,plan.wakeHour||4.75,6.6),qf*.8));
   out.quranRev=v10Round1((plan.quranRev||0)*qf);
   out.workout=fl(plan.workout,Math.max(v11FracOfBlocks(sch,["workout"],h),
@@ -2639,9 +2745,9 @@ function completedSoFar(plan,info,now,dateObj){
     out.reels=h>=21.4?(plan.reels||0):fl(plan.reels,cf);
     out.published=h>=21.4?(plan.published||0):0;
   }else out.shorts=fl(plan.shorts,v10Frac(h,18.5,21.4));
-  const prayerTimes=[plan.wakeHour||4.75,13.2,16.2,18.35,19.9];
+  const prayerTimes=[plan.wakeHour||4.75,13.2,16.2,18.33,19.67];
   out.prayers=Math.min(plan.prayers||0,prayerTimes.filter(t=>h>=t).length);
-  out.optOuts=h>=19.5?(plan.optOuts||0):0;
+  out.optOuts=h>=19.25?(plan.optOuts||0):0;
   out.sleep=h>=(plan.wakeHour||4.75)?(plan.sleep||0):0;
   /* Completed funnel stays stage-separated: scale each stage with the
      calls actually completed, then clamp attempted >= connected >=
@@ -3547,7 +3653,8 @@ function v11FunnelMetrics(life){
 }
 function v11Pct(num,den){ return den>0 ? Math.round(1000*num/den)/10 : null; }
 /* Projection: estimate only, from accumulated conversion, capped at
-   realistic rates, at 30 attempted x 5 call days = 150/week. */
+   realistic rates, at ~60 attempted x 5 call days = ~300/week
+   (multi-session target; lighter/failure days pull the real week down). */
 function v11Projection(f){
   const cap=(v,c)=>Math.min(c,v);
   const obs={
@@ -3560,11 +3667,11 @@ function v11Projection(f){
   const avg={connected:Math.max(0.20,cap(obs.connected,0.35))};
   avg.conversations=Math.min(cap(obs.conversations,0.16),avg.connected*0.65);
   avg.booked=Math.min(cap(obs.booked,0.02),avg.conversations*0.30);
-  const weekly=150, out={weeklyAttempted:weekly,basis:
+  const weekly=425, out={weeklyAttempted:weekly,basis:
     "Estimate, not a promise. Basis: accumulated funnel conversion so far, "+
     "capped at realistic cold-call rates (connected floored at 20% because "+
-    "historical connected was only recorded as a minimum), applied to 30 attempted calls x "+
-    "5 call days. Your own baseline (~30/day, sometimes ~2 booked in a "+
+    "historical connected was only recorded as a minimum), applied to ~85 attempted calls x "+
+    "5 call days (three sessions a day, long gaps between). Your own baseline (~30/day before, sometimes ~2 booked in a "+
     "week) is the sanity check."};
   ["connected","conversations","booked"].forEach(k=>{
     const a=avg[k]*weekly;
@@ -3614,11 +3721,15 @@ function v11Goals(stats,plan,now,info){
   const exercise=g("Exercise",n.workout,ramadan?20:30," min",19);
   const family=g("Family / deeds",n.deeds,2,"",21);
   const prayers=g("Prayers",n.prayer,5," of 5",21.5);
-  const callCap=(info&&info.callCap!=null)?info.callCap:45;
+  const callCap=(info&&info.callCap!=null)?info.callCap:100;
   const callsGoal=()=>{
-    const target=Math.min(callCap||45,Math.max(20,p.calls||30));
-    return [g("Calls attempted (sessions 6:30 + 8:30 pm, max "+(callCap||45)+")",
-        n.calls,target,"",21.5),
+    const target=Math.min(callCap||100,Math.max(20,(info&&info.callTarget)||p.calls||85));
+    const sess=(info&&info.callSessions)||[];
+    const sessText=sess.length?sess.map(x=>v11FmtH(x.start)).join(" + "):
+      "three sessions, long gaps between";
+    return [g("Calls attempted ("+sess.length+" sessions: "+sessText+
+        "; 40–90 min gaps reset the Fanytel limit)",
+        n.calls,target,"",21.75),
       g("Conversations",n.convs,Math.max(1,p.convs||3),"",21.5)]; };
   const noCalls=!!(info&&info.noCall);
   if(type==="sunday"||type==="saturday"||type==="holiday"||type==="eid"){
@@ -4764,19 +4875,23 @@ function v124ScheduleAnswer(qRaw,nowOpt){
         +(tomorrow?"":nowLine+" "+nextLine).trim();
     }
     if(tomorrow){
-      return "Tomorrow: "+hits.map(v124BlockText).join(", then ")+".";
+      return "Tomorrow: "+hits.map(v124BlockText).join(", then ")+"."+gapNote;
     }
+    const gapNote=name.includes("call")?
+      " Sessions are 30–40 min with a 45–90 min purposeful gap between "+
+      "them (dinner/Isha/Quran/notes) — the long gap resets the Fanytel "+
+      "~45 limit, so a good day totals ~55–65 calls. Sunday/US holiday: none.":"";
     const done=hits.filter(b=>b.end<=h);
     const active=hits.find(b=>h>=b.start&&h<b.end);
     const upcoming=hits.find(b=>b.start>h);
-    if(active)return "He's on it right now: "+v124BlockText(active)+". "+nextLine;
+    if(active)return "He's on it right now: "+v124BlockText(active)+". "+nextLine+gapNote;
     if(done.length&&!upcoming)
-      return "Already done. "+hits.map(v124BlockText).join(", ")+". "+nowLine+" "+nextLine;
+      return "Already done. "+hits.map(v124BlockText).join(", ")+". "+nowLine+" "+nextLine+gapNote;
     if(upcoming&&done.length)
       return "Done once ("+v124BlockText(done[done.length-1])+"), again at "
-        +v11FmtH(upcoming.start)+". "+nowLine;
+        +v11FmtH(upcoming.start)+". "+nowLine+gapNote;
     return "Not yet. "+name[0].toUpperCase()+name.slice(1)+" is at "
-      +v11FmtH(upcoming.start)+"–"+v11FmtH(upcoming.end)+". "+nowLine;
+      +v11FmtH(upcoming.start)+"–"+v11FmtH(upcoming.end)+". "+nowLine+gapNote;
   }
   if(/\b(next|after this|after that)\b/.test(q))
     return (nowLine+" "+nextLine).trim()||null;
@@ -4841,11 +4956,13 @@ function localAnswer(qRaw){
     return "Tomorrow is "+v10FullDate(t)+" — "+ti.label+".\n"
       +(ti.noCall?"No cold calls ("+(ti.holiday||ti.special||"Sunday")+"). He builds the list, sharpens the script, sends follow-ups — about "+ts.stats.prep+" min prep. If you rest fully and he preps, Monday starts with him ahead."
         :"Calling day. Evening block, US tree-service owners, roughly "+ts.stats.calls+" dials planned, "+ts.stats.convs+" conversations targeted.")
-      +"\nSkeleton stays: Fajr + Quran → training → school (prep 7:30, leave 8, home ~5:15, fresh by 6, Quran by 6:30) → calls 6:30-7:30 + 8:30 pm (max ~45, Fanytel permitting) → early sleep. Write your version tonight or tomorrow writes it for you.";
+      +"\nSkeleton stays: Fajr + Quran half-page → 1h study → school (leave 8, home ~5:15, tea 10 min, Maghrib) → call session 1 ~6:40 pm (30–40 min) → long gap: dinner, Isha, Quran other half + revision → session 2 ~8:45 pm → sleep 10–11. The gap resets the Fanytel limit; good day ~55–65 calls. Write your version tonight or tomorrow writes it for you.";
   }
   if(has("why no call","no calls","not calling","closed","holiday")){
     if(sim.info.noCall)return "Because today is "+sim.info.label+". US businesses are closed or it's family time — dialing now burns leads and looks desperate. He's on prep: "+s.prep+" min list/scripts, "+s.followups+" follow-ups. You're scored on prep too. Fair fight, no hiding.";
-    return "He IS calling today — evening IST is US daytime, target ~"+s.calls+" dials. 'Why no calls' is a question for your log, not his.";
+    return "He IS calling today — "+((sim.info.callSessions||[]).length||2)+
+      " sessions with a 45–90 min gap between them (the gap resets the Fanytel limit), target ~"+
+      (sim.info.callTarget||s.calls)+" dials. 'Why no calls' is a question for your log, not his.";
   }
   if(has("thinking","mind","intention","feeling","mood"))
     return "In his head right now: \""+hisThought(now,act.act)+"\"\nHe's "+act.label.toLowerCase()
@@ -13404,7 +13521,10 @@ function renderToday(){
     toggle.setAttribute("aria-expanded",v10DoneOpen?"true":"false");
     list.hidden=!v10DoneOpen;
     const plannedBits=[];
-    if(sim.callTarget>0)plannedBits.push(sim.callTarget+" calls planned (6:30 + 8:30 pm sessions, max 45)");
+    if(sim.callTarget>0){ const ss=(sim.info&&sim.info.callSessions)||[];
+      plannedBits.push(sim.callTarget+" calls planned ("+ss.length+
+        " sessions: "+ss.map(x=>v11FmtH(x.start)).join(" + ")+
+        ", long gap between resets the Fanytel limit)"); }
     else if(sim.plan.calls>0)plannedBits.push(sim.plan.calls+" calls planned");
     if(sim.plan.prep>=15)plannedBits.push(sim.plan.prep+" min research/outreach planned");
     if(sim.plan.followups>0)plannedBits.push(sim.plan.followups+" follow-ups planned");
