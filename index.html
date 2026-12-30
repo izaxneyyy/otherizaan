@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Other Izan · V13.2</title>
+<title>The Other Izan · V13.3</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='30' fill='%23f3e9d2'/%3E%3Ccircle cx='39' cy='42' r='6' fill='%232a1a0e'/%3E%3Ccircle cx='61' cy='42' r='6' fill='%232a1a0e'/%3E%3Crect x='28' y='68' width='44' height='26' rx='12' fill='%23d97742'/%3E%3C/svg%3E">
 <style>
 /* ============ V9: ultimate parallel life, a living 3D figure, almost no text. ============ */
@@ -591,7 +591,7 @@ const $ = id => document.getElementById(id);
 const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
 const round1 = n=>Math.round(n*10)/10;
 /* ===== V9.2 production diagnostics: never blank, always explain ===== */
-const APP_VERSION="V13.2";
+const APP_VERSION="V13.3";
 const DEBUG_ON=/[?&]debug=1/.test(location.search||"");
 const DBG={steps:[],errors:[],fps:0,frames:0,lastRenderAt:0,ai:"off",startedAt:Date.now()};
 function dbgStep(m){DBG.steps.push(((Date.now()-DBG.startedAt)/1000).toFixed(1)+"s "+m);if(DBG.steps.length>40)DBG.steps.shift();renderDebug();}
@@ -1522,8 +1522,9 @@ function v12DayType(d,info){
   if(dow===0)return "sunday";
   if(dow===6)return "saturday";
   if(info.special)return /Eid/.test(info.special)?"eid":"holiday";
+  if(info.schoolDay)return "school-weekday";
   if(info.holiday||info.keralaHoliday)return "holiday";
-  if(info.schoolDay||info.schoolDate)return "school-weekday";
+  if(info.schoolDate)return "school-weekday";
   return "vacation-weekday";
 }
 function v12ScoreRows(stats,info){
@@ -2220,9 +2221,34 @@ function v11Context(d,base){
 function v10DayInfo(d){
   const base=v10DayInfoV10(d),k=base.key;
   const schoolDate=v11IsSchoolDate(d);
+  /* V13.3 school invariant: on a Kerala school date he is at school
+     8:00-17:00. Travel/family/low/tired modes never cancel school or
+     put him home napping midday. Only a rare explicit sick day does
+     (~2-3/year: the seeded sick roll must also pass this gate), and
+     never in the 2026-12-28..31 school-resume week. */
+  const sickAllowed=!(k>="2026-12-28"&&k<="2026-12-31")&&
+    v10Rng("v133sick:"+k)()<.25;
+  if(schoolDate&&base.mode==="travel"){
+    base.mode="normal";base.workMode="calls";
+    base.factor=Math.max(base.factor,.8);base.noCall=false;
+    base.label="School day";
+  }else if(schoolDate&&base.mode==="sick"&&!sickAllowed){
+    base.mode="tired";base.workMode="light";base.factor=.65;
+    base.noCall=false;base.label="Tired day · school, light calls";
+  }else if(schoolDate&&base.mode==="sick"){
+    base.label="Sick day — home from school, recovery first";
+  }
   const ctx=v11Context(d,base);
-  const absent=base.mode==="sick"||base.mode==="travel"||
-    (ctx.event&&(ctx.event.type==="minor-illness"||ctx.event.type==="travel"));
+  if(schoolDate&&ctx.event&&ctx.event.type==="travel")ctx.event=null;
+  if(schoolDate&&ctx.event&&ctx.event.type==="minor-illness"){
+    if(sickAllowed&&base.mode!=="sick"){
+      base.mode="sick";base.workMode="rest";base.factor=.18;
+      base.noCall=true;
+      base.label="Sick day — home from school, recovery first";
+      ctx.event=null;
+    }else ctx.event=null;
+  }
+  const absent=schoolDate&&base.mode==="sick";
   const info=Object.assign({},base,{
     schoolDay:schoolDate&&!absent,
     schoolDate:schoolDate,schoolAbsent:schoolDate&&absent,
@@ -2332,7 +2358,7 @@ function v11Schedule(info,s){
   add(0,wake,"sleep","Sleeping","sleep");
   add(wake,wake+.17,"wake","Waking up — Fajr first","wake");
   add(wake+.17,wake+.42,"prayer","Fajr prayer","prayer");
-  if(info.schoolDay){
+  if(info.schoolDay||(info.schoolDate&&!sick)){
     add(wake+.42,6.17,"quran","Quran — half page new + revision","quran",
       "Surah An-Nahl, backwards toward Al-Baqarah. Other half this evening.");
     add(6.17,6.42,"workout","Hanging, stretching, calisthenics","workout");
